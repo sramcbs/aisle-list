@@ -43,6 +43,7 @@ textarea{width:100%;min-height:260px;font:16px/1.5 inherit;font-family:inherit;p
 <p class="sub">Paste, say, or snap a picture of any shopping list, one item per line or separated by commas. Groceries, hardware, pet supplies, office stuff: it all gets sorted into sections. Tap ⋯ next to an item to move it.</p>
 <textarea id="input" placeholder="Garlic&#10;Linguine&#10;Clams in a can&#10;Dog food&#10;Duct tape&#10;Phone charger&#10;Paper towels"></textarea>
 <div class="row"><button id="mic" hidden aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px;margin-right:6px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micl">Hold to talk</span></button>
+<label class="sub" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="pm" style="width:20px;height:20px"> One item per pause: say an item, pause, say the next</label>
 <label id="cam" class="btnlike"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" style="vertical-align:-3px;margin-right:8px"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="caml">Take a picture of a list</span><input type="file" id="photo" accept="image/*" capture="environment"></label></div>
 <p id="live" class="sub" style="min-height:24px;margin:8px 0 0"></p>
 <div class="row"><button class="pri" id="sort">Sort my list</button><button id="sample">Try a sample list</button><button id="cancel" hidden>Back to list</button></div>
@@ -109,10 +110,15 @@ const CATS=[
 ["Party & gifts",["balloons","gift wrap","wrapping paper","card","birthday card","gift bag","candles birthday","party","streamers","plastic cups","paper plates"]]
 ];
 const OTHER="Other";
+// more everyday words (added to the sections above)
+const MORE={"Produce":["carrot","carrots","banana","bananas","apple","apples","orange","oranges","lemon","lemons","lime","limes","grapes","strawberries","blueberries","potato","potatoes","tomato","tomatoes","cucumber","lettuce","spinach","broccoli","celery","pepper","peppers","mushrooms","avocado","avocados","corn","cabbage","kale","ginger","zucchini","squash","melon","watermelon","pineapple","mango","peach","peaches","pear","pears","cherries"],"Meat & seafood":["chicken","beef","pork","bacon","sausage","ham","turkey","steak","salmon","fish","hot dogs","ribs","lamb"],"Dairy & eggs":["eggs","egg","yogurt","sour cream","cream cheese","half and half","almond milk","oat milk"],"Pasta, rice & grains":["rice","oats","oatmeal","cereal","quinoa","couscous","noodles","ramen"],"Canned & jarred":["beans","black beans","peanut butter","jelly","jam","honey"],"Pantry & baking":["coffee","tea","syrup","nuts","almonds","raisins","cocoa"],"Drinks":["milk","lemonade","coffee beans","energy drink"],"Personal care & pharmacy":["toothpaste","floss","mouthwash","lotion","sunscreen","tissues","band-aids","vitamins"],"Household":["detergent","laundry detergent","sponges","bleach","batteries","light bulbs","trash bags","dish soap"]};
+for(const [n,w] of CATS){const m=MORE[n];if(m)m.forEach(x=>{if(!w.includes(x))w.push(x)})}
+let LEARN={};try{LEARN=JSON.parse(localStorage.getItem("aisle-learn")||"{}")}catch(e){}
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rx=CATS.map(([n,w])=>[n,new RegExp("\\b("+[...w].sort((a,b)=>b.length-a.length).map(x=>x.replace(/ /g,"\\s+")).join("|")+")(e?s)?\\b","i")]);
 function guess(t){
   const s=t.toLowerCase();
+  if(LEARN[s.trim()])return LEARN[s.trim()];
   // canned/frozen only win when the item says so outright
   if(/\b(canned|in a can|can of|cans? of|jar|jarred|tinned)\b/.test(s))return "Canned & jarred";
   if(/\bfrozen\b/.test(s))return "Frozen";
@@ -147,7 +153,7 @@ function render(){
 $("list").addEventListener("change",e=>{
   const t=e.target;
   if(t.dataset.i!=null){items[+t.dataset.i].d=t.checked}
-  else if(t.dataset.m!=null){items[+t.dataset.m].c=t.value}
+  else if(t.dataset.m!=null){const it=items[+t.dataset.m];it.c=t.value;LEARN[it.t.toLowerCase().trim()]=t.value;try{localStorage.setItem("aisle-learn",JSON.stringify(LEARN))}catch(e){}}
   save();render();
 });
 $("sort").addEventListener("click",()=>{
@@ -175,7 +181,7 @@ function spoken(t){
   return s.split(/\s*(?:,|\.|;|\band then\b|\bthen\b|\bnext\b|\band\b|\balso\b)\s*/).map(x=>x.replace(/§(\d+)§/g,(_,i)=>KEEP[i]).trim().replace(/^(i need|i want|we need|need|get|grab|buy|pick up|some|a couple of|a|an|the)\s+/,"").replace(/^(some|a|an|the)\s+/,"").trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));
 }
 const VOCAB=new Set(CATS.flatMap(([n,w])=>[...w].map(x=>x.toLowerCase())));
-const known=p=>VOCAB.has(p)||VOCAB.has(p.replace(/(e?s)$/,""))||VOCAB.has(p.replace(/s$/,""));
+const known=p=>VOCAB.has(p)||!!LEARN[p]||VOCAB.has(p.replace(/(e?s)$/,""))||VOCAB.has(p.replace(/s$/,""));
 // fast talkers: "bananas carrots" with no comma or "and" -> split only if EVERY word is covered by known items
 function segment(x){
   const w=x.split(/\s+/);if(w.length<2)return [x];
@@ -184,7 +190,7 @@ function segment(x){
     if(!n)return [x];out.push(w.slice(i,i+n).join(" "));i+=n}
   return out;
 }
-function addSpoken(t){const a=spoken(t).flatMap(segment).map(x=>x[0].toUpperCase()+x.slice(1));if(!a.length)return;const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+a.join("\n")}
+function addSpoken(t){const a=($("pm").checked?[t.trim().toLowerCase().replace(/^(i need|i want|we need|need|get|grab|buy|pick up|some|a|an|the)\s+/,"").trim()].filter(Boolean):spoken(t).flatMap(segment)).map(x=>x[0].toUpperCase()+x.slice(1));if(!a.length)return;const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+a.join("\n")}
 const mic=$("mic"),live=$("live");let listening=false,engine=null;
 const setMic=on=>{listening=on;mic.setAttribute("aria-pressed",on);$("micl").textContent=on?"Listening… let go to stop":"Hold to talk";mic.classList.toggle("pri",on);if(!on)live.textContent=""};
 const inClaude=/claude/.test(location.hostname)||!!window.claude;
