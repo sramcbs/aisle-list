@@ -174,7 +174,17 @@ function spoken(t){
   KEEP.forEach((k,i)=>{s=s.split(k).join("§"+i+"§")});
   return s.split(/\s*(?:,|\.|;|\band then\b|\bthen\b|\bnext\b|\band\b|\balso\b)\s*/).map(x=>x.replace(/§(\d+)§/g,(_,i)=>KEEP[i]).trim().replace(/^(i need|i want|we need|need|get|grab|buy|pick up|some|a couple of|a|an|the)\s+/,"").replace(/^(some|a|an|the)\s+/,"").trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));
 }
-function addSpoken(t){const a=spoken(t);if(!a.length)return;const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+a.join("\n")}
+const VOCAB=new Set(CATS.flatMap(([n,w])=>[...w].map(x=>x.toLowerCase())));
+const known=p=>VOCAB.has(p)||VOCAB.has(p.replace(/(e?s)$/,""))||VOCAB.has(p.replace(/s$/,""));
+// fast talkers: "bananas carrots" with no comma or "and" -> split only if EVERY word is covered by known items
+function segment(x){
+  const w=x.split(/\s+/);if(w.length<2)return [x];
+  const out=[];let i=0;
+  while(i<w.length){let n=0;for(let l=Math.min(4,w.length-i);l>=1;l--){if(known(w.slice(i,i+l).join(" ").toLowerCase())){n=l;break}}
+    if(!n)return [x];out.push(w.slice(i,i+n).join(" "));i+=n}
+  return out;
+}
+function addSpoken(t){const a=spoken(t).flatMap(segment).map(x=>x[0].toUpperCase()+x.slice(1));if(!a.length)return;const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+a.join("\n")}
 const mic=$("mic"),live=$("live");let listening=false,engine=null;
 const setMic=on=>{listening=on;mic.setAttribute("aria-pressed",on);$("micl").textContent=on?"Listening… let go to stop":"Hold to talk";mic.classList.toggle("pri",on);if(!on)live.textContent=""};
 const inClaude=/claude/.test(location.hostname)||!!window.claude;
