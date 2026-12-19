@@ -1,5 +1,40 @@
-const C="aisle-v4",F=["./","index.html","manifest.json","icon.png","thumb.png"];
-self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-// network first (so updates show up), saved copy only when offline
-self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(fetch(e.request).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));return res}).catch(()=>caches.match(e.request).then(r=>r||caches.match("index.html"))))});
+// Cache only Aisle List's own app shell. Shopping data remains in localStorage.
+const C="aisle-v5";
+const assets=["index.html","manifest.json","icon.png","thumb.png"];
+const base=self.registration.scope;
+const home=new URL("./",base).href;
+const index=new URL("index.html",base).href;
+const files=assets.map(x=>new URL(x,base).href);
+const shell=[home,...files];
+const ownCache=name=>/^aisle-v\d+$/.test(name);
+self.addEventListener("install",e=>{
+  e.waitUntil(caches.open(C).then(c=>c.addAll(shell)).then(()=>self.skipWaiting()));
+});
+self.addEventListener("activate",e=>{
+  e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(x=>ownCache(x)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));
+});
+self.addEventListener("fetch",e=>{
+  const req=e.request,url=new URL(req.url);
+  if(req.method!=="GET"||url.origin!==new URL(base).origin)return;
+  const canonical=new URL(url.pathname,url.origin).href;
+  const navigation=req.mode==="navigate"&&(canonical===home||canonical===index);
+  const asset=files.includes(url.href)||url.href===home;
+  if(!navigation&&!asset)return;
+  e.respondWith((async()=>{
+    const cache=await caches.open(C);
+    try{
+      const res=await fetch(req);
+      if(res.ok&&res.status===200&&(navigation?res.headers.get("content-type")?.includes("text/html"):true)){
+        // A quota failure must never interrupt an otherwise successful request.
+        try{await cache.put(navigation?home:url.href,res.clone())}catch(_){}
+        return res;
+      }
+      if(!navigation)return res;
+      return (await cache.match(home))||res;
+    }catch(err){
+      const saved=await cache.match(navigation?home:url.href);
+      if(saved)return saved;
+      return new Response("Offline: this resource is unavailable.",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
+    }
+  })());
+});
