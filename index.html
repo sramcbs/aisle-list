@@ -49,6 +49,7 @@ textarea{width:100%;min-height:260px;font:16px/1.5 inherit;font-family:inherit;p
 </section>
 
 <style>
+.back{border:0;padding:0 4px;margin:-8px 0 8px -4px;font-weight:700;color:var(--acc)}
 .top{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}
 #count{color:var(--acc);font-weight:700;white-space:nowrap}
 .bar{height:6px;background:var(--panel);border-radius:3px;overflow:hidden;margin-bottom:8px}
@@ -69,6 +70,7 @@ input:checked+span{text-decoration:line-through;color:var(--mute)}
 #msg{color:var(--mute);font-size:14px;min-height:20px;margin-top:8px}
 </style>
 <section id="listview" hidden>
+<button id="back" class="back" aria-label="Back to the main screen">← Back</button>
 <div class="top"><h1>Aisle list</h1><div id="count"></div></div>
 <div class="bar"><div id="fill"></div></div>
 <div id="list"></div>
@@ -152,6 +154,7 @@ $("sort").addEventListener("click",()=>{
   save();render();show("list");window.scrollTo(0,0);
 });
 $("sample").addEventListener("click",()=>{$("input").value=["Bananas","2 avocados","Ground beef","Salmon fillets","Greek yogurt","Shredded mozzarella","Sourdough bread","Penne","Jar of marinara","Frozen pizza","Olive oil","Garlic powder","Tortilla chips","Sparkling water","Red wine","Dog treats","Cat litter","Paper towels","Dish soap","Toothpaste","Ibuprofen","Diapers","AA batteries","USB-C charger","HDMI cable","Duct tape","Wood screws","Potting soil","Printer paper","Sharpie markers","Wiper blades","Socks","Birthday card","Shower curtain","Light bulbs"].join("\n");$("sort").click()});
+$("back").addEventListener("click",()=>{$("input").value="";live.textContent="";show("paste");window.scrollTo(0,0)});
 $("cancel").addEventListener("click",()=>show("list"));
 $("edit").addEventListener("click",()=>{$("input").value=items.map(x=>x.t).join("\n");show("paste");window.scrollTo(0,0)});
 $("addf").addEventListener("submit",e=>{e.preventDefault();parse($("addi").value).forEach(t=>items.push({t,c:guess(t),d:false}));$("addi").value="";save();render()});
