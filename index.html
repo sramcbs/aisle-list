@@ -126,7 +126,8 @@ function clean(l){return l.replace(/^\s*(\[[ xX]?\]|[-*•·▢☐✓✔]|\d+[.)
 function parse(text){
   let lines=text.split(/\r?\n/);
   if(lines.filter(l=>l.trim()).length===1)lines=lines.join("").split(/,|;/);
-  return lines.map(clean).filter(Boolean);
+  const seen=new Set();
+  return lines.map(clean).filter(Boolean).filter(x=>{const k=(x.text||x.name||x).toString().toLowerCase().trim();if(seen.has(k))return false;seen.add(k);return true});
 }
 const KEY="aisle-list-v1";
 let items=[];
