@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aisle list</title>
+<meta name="claude:search" content="A free shopping list app: paste any shopping list and it sorts every item into store sections like produce, seafood, pasta, hardware, pet, office and electronics. Tap items to check them off as you shop, move an item to another section, add items, and copy the list to share. Works like a smart grocery checklist.">
+<meta name="theme-color" content="#c8371e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#eee);--panel:light-dark(#fff,#221f1c);--line:light-dark(#eee,#2e2a26);--acc:#c8371e;--mute:light-dark(#6f6a64,#9a948d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:600px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:36px;line-height:1.05;margin:0}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--mute);background:none;color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+
+<style>
+.sub{color:var(--mute);margin:6px 0 18px}
+textarea{width:100%;min-height:260px;font:16px/1.5 inherit;font-family:inherit;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#mic{width:100%;min-height:64px;font-size:17px;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#mic.pri{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(200,55,30,.25)}}
+</style>
+<section id="paste">
+<h1>Aisle list</h1>
+<p class="sub">Paste any shopping list, one item per line or separated by commas. Groceries, hardware, pet supplies, office stuff: it all gets sorted into sections. Tap ⋯ next to an item to move it.</p>
+<textarea id="input" placeholder="Garlic&#10;Linguine&#10;Clams in a can&#10;Dog food&#10;Duct tape&#10;Phone charger&#10;Paper towels"></textarea>
+<div class="row"><button id="mic" hidden aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px;margin-right:6px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micl">Hold to talk</span></button></div>
+<div class="row"><button id="snap" style="width:100%;min-height:56px;font-weight:700">Snap a list</button><input type="file" id="snapf" accept="image/*" capture="environment" hidden></div>
+<p id="live" class="sub" style="min-height:24px;margin:8px 0 0"></p>
+<p class="sub" id="scanhint" style="margin:4px 0 0;font-size:15px"></p>
+<div class="row"><button class="pri" id="sort">Sort my list</button><button id="sample">Try a sample list</button><button id="cancel" hidden>Back to list</button></div>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}
+#count{color:var(--acc);font-weight:700;white-space:nowrap}
+.bar{height:6px;background:var(--panel);border-radius:3px;overflow:hidden;margin-bottom:8px}
+#fill{height:100%;width:0;background:var(--acc);transition:width .2s}
+h2{font-size:15px;color:var(--mute);margin:22px 0 8px;font-weight:700}
+ul{list-style:none;margin:0;padding:0;background:var(--panel);border-radius:12px;overflow:hidden}
+li{display:flex;align-items:center}
+li+li{border-top:1px solid var(--line)}
+label{flex:1;display:flex;align-items:center;gap:14px;min-height:54px;padding:8px 4px 8px 16px;cursor:pointer}
+input[type=checkbox]{appearance:none;width:26px;height:26px;flex:none;border:2px solid var(--mute);border-radius:7px;margin:0;display:grid;place-content:center}
+input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
+input[type=checkbox]:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+input:checked+span{text-decoration:line-through;color:var(--mute)}
+.mv{position:relative;width:44px;height:54px;flex:none;display:grid;place-content:center;color:var(--mute);font-size:20px}
+.mv select{position:absolute;inset:0;opacity:0;font-size:16px;cursor:pointer}
+.add{display:flex;gap:8px;margin-top:22px}
+.add input{flex:1;font:16px inherit;font-family:inherit;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+#msg{color:var(--mute);font-size:14px;min-height:20px;margin-top:8px}
+</style>
+<section id="listview" hidden>
+<div class="top"><h1>Aisle list</h1><div id="count"></div></div>
+<div class="bar"><div id="fill"></div></div>
+<div id="list"></div>
+<form class="add" id="addf"><input id="addi" placeholder="Add an item" autocomplete="off"><button class="pri" id="addb">Add</button></form>
+<div class="row"><button id="edit">Paste a new list</button><button id="clearc">Remove checked</button><button id="reset">Uncheck all</button><button id="copy">Copy list</button><button id="share">Share list</button><button id="lang">Español</button></div>
+<div id="msg"></div>
+</section>
+</main>
+
+<script>{
+const CATS=[
+["Canned & jarred",["canned","can","cans","jar","jarred","tin","tinned","broth","stock","tomato paste","tomato sauce","marinara","pasta sauce","salsa","beans","chickpeas","tuna","soup","olives","pickles","coconut milk"]],
+["Frozen",["frozen","ice cream","popsicle","ice","frozen pizza","tater tots","waffles"]],
+["Produce",["garlic","shallot","onion","scallion","green onion","leek","parsley","italian parsley","cilantro","basil","mint","dill","rosemary","thyme","oregano fresh","chive","lemon","lime","orange","apple","banana","grape","strawberry","strawberries","blueberry","blueberries","raspberry","raspberries","berries","peach","pear","plum","mango","pineapple","melon","watermelon","cantaloupe","avocado","tomato","tomatoes","potato","potatoes","sweet potato","carrot","celery","cucumber","zucchini","squash","pepper","bell pepper","jalapeno","chili","lettuce","romaine","spinach","kale","arugula","cabbage","broccoli","cauliflower","asparagus","green beans","corn","mushroom","eggplant","ginger","beet","radish","salad","fruit","vegetable","veggies","herbs","cherry","cherries","kiwi"]],
+["Meat & seafood",["clam","clams","shrimp","prawn","lobster","lobster tail","crab","calamari","squid","octopus","mussel","mussels","oyster","scallop","fish","salmon","tuna steak","cod","tilapia","halibut","seafood","chicken","beef","steak","ground beef","pork","bacon","sausage","ham","turkey","lamb","veal","ribs","brisket","meatballs","hot dog","chorizo","prosciutto","salami","pepperoni","deli meat"]],
+["Dairy & eggs",["milk","butter","cheese","parmesan","parmigiano","mozzarella","cheddar","ricotta","feta","cream","heavy cream","half and half","sour cream","yogurt","eggs","egg","cream cheese","whipped cream"]],
+["Bakery & bread",["bread","baguette","rolls","buns","bagel","tortilla","tortillas","pita","croissant","muffin","cake","loaf","sourdough","garlic bread"]],
+["Pasta, rice & grains",["pasta","linguine","linguini","linguiene","spaghetti","penne","rigatoni","fettuccine","macaroni","noodles","lasagna","orzo","ravioli","tortellini","rice","quinoa","couscous","oats","oatmeal","cereal","grits","farro","barley"]],
+["Pantry & baking",["flour","sugar","brown sugar","baking soda","baking powder","yeast","vanilla","chocolate chips","oil","olive oil","vegetable oil","vinegar","honey","syrup","maple syrup","peanut butter","jelly","jam","nuts","almonds","breadcrumbs","cornstarch","crackers"]],
+["Spices & condiments",["salt","pepper flakes","red pepper flakes","black pepper","spice","seasoning","paprika","cumin","cinnamon","oregano","garlic powder","onion powder","chili powder","ketchup","mustard","mayo","mayonnaise","hot sauce","soy sauce","bbq sauce","dressing","relish","sriracha","worcestershire"]],
+["Snacks",["tortilla chips","potato chips","corn chips","pita chips","chips","pretzels","popcorn","cookies","candy","granola","bars","snack","snacks","trail mix","dip"]],
+["Drinks",["wine","white wine","red wine","beer","coke","soda","pepsi","sprite","juice","water","sparkling water","seltzer","coffee","tea","kombucha","lemonade","vodka","tequila","rum","whiskey","gin","champagne","prosecco","energy drink","gatorade"]],
+["Household",["paper towels","toilet paper","napkins","foil","aluminum foil","plastic wrap","trash bags","bags","dish soap","detergent","laundry","sponge","sponges","cleaner","bleach","batteries","light bulb","ziploc"]],
+["Personal care & pharmacy",["shampoo","conditioner","soap","body wash","toothpaste","toothbrush","deodorant","razor","lotion","sunscreen","floss","tissues","vitamins","band-aids","bandaids","advil","tylenol","ibuprofen","allergy","cough drops","makeup","mascara","nail polish","q-tips","cotton balls","feminine","tampons","pads"]],
+["Baby & kids",["diapers","wipes","baby food","formula","pacifier","sippy cup","baby"]],
+["Pet",["dog food","cat food","cat litter","litter","dog treats","pet","leash","collar","kibble","fish food","chew toy"]],
+["Hardware & tools",["screws","nails","drill","drill bits","hammer","screwdriver","wrench","pliers","tape measure","duct tape","glue","super glue","paint","primer","brush","roller","sandpaper","caulk","wd-40","zip ties","hooks","anchors","bolts","nuts and bolts","extension cord","outlet","lumber","wood","plywood","pvc","pipe","hose","ladder","toolbox","level","saw"]],
+["Garden & outdoor",["soil","potting soil","mulch","fertilizer","seeds","plant","plants","planter","pot","flowers","grass seed","weed killer","gloves","shovel","rake","sprinkler","charcoal","propane","lighter fluid","bird seed"]],
+["Electronics",["charger","cable","usb","usb-c","hdmi","phone case","headphones","earbuds","airpods","speaker","mouse","keyboard","monitor","laptop","sd card","memory card","flash drive","hard drive","power bank","adapter","remote","tv","camera","printer ink","ink","toner"]],
+["Office & school",["paper","printer paper","notebook","notebooks","pens","pen","pencils","pencil","markers","highlighter","sharpie","stapler","staples","folders","binder","envelopes","stamps","sticky notes","post-it","scissors","tape","calculator","backpack","glue stick","crayons","index cards"]],
+["Clothing & shoes",["shirt","shirts","t-shirt","tees","pants","jeans","shorts","socks","underwear","bra","jacket","hoodie","sweater","dress","skirt","shoes","sneakers","boots","sandals","hat","beanie","belt","pajamas","leggings"]],
+["Auto",["motor oil","oil change","wiper blades","antifreeze","coolant","car wash","air freshener","tire","jumper cables","windshield fluid"]],
+["Home & kitchen",["towels","sheets","pillow","blanket","curtains","rug","candle","frame","hangers","storage bins","pan","pot set","knife","cutting board","plates","cups","mugs","utensils","tupperware","containers","shower curtain","lamp"]],
+["Party & gifts",["balloons","gift wrap","wrapping paper","card","birthday card","gift bag","candles birthday","party","streamers","plastic cups","paper plates"]]
+];
+const OTHER="Other";
+const ES={
+"Canned & jarred":["enlatado","enlatados","lata","latas","frasco","caldo","pure de tomate","salsa de tomate","frijoles","garbanzos","atun","sopa","aceitunas","pepinillos","leche de coco"],
+"Frozen":["congelado","congelados","congelada","helado","hielo","paletas"],
+"Produce":["ajo","cebolla","cebollin","cilantro","perejil","albahaca","hierbabuena","menta","limon","lima","naranja","manzana","platano","uva","fresa","mora","durazno","pera","mango","pina","melon","sandia","aguacate","tomate","jitomate","tomatillo","papa","patata","camote","zanahoria","apio","pepino","calabacita","calabaza","chile","jalapeno","pimiento","lechuga","espinaca","col","repollo","brocoli","coliflor","esparragos","elote","maiz","champinones","hongos","berenjena","jengibre","rabano","fruta","frutas","verduras","nopales"],
+"Meat & seafood":["almeja","almejas","camaron","camarones","langosta","cangrejo","calamar","pulpo","mejillones","ostiones","pescado","salmon","tilapia","mariscos","pollo","carne","carne molida","res","bistec","cerdo","puerco","tocino","salchicha","salchichas","jamon","pavo","cordero","costillas","albondigas","chorizo"],
+"Dairy & eggs":["leche","mantequilla","queso","queso fresco","crema","yogur","huevo","huevos","requeson"],
+"Bakery & bread":["pan","pan dulce","bolillo","bolillos","pastel","panecillos","conchas"],
+"Pasta, rice & grains":["fideo","fideos","arroz","avena","tallarines","espagueti","sopa de pasta"],
+"Pantry & baking":["harina","azucar","levadura","vainilla","aceite","aceite de oliva","vinagre","miel","mermelada","nueces","almendras","maicena","galletas saladas"],
+"Spices & condiments":["sal","pimienta","especias","comino","canela","oregano","ajo en polvo","consome","mostaza","mayonesa","salsa picante","salsa de soya","catsup"],
+"Snacks":["papitas","totopos","galletas","dulces","palomitas","botana","botanas"],
+"Drinks":["vino","cerveza","refresco","refrescos","jugo","agua","agua mineral","cafe","tequila","ron"],
+"Household":["papel de bano","papel higienico","servilletas","toallas de papel","papel aluminio","bolsas de basura","jabon de trastes","detergente","esponja","cloro","pilas","foco","focos"],
+"Personal care & pharmacy":["champu","acondicionador","jabon","pasta de dientes","cepillo de dientes","desodorante","rastrillo","crema corporal","bloqueador","vitaminas","curitas","pastillas","toallas femeninas"],
+"Baby & kids":["panales","toallitas","formula","chupon","bebe"],
+"Pet":["comida de perro","comida para perro","comida de gato","comida para gato","arena para gato","croquetas","correa"],
+"Hardware & tools":["tornillos","clavos","taladro","martillo","desarmador","pinzas","pegamento","pintura","brocha","lija","manguera","escalera","cable de extension"],
+"Garden & outdoor":["tierra","abono","semillas","planta","plantas","maceta","flores","guantes","pala","carbon"],
+"Electronics":["cargador","audifonos","bocina","raton","teclado","tinta"],
+"Office & school":["papel","cuaderno","cuadernos","plumas","boligrafo","lapiz","lapices","marcadores","engrapadora","sobres","tijeras","calculadora","mochila","crayones"],
+"Clothing & shoes":["camisa","camiseta","playera","pantalon","pantalones","calcetines","ropa interior","chamarra","chaqueta","sudadera","sueter","vestido","falda","zapatos","tenis","botas","sandalias","gorra","sombrero","cinturon","pijama"],
+"Auto":["aceite de motor","limpiaparabrisas","anticongelante"],
+"Home & kitchen":["toallas","sabanas","almohada","cobija","cortinas","tapete","vela","ganchos","sarten","cuchillo","platos","vasos","tazas"],
+"Party & gifts":["globos","papel de regalo","tarjeta","tarjeta de cumpleanos","bolsa de regalo","velas de cumpleanos"]
+};
+const ESN={"Canned & jarred":"Enlatados y frascos","Frozen":"Congelados","Produce":"Frutas y verduras","Meat & seafood":"Carnes y mariscos","Dairy & eggs":"Lácteos y huevos","Bakery & bread":"Panadería","Pasta, rice & grains":"Pasta, arroz y granos","Pantry & baking":"Despensa y repostería","Spices & condiments":"Especias y condimentos","Snacks":"Botanas","Drinks":"Bebidas","Household":"Hogar y limpieza","Personal care & pharmacy":"Cuidado personal y farmacia","Baby & kids":"Bebés y niños","Pet":"Mascotas","Hardware & tools":"Ferretería","Garden & outdoor":"Jardín","Electronics":"Electrónica","Office & school":"Oficina y escuela","Clothing & shoes":"Ropa y zapatos","Auto":"Auto","Home & kitchen":"Casa y cocina","Party & gifts":"Fiestas y regalos","Other":"Otros"};
+const UI={en:{sort:"Sort my list",sample:"Try a sample list",cancel:"Back to list",edit:"Paste a new list",clearc:"Remove checked",reset:"Uncheck all",copy:"Copy list",share:"Share list",lang:"Español",addb:"Add",addi:"Add an item",empty:"Your list is empty.",copied:"List copied.",pasteit:"List copied. Paste it into a message to share.",nocopy:"Couldn't copy here. Try selecting the text instead."},es:{sort:"Ordenar mi lista",sample:"Probar una lista de ejemplo",cancel:"Volver a la lista",edit:"Pegar una lista nueva",clearc:"Quitar marcados",reset:"Desmarcar todo",copy:"Copiar lista",share:"Compartir lista",lang:"English",addb:"Agregar",addi:"Agregar un artículo",empty:"Tu lista está vacía.",copied:"Lista copiada.",pasteit:"Lista copiada. Pégala en un mensaje para compartirla.",nocopy:"No se pudo copiar aquí. Intenta seleccionar el texto."}};
+CATS.forEach(c=>c[2]=ES[c[0]]||[]);
+const norm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+let lang="en";try{lang=localStorage.getItem("aisle-lang")||((navigator.language||"").toLowerCase().startsWith("es")?"es":"en")}catch(e){}
+const L=c=>lang==="es"?(ESN[c]||c):c;
+const T=k=>UI[lang][k];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mk=w=>new RegExp("\\b("+[...w].sort((a,b)=>b.length-a.length).map(x=>x.replace(/ /g,"\\s+")).join("|")+")(e?s)?\\b","i");
+const rx=CATS.map(([n,w,e])=>[n,mk([...w,...e])]);
+const rxEn=CATS.map(c=>mk(c[1])),rxEs=CATS.map(c=>mk(c[2]));
+function guess(t){
+  const s=norm(t);
+  // canned/frozen only win when the item says so outright
+  if(/\b(canned|in a can|can of|cans? of|jar|jarred|tinned|enlatad[oa]s?|en lata|latas? de|frascos? de)\b/.test(s))return "Canned & jarred";
+  if(/\b(frozen|congelad[oa]s?)\b/.test(s))return "Frozen";
+  let best=null,len=0;
+  for(const [n,r] of rx){if(n==="Canned & jarred"||n==="Frozen")continue;const m=s.match(r);if(m&&m[1].length>len){best=n;len=m[1].length}}
+  if(best)return best;
+  for(const [n,r] of rx){if(r.test(s))return n}
+  return OTHER;
+}
+function clean(l){return l.replace(/^\s*(\[[ xX]?\]|[-*•·▢☐✓✔]|\d+[.)])\s*/,"").replace(/[?!]+\s*$/,"").replace(/\s+/g," ").trim()}
+function parse(text){
+  let lines=text.split(/\r?\n/);
+  if(lines.filter(l=>l.trim()).length===1)lines=lines.join("").split(/,|;/);
+  return lines.map(clean).filter(Boolean);
+}
+const KEY="aisle-list-v1";
+let items=[];
+try{items=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
+const $=id=>document.getElementById(id);
+const order=[...CATS.map(c=>c[0]),OTHER];
+function show(view){$("paste").hidden=view!=="paste";$("listview").hidden=view!=="list";$("cancel").hidden=!items.length}
+function render(){
+  const groups=order.map(c=>[c,items.map((it,i)=>[it,i]).filter(([it])=>it.c===c)]).filter(g=>g[1].length);
+  const opts=sel=>order.map(c=>`<option value="${c}"${c===sel?" selected":""}>${L(c)}</option>`).join("");
+  $("list").innerHTML=groups.map(([c,arr])=>`<h2>${L(c)}</h2><ul>${arr.map(([it,i])=>`<li><label><input type="checkbox" data-i="${i}"${it.d?" checked":""}><span>${esc(it.t)}</span></label><span class="mv" aria-label="Move ${esc(it.t)} to another section">⋯<select data-m="${i}" aria-label="Section for ${esc(it.t)}">${opts(it.c)}</select></span></li>`).join("")}</ul>`).join("")||`<p class="sub">${T("empty")}</p>`;
+  const d=items.filter(x=>x.d).length;
+  $("count").textContent=items.length?d+" of "+items.length:"";
+  $("fill").style.width=items.length?(d/items.length*100)+"%":"0";
+}
+$("list").addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.i!=null){items[+t.dataset.i].d=t.checked}
+  else if(t.dataset.m!=null){items[+t.dataset.m].c=t.value}
+  save();render();
+});
+$("sort").addEventListener("click",()=>{
+  const list=parse($("input").value);
+  if(!list.length){$("input").focus();return}
+  const hs=list.filter(t=>rxEs.some(r=>r.test(norm(t)))).length,he=list.filter(t=>rxEn.some(r=>r.test(norm(t)))).length;
+  if(hs>he)setLang("es");else if(he>hs)setLang("en");
+  items=list.map(t=>({t,c:guess(t),d:false}));
+  save();render();show("list");window.scrollTo(0,0);
+});
+$("sample").addEventListener("click",()=>{$("input").value=["Bananas","2 avocados","Ground beef","Salmon fillets","Greek yogurt","Shredded mozzarella","Sourdough bread","Penne","Jar of marinara","Frozen pizza","Olive oil","Garlic powder","Tortilla chips","Sparkling water","Red wine","Dog treats","Cat litter","Paper towels","Dish soap","Toothpaste","Ibuprofen","Diapers","AA batteries","USB-C charger","HDMI cable","Duct tape","Wood screws","Potting soil","Printer paper","Sharpie markers","Wiper blades","Socks","Birthday card","Shower curtain","Light bulbs"].join("\n");$("sort").click()});
+$("cancel").addEventListener("click",()=>show("list"));
+$("edit").addEventListener("click",()=>{$("input").value=items.map(x=>x.t).join("\n");show("paste");window.scrollTo(0,0)});
+$("addf").addEventListener("submit",e=>{e.preventDefault();parse($("addi").value).forEach(t=>items.push({t,c:guess(t),d:false}));$("addi").value="";save();render()});
+$("clearc").addEventListener("click",()=>{items=items.filter(x=>!x.d);save();render()});
+$("reset").addEventListener("click",()=>{items.forEach(x=>x.d=false);save();render()});
+const listText=()=>order.map(c=>{const a=items.filter(x=>x.c===c);return a.length?L(c)+"\n"+a.map(x=>(x.d?"[x] ":"[ ] ")+x.t).join("\n"):""}).filter(Boolean).join("\n\n");
+async function copyText(k){try{await navigator.clipboard.writeText(listText());$("msg").textContent=T(k)}catch(e){$("msg").textContent=T("nocopy")}}
+$("copy").addEventListener("click",()=>copyText("copied"));
+$("share").addEventListener("click",async()=>{
+  const txt=listText();
+  if(navigator.share){try{await navigator.share({title:"Aisle list",text:txt});return}catch(e){if(e&&e.name==="AbortError")return}}
+  copyText("pasteit");
+});
+function applyLang(){document.documentElement.lang=lang;["sort","sample","cancel","edit","clearc","reset","copy","share","lang"].forEach(k=>{$(k).textContent=T(k)});$("addb").textContent=T("addb");$("addi").placeholder=T("addi");$("snap").textContent=lang==="es"?"\u{1F4F7} Foto de una lista":"\u{1F4F7} Snap a list";$("scanhint").textContent=lang==="es"?"\u00bfTienes una lista en papel? En iPhone, toca el cuadro, luego Escanear texto y apunta la c\u00e1mara.":"Have a paper list? On iPhone, tap the box, then Scan Text and point your camera at it."}
+let sampler=null;
+if(window.claude&&window.claude.use){window.claude.use("sample").then(async sm=>{if(!sm)return;try{const lim=await sm.limits();if(!lim||!lim.images)return}catch(e){return}sampler=sm}).catch(()=>{})}
+$("snap").addEventListener("click",()=>$("snapf").click());
+async function ocr(f){
+  if(!window.Tesseract){await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+  const r=await window.Tesseract.recognize(f,"eng+spa");
+  return String(r&&r.data&&r.data.text||"").split(/\r?\n/).map(x=>x.trim()).filter(x=>/[a-z\u00c0-\u024f]{2,}/i.test(x));
+}
+$("snapf").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+  const es=lang==="es";$("live").textContent=es?"Leyendo tu foto\u2026":"Reading your photo\u2026";$("snap").disabled=true;
+  try{
+    let arr;
+    if(!sampler){arr=await ocr(f)}else arr=await sampler.json("Read the shopping or to-do list in this photo. Return only a JSON array of strings, one per item, written as on the list and in its own language, keeping amounts like '2 avocados'. Leave out headings, prices, dates and crossed-out items. If there is no list, return [].",{images:[f],modelTier:"default"});
+    const list=Array.isArray(arr)?arr.filter(x=>typeof x==="string").map(clean).filter(Boolean):[];
+    if(!list.length){$("live").textContent=es?"No encontr\u00e9 una lista en esa foto.":"I couldn't find a list in that photo.";return}
+    const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+list.join("\n");$("live").textContent="";$("sort").click();
+  }catch(err){$("live").textContent=err&&err.code==="not_granted"?(es?"No se dio permiso para leer fotos. Puedes escribir la lista.":"Photo reading wasn't allowed. You can still type the list."):(es?"No pude leer esa foto. Intenta con otra m\u00e1s clara.":"Couldn't read that photo. Try a clearer one.")}
+  finally{$("snap").disabled=false}
+});
+function setLang(l){lang=l;try{localStorage.setItem("aisle-lang",l)}catch(e){}applyLang();render()}
+$("lang").addEventListener("click",()=>setLang(lang==="es"?"en":"es"));
+// ---- voice input ----
+const KEEP=["half and half","mac and cheese","salt and pepper","nuts and bolts","peanut butter and jelly","fish and chips","rock and roll"];
+function spoken(t){
+  let s=" "+t.toLowerCase()+" ";
+  KEEP.forEach((k,i)=>{s=s.split(k).join("§"+i+"§")});
+  return s.split(/\s*(?:,|\.|;|\band then\b|\bthen\b|\bnext\b|\band\b|\balso\b)\s*/).map(x=>x.replace(/§(\d+)§/g,(_,i)=>KEEP[i]).trim().replace(/^(i need|i want|we need|need|get|grab|buy|pick up|some|a couple of|a|an|the)\s+/,"").replace(/^(some|a|an|the)\s+/,"").trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));
+}
+function addSpoken(t){const a=spoken(t);if(!a.length)return;const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+a.join("\n")}
+const mic=$("mic"),live=$("live");let listening=false,engine=null;
+const setMic=on=>{listening=on;mic.setAttribute("aria-pressed",on);$("micl").textContent=on?"Listening… let go to stop":"Hold to talk";mic.classList.toggle("pri",on);if(!on)live.textContent=""};
+const inClaude=/claude/.test(location.hostname)||!!window.claude;
+if(inClaude&&window.claude&&window.claude.use){
+  window.claude.use("dictation").then(d=>{
+    if(!d)return;
+    engine={start:()=>d.start(),stop:()=>d.stop()};
+    d.onPartial(({text})=>{live.textContent=text});
+    d.onFinal(({text})=>{live.textContent="";addSpoken(text)});
+    d.onState(({state})=>setMic(state==="listening"));
+    mic.hidden=false;
+  }).catch(()=>{});
+}else if(!inClaude){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){
+    const r=new SR();r.continuous=true;r.interimResults=true;r.lang=navigator.language||"en-US";
+    r.onresult=e=>{let p="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)addSpoken(x[0].transcript);else p+=x[0].transcript}live.textContent=p};
+    r.onend=()=>setMic(false);r.onerror=()=>setMic(false);
+    engine={start:()=>{r.start();setMic(true);return Promise.resolve()},stop:()=>{r.stop();return Promise.resolve()}};
+    mic.hidden=false;
+  }
+}
+let downAt=0,held=false;
+const begin=()=>{try{const p=engine.start();setMic(true);live.textContent="Say items with pauses or \"and\"";if(p&&p.catch)p.catch(e=>{setMic(false);live.textContent=(e&&(e.code||e.message)==="not_granted")?"Mic access was declined. You can still type.":"Couldn't start the mic. Try your keyboard's mic button."})}catch(e){setMic(false)}};
+const end=()=>{engine.stop().catch(()=>{});setMic(false)};
+mic.addEventListener("pointerdown",e=>{
+  if(!engine)return;e.preventDefault();
+  if(listening){held=false;end();return}   // tap again to stop after a quick tap
+  downAt=Date.now();held=true;begin();
+  try{mic.setPointerCapture(e.pointerId)}catch(_){}
+});
+const release=()=>{if(!held)return;held=false;if(Date.now()-downAt>450&&listening)end()}; // short tap keeps listening
+mic.addEventListener("pointerup",release);mic.addEventListener("pointercancel",release);
+mic.addEventListener("contextmenu",e=>e.preventDefault());
+mic.addEventListener("keydown",e=>{if(!engine||(e.key!==" "&&e.key!=="Enter")||e.repeat)return;e.preventDefault();listening?end():begin()});
+applyLang();render();show(items.length?"list":"paste");
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai")&&!location.hostname.includes("claudeusercontent"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+}</script>
+</body></html>
