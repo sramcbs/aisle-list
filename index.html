@@ -46,6 +46,8 @@ textarea{width:100%;min-height:260px;font:16px/1.5 inherit;font-family:inherit;p
 <label id="cam" class="btnlike"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" style="vertical-align:-3px;margin-right:8px"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="caml">Take a picture of a list</span><input type="file" id="photo" accept="image/*" capture="environment"></label></div>
 <p id="live" class="sub" style="min-height:24px;margin:8px 0 0"></p>
 <div class="row"><button class="pri" id="sort">Sort my list</button><button id="sample">Try a sample list</button><button id="cancel" hidden>Back to list</button></div>
+<div class="row" id="inst-row"><button id="inst" style="width:100%;min-height:48px">Put on your phone</button></div>
+<p id="inst-help" class="sub" hidden style="margin:8px 0 0"></p>
 </section>
 
 <style>
@@ -234,6 +236,17 @@ $("photo").addEventListener("change",async e=>{
   }catch(err){live.textContent=err&&err.code==="not_granted"?"Photo reading was declined. You can still type.":err&&err.code==="rate_limited"?"Too many photos at once. Try again in a minute.":"Couldn't read that photo. Try again."}
   cam.classList.remove("busy");$("caml").textContent="Take a picture of a list";
 });
+let dip=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e});
+if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)$("inst-row").hidden=true;
+$("inst").onclick=async()=>{
+  const h=$("inst-help");
+  if(dip){dip.prompt();await dip.userChoice;dip=null;return}
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  h.textContent=ios?"On iPhone: tap the Share button at the bottom of Safari (the square with an arrow), then tap Add to Home Screen.":"On Android: tap the menu (three dots) in Chrome, then tap Add to Home screen or Install app. On a computer, use the install icon in the address bar.";
+  h.hidden=false;
+};
+addEventListener("appinstalled",()=>{$("inst-row").hidden=true});
 render();show(items.length?"list":"paste");
 try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai")&&!location.hostname.includes("claudeusercontent"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 }</script>
