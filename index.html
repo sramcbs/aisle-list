@@ -52,8 +52,8 @@ textarea{width:100%;min-height:260px;font:inherit;font-size:16px;line-height:1.5
 <p class="sub">Type, talk or take a photo of your list.</p>
 <textarea id="input" dir="auto" aria-label="Shopping list" placeholder="Milk&#10;Eggs&#10;Bread&#10;Dog food&#10;Paper towels"></textarea>
 <div class="row"><button id="mic" hidden aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px;margin-inline-end:6px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micl">Tap to talk</span></button>
-<label id="pause-opt" class="sub" style="display:flex;gap:8px;align-items:center;margin:8px 0" hidden><input type="checkbox" id="pm" style="width:20px;height:20px"> I pause between items</label>
-<label id="cam" class="btnlike"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="caml" class="vh">Take a photo of your list</span><input type="file" id="photo" accept="image/*" capture="environment"></label></div>
+
+<div class="tools"><button type="button" id="pause" class="toolbtn" aria-pressed="false" aria-label="I pause between items" title="I pause between items" hidden><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.5"/><rect x="13.5" y="5" width="4" height="14" rx="1.5"/></svg></button><label id="cam" class="btnlike toolbtn"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="caml" class="vh">Take a photo of your list</span><input type="file" id="photo" accept="image/*" capture="environment"></label></div></div>
 <p id="live" role="status" class="sub" style="min-height:24px;margin:8px 0 0"></p>
 <div class="row input-actions"><button class="pri" id="sort">Sort my list</button><button id="sample">Try a sample</button><button id="cancel" hidden>Back to list</button></div>
 <div class="row" id="inst-row"><button id="inst" style="width:100%;min-height:48px">Put on your phone</button></div>
@@ -110,7 +110,12 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 #mic.pri{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
 #cam{border-color:var(--line);border-radius:12px;background:var(--panel);min-height:48px}
 /* Camera button shows only the icon; its text stays for screen readers. */
-#cam{width:auto;min-width:72px;margin:0 auto;padding:0 20px}
+#cam{width:auto;min-width:72px;margin:0;padding:0 20px}
+/* Pause and camera: matching icon buttons side by side. Pause is red while on. */
+.tools{display:flex;justify-content:center;gap:10px;width:100%}
+.toolbtn{min-width:72px;min-height:48px;padding:0 20px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);display:flex;align-items:center;justify-content:center}
+#pause{color:var(--mute)}
+#pause[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 #paste .sub{font-size:15px}
 .progress-line{display:flex;align-items:center;gap:12px;margin:12px 0 10px}
@@ -790,7 +795,11 @@ function voiceItems(t,preferPauses=false){
     [cleaned.replace(FILLER_RX,"").trim()].filter(Boolean):spoken(cleaned);
   return phrases.flatMap(segment).map(x=>x[0].toUpperCase()+x.slice(1));
 }
-function addSpoken(t){if(micEpoch!==viewEpoch)return;const a=voiceItems(t,$("pm").checked);if(!a.length||$("paste").hidden)return;const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+a.join("\n")}
+function addSpoken(t){if(micEpoch!==viewEpoch)return;const a=voiceItems(t,pauseOn);if(!a.length||$("paste").hidden)return;const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+a.join("\n")}
+// "I pause between items": a toggle that stays red while on.
+let pauseOn=false;
+function setPause(on){pauseOn=on===true;$("pause").setAttribute("aria-pressed",String(pauseOn))}
+$("pause").addEventListener("click",()=>setPause(!pauseOn));
 const mic=$("mic"),live=$("live");let listening=false,engine=null;
 let voiceTimer=null;
 const clearVoiceTimer=()=>{if(voiceTimer!==null){clearTimeout(voiceTimer);voiceTimer=null}};
@@ -805,7 +814,7 @@ if(inClaude&&window.claude&&window.claude.use){
     d.onPartial(({text})=>{if(micEpoch===viewEpoch)live.textContent=text});
     d.onFinal(({text})=>{live.textContent="";addSpoken(text)});
     d.onState(({state})=>setMic(state==="listening"));
-    mic.hidden=false;$("pause-opt").hidden=false;
+    mic.hidden=false;$("pause").hidden=false;
   }).catch(()=>{});
 }else if(!inClaude){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -815,7 +824,7 @@ if(inClaude&&window.claude&&window.claude.use){
     r.onstart=()=>{if(listening&&micEpoch===viewEpoch)$("micl").textContent=T("Listening… tap to stop")};
     r.onend=()=>setMic(false);r.onerror=e=>{setMic(false);if(micEpoch===viewEpoch)live.textContent=voiceError(e.error)};
     engine={start:()=>{r.lang=speechLang();r.start();return Promise.resolve()},stop:()=>{r.stop();return Promise.resolve()}};
-    mic.hidden=false;$("pause-opt").hidden=false;
+    mic.hidden=false;$("pause").hidden=false;
   }
 }
 // A native click runs after touch activation on mobile and supports keyboard users.
@@ -930,7 +939,7 @@ function clearInMemoryData(){
   for(const k of Object.keys(LEARN))delete LEARN[k];
   lastLearning=null;
   for(const id of ["input","addi","share-text","feedback-text","item-text","split-parts"])$(id).value="";
-  $("pm").checked=false;$("sort").textContent=T("Sort my list");$("undo-input").hidden=true;
+  setPause(false);$("sort").textContent=T("Sort my list");$("undo-input").hidden=true;
   $("live").textContent="";$("msg").textContent="";$("share-status").textContent="";
   if($("item-dialog").open)$("item-dialog").close();
   if($("learning-dialog").open)$("learning-dialog").close();
@@ -967,7 +976,7 @@ function refreshMessage(message,timeout=0){
   if(timeout)refreshTimer=setTimeout(()=>{banner.hidden=true},timeout);
 }
 function snapshotRefreshState(){
-  return {at:Date.now(),view:$("paste").hidden?"list":"paste",editing:!!editing,input:$("input").value,quickAdd:$("addi").value,hideDone:!!hideDone,pause:!!$("pm").checked};
+  return {at:Date.now(),view:$("paste").hidden?"list":"paste",editing:!!editing,input:$("input").value,quickAdd:$("addi").value,hideDone:!!hideDone,pause:pauseOn};
 }
 function persistRefreshState(){
   if(storageIssue)return false;
@@ -988,7 +997,7 @@ function restoreRefreshState(){
     editing=st.editing===true;hideDone=st.hideDone===true;
     if(typeof st.input==="string")$("input").value=st.input;
     if(typeof st.quickAdd==="string")$("addi").value=st.quickAdd;
-    $("pm").checked=st.pause===true;
+    setPause(st.pause===true);
     $("sort").textContent=editing?T("Save changes"):T("Sort my list");
     render();show(st.view);
   }catch(_){/* Invalid or unavailable session storage cannot affect the saved checklist. */}
