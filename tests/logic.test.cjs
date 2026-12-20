@@ -5,6 +5,8 @@ const vm=require("node:vm");
 const path=require("node:path");
 const html=fs.readFileSync(path.join(__dirname,"../index.html"),"utf8");
 const logic=html.slice(html.indexOf("const CATS="),html.indexOf("const $=id"));
+// Voice splitting lives after the page helpers; tests that need it take it from there.
+const voiceLogic=html.slice(html.indexOf("function spoken("),html.indexOf("function addSpoken("));
 function create(data={}){
   const store=new Map(Object.entries(data));
   const localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
@@ -856,7 +858,7 @@ test("first-party assets are versioned and browser policy disallows runtime thir
  assert.ok(!csp.includes("https://"));assert.match(csp,/connect-src 'self' blob: data:/);
  assert.equal(cfg.outputDirectory,"dist");assert.match(cfg.buildCommand,/scripts\/build-assets\.cjs/);
  const b=fs.readFileSync(path.join(__dirname,"../scripts/build-assets.cjs"),"utf8");
- assert.equal((b.match(/"integrity": "sha512-/g)||[]).length,9);
+ assert.equal((b.match(/"integrity": "sha512-/g)||[]).length,42);
  assert.match(b,/package integrity verification failed/);
  assert.match(b,/tesseract-core-simd-lstm\.wasm\.js/);
  const sw=fs.readFileSync(path.join(__dirname,"../sw.js"),"utf8");assert.match(sw,/fonts\/5\.3\.1\/400\.css/);
@@ -1030,30 +1032,33 @@ const readPack=code=>JSON.parse(fs.readFileSync(path.join(__dirname,"../lang/"+c
 function withLanguage(navigatorLike,stored={}){
  const store=new Map(Object.entries(stored));
  const localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
- return new Function("localStorage","navigator",logic+";return {LANG,langPref,pickLang,applyPack,T,catName,headingCat,guess,parse,withoutTitles,splitLine,OCR_MODELS,LANGS,get PACK_OCR(){return PACK_OCR},get PACK_SAMPLE(){return PACK_SAMPLE}}")(localStorage,navigatorLike);
+ return new Function("localStorage","navigator",logic+";"+voiceLogic+";return {LANG,pickLang,applyPack,T,catName,headingCat,guess,parse,withoutTitles,splitLine,voiceItems,OCR_MODELS,LANGS,get PACK_OCR(){return PACK_OCR},get PACK_SAMPLE(){return PACK_SAMPLE},get PACK_DIR(){return PACK_DIR}}")(localStorage,navigatorLike);
 }
 test("the phone's first language picks the app's language, with English as the fallback",()=>{
  const a=withLanguage(undefined);
  assert.equal(a.pickLang(["ko-KR","en-US"]),"ko");
  assert.equal(a.pickLang(["es-MX"]),"es");
  assert.equal(a.pickLang(["en-GB","es-ES"]),"en","English listed first stays English");
- assert.equal(a.pickLang(["de-DE","es-US"]),"es","a language without a file is skipped");
- assert.equal(a.pickLang(["de-DE","ja-JP"]),"en");
+ assert.equal(a.pickLang(["xh-ZA","es-US"]),"es","a language without a file is skipped");
+ assert.equal(a.pickLang(["xh-ZA","zu-ZA"]),"en");assert.equal(a.pickLang(["de-DE"]),"de");
  assert.equal(a.pickLang(["zh-CN"]),"zh");assert.equal(a.pickLang(["zh-Hans-SG"]),"zh");
- assert.equal(a.pickLang(["zh-TW","en"]),"en","Traditional Chinese readers do not get Simplified");
- assert.equal(a.pickLang(["zh-Hant-HK"]),"en");
+ assert.equal(a.pickLang(["zh-TW","en"]),"zht","Traditional Chinese readers get Traditional");
+ assert.equal(a.pickLang(["zh-Hant-HK"]),"zht");assert.equal(a.pickLang(["zh-MO"]),"zht");
+ assert.equal(a.pickLang(["iw-IL"]),"he");assert.equal(a.pickLang(["in-ID"]),"id");assert.equal(a.pickLang(["ar-EG"]),"ar");assert.equal(a.pickLang(["pt-PT"]),"pt");
  assert.equal(a.pickLang(["fil-PH"]),"tl");assert.equal(a.pickLang(["vi_VN"]),"vi");
  assert.equal(a.pickLang([]),"en");assert.equal(a.pickLang(null),"en");assert.equal(a.pickLang([null,"__proto__","constructor"]),"en");
  assert.equal(withLanguage({languages:["ko-KR"],language:"ko-KR"}).LANG,"ko");
  assert.equal(withLanguage({languages:[],language:"fr-CA"}).LANG,"fr");
- assert.equal(withLanguage({languages:["ko-KR"]},{"aisle-lang":'"es"'}).LANG,"es","a chosen language wins");
- assert.equal(withLanguage({languages:["ko-KR"]},{"aisle-lang":'"auto"'}).LANG,"ko");
- for(const bad of ['"xx"','"__proto__"','{"x":1}',"not json"])assert.equal(withLanguage({languages:["vi"]},{"aisle-lang":bad}).langPref,"auto",bad);
+ // The language menu is gone: an old saved choice no longer overrides the phone.
+ const store=new Map([["aisle-lang",'"es"']]);
+ const b=new Function("localStorage","navigator",logic+";return LANG")({getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},{languages:["ko-KR"]});
+ assert.equal(b,"ko");assert.equal(store.has("aisle-lang"),false);
+ assert.ok(!/<select id="lang"/.test(html),"no language menu on the page");
 });
 test("every language file matches the app and covers every phrase",()=>{
  const a=withLanguage(undefined),keys=englishKeys();
  assert.deepEqual(Object.keys(a.LANGS).filter(c=>c!=="en").sort(),[...LANG_FILES].sort(),"LANGS lists exactly the files in lang/");
- const cats=Object.keys(readPack(LANG_FILES[0]).cats).length;
+ assert.equal(LANG_FILES.length+1,40,"40 languages including English");
  for(const code of LANG_FILES){
   const p=readPack(code);
   assert.equal(p.lang,code);
@@ -1062,6 +1067,8 @@ test("every language file matches the app and covers every phrase",()=>{
   for(const k of keys){const want=(k.match(/\{\w+\}/g)||[]).sort().join();assert.equal((p.ui[k].match(/\{\w+\}/g)||[]).sort().join(),want,code+": "+k)}
   const names=Object.values(p.cats);assert.equal(names.length,26);assert.equal(new Set(names.map(x=>x.toLowerCase())).size,26,code+" section names are unique");
   assert.ok(a.OCR_MODELS[p.ocr],code+" photo model is published");
+  assert.equal(p.dir,["ar","fa","ur","he"].includes(code)?"rtl":"ltr",code+" reading direction");
+  assert.match(p.note,/Machine-written/,code+" is flagged for native review");
   assert.ok(Buffer.byteLength(JSON.stringify(p))<40000,code+" stays small");
  }
 });
@@ -1128,8 +1135,8 @@ test("a Korean phone opens the app in Korean and sorts a Korean list",async()=>{
  const text=v=>({nodeType:3,nodeValue:v});
  const el=(id,attrs,kids)=>({nodeType:1,id,namespaceURI:"http://www.w3.org/1999/xhtml",childNodes:kids,getAttribute:a=>attrs[a]??null,setAttribute(a,v){attrs[a]=v}});
  const sortLabel=text(" Sort my list "),help=text("Tap an item to check it off."),mine=text("Milk");
- const addAttrs={placeholder:"Add an item","aria-label":"Add an item"};
- const body=el("",{},[el("",{},[sortLabel]),el("",{},[help]),el("addi",addAttrs,[]),el("",addAttrs,[]),el("list",{},[mine])]);
+ const addAttrs={placeholder:"Add an item","aria-label":"Add an item"},boxAttrs={"aria-label":"Shopping list"};
+ const body=el("",{},[el("",{},[sortLabel]),el("",{},[help]),el("addi",addAttrs,[]),el("input",boxAttrs,[]),el("list",{},[mine])]);
  const root={classList:{list:new Set(),add(c){this.list.add(c)},remove(c){this.list.delete(c)}},scrollTop:0};
  const ui=bootUI({},{navigator:{onLine:true,languages:["ko-KR","en-US"],language:"ko-KR",clipboard:{writeText:async()=>{}}},
   fetch:async url=>{fetched.push(url);return {ok:true,json:async()=>pack}},AbortController,doc:{body,documentElement:root},
@@ -1139,13 +1146,13 @@ test("a Korean phone opens the app in Korean and sorts a Korean list",async()=>{
  assert.deepEqual(fetched,["/lang/ko.json"],"only the Korean file is downloaded");
  assert.equal(root.lang,"ko");assert.equal(root.classList.list.has("i18n-wait"),false);
  assert.equal(sortLabel.nodeValue," "+pack.ui["Sort my list"]+" ");assert.equal(help.nodeValue,pack.ui["Tap an item to check it off."]);
- assert.equal(addAttrs.placeholder,pack.ui["Add an item"]);assert.equal(mine.nodeValue,"Milk","the list itself is never translated");
+ assert.equal(addAttrs.placeholder,pack.ui["Add an item"],"the add box's hint is translated");assert.equal(addAttrs["aria-label"],pack.ui["Add an item"]);assert.equal(boxAttrs["aria-label"],pack.ui["Shopping list"]);assert.equal(mine.nodeValue,"Milk","the list itself is never translated");
  assert.equal(ui.get("sort").textContent,pack.ui["Sort my list"]);
  sortText(ui,"우유\n사과\n화장지");
  assert.deepEqual(ui.saved().map(x=>x.c),["Dairy & eggs","Produce","Household"],"sections are saved in English, so switching language keeps the list");
  assert.match(visibleText(ui),new RegExp(pack.cats["Dairy & eggs"].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
  assert.equal(ui.get("count").textContent,pack.ui["{done} of {total}"].replace("{done}","0").replace("{total}","3"));
- ui.get("lang").value="es";ui.get("lang").fire("change");assert.equal(ui.records.get("aisle-lang"),'"es"');assert.equal(reloads,1);
+ assert.equal(reloads,0);
 });
 test("an English or unsupported phone downloads no language file",async()=>{
  for(const languages of [["en-US","ko-KR"],["de-DE"],["zh-TW"]]){
@@ -1163,4 +1170,19 @@ test("a missing or broken language file leaves the app in English",async()=>{
   assert.equal(root.classList.list.has("i18n-wait"),false,"never stays hidden");assert.equal(root.lang,undefined);
   assert.equal(ui.get("sort").textContent,"");
  }
+});
+
+test("right-to-left languages and scripts without spaces sort and split",()=>{
+ const ar=withLanguage(undefined);ar.applyPack("ar",readPack("ar"));
+ assert.equal(ar.PACK_DIR,"rtl");assert.equal(ar.guess("حليب"),"Dairy & eggs");assert.equal(ar.guess("الحليب"),"Dairy & eggs","the article ال is allowed in front");
+ const he=withLanguage(undefined);he.applyPack("he",readPack("he"));assert.equal(he.PACK_DIR,"rtl");assert.equal(he.guess("חלב"),"Dairy & eggs");
+ const hi=withLanguage(undefined);hi.applyPack("hi",readPack("hi"));assert.equal(hi.guess("दूध"),"Dairy & eggs");assert.equal(hi.PACK_DIR,"ltr");
+ const ja=withLanguage(undefined),jp=readPack("ja");ja.applyPack("ja",jp);
+ assert.equal(ja.guess("牛乳"),"Dairy & eggs");
+ const next=jp.connectors.find(w=>[...w].length>1);
+ assert.deepEqual(ja.voiceItems("牛乳"+next+"りんご").map(x=>x.toLowerCase()),["牛乳","りんご"],"spoken Japanese splits on its joining word without spaces");
+ const zh=withLanguage(undefined);zh.applyPack("zh",readPack("zh"));assert.deepEqual(zh.voiceItems("和牛"),["和牛"],"one-character joining words never cut an item");
+ const th=withLanguage(undefined);th.applyPack("th",readPack("th"));assert.equal(th.guess("ซื้อนม"),"Dairy & eggs","Thai matches without spaces");
+ assert.match(html,/\[dir=rtl\] \.back\{unicode-bidi:plaintext\}/);assert.match(html,/margin-inline-start:-8px/);assert.ok(!/padding-left|text-align:right/.test(html),"layout uses start/end so it flips for right-to-left");
+ assert.match(html,/<span dir="auto">\$\{esc\(it\.t\)\}<\/span>/,"each item keeps its own direction");
 });
