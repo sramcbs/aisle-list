@@ -62,18 +62,35 @@ test("service worker only captures intended routes; offline fallback is correctl
  let fail=false;
  const sandbox={
   self:{registration:{scope:base},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}},
-  caches:{open:async()=>cache,keys:async()=>["aisle-v4","aisle-v5","unrelated"],delete:async x=>deleted.push(x)},
+  caches:{open:async()=>cache,keys:async()=>["aisle-v5","aisle-v6","unrelated"],delete:async x=>deleted.push(x)},
   fetch:async()=>{if(fail)throw Error("offline");return new Response("network",{headers:{"content-type":"text/html"}})},
   URL,Response
  };
  vm.runInNewContext(script,sandbox);
  function lifecycle(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
  function request(url,mode="navigate",method="GET"){let p;handlers.fetch({request:{url,mode,method},respondWith:x=>p=x});return p}
- await lifecycle("install");await lifecycle("activate");assert.deepEqual(deleted,["aisle-v4"]);
+ await lifecycle("install");await lifecycle("activate");assert.deepEqual(deleted,["aisle-v5"]);assert.equal(saved.has(base+"thumb.png"),false);
  assert.equal(request("https://cdn.test/script.js","cors"),undefined);
  assert.equal(request(base+"missing.js","cors"),undefined);
  assert.equal(request(base,"navigate","POST"),undefined);
  assert.equal(await (await request(base)).text(),"network");
  fail=true;assert.equal(await (await request(base+"?from=home")).text(),"network");
  saved.delete(base+"icon.png");const missing=await request(base+"icon.png","no-cors");assert.equal(missing.status,503);assert.match(missing.headers.get("content-type"),/^text\/plain/);
+});
+
+ test("retired host redirects navigation and leaves unrelated caches alone",async()=>{
+ const script=fs.readFileSync(path.join(__dirname,"../sw.js"),"utf8"),handlers={},deleted=[];
+ const base="https://aisle-list-six.vercel.app/";
+ const sandbox={self:{registration:{scope:base},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}},caches:{open:async()=>{throw Error("old origin must not precache")},keys:async()=>["aisle-v5","aisle-v6","unrelated"],delete:async x=>deleted.push(x)},URL,Response};
+ vm.runInNewContext(script,sandbox);
+ function lifecycle(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
+ await lifecycle("install");await lifecycle("activate");assert.deepEqual(deleted,["aisle-v5","aisle-v6"]);
+ let p;handlers.fetch({request:{url:base,mode:"navigate",method:"GET"},respondWith:x=>p=x});const response=await p;
+ assert.equal(response.status,307);assert.equal(response.headers.get("location"),"https://list.marsnivo.com/");
+});
+test("share and social metadata point at the branded address",()=>{
+ assert.match(html,/const APP_URL="https:\/\/list\.marsnivo\.com\/"/);
+ assert.ok(!html.includes("aisle-list-six.vercel.app"));
+ const config=JSON.parse(fs.readFileSync(path.join(__dirname,"../vercel.json"),"utf8"));
+ for(const redirect of config.redirects){assert.deepEqual(redirect.has,[{type:"host",value:"aisle-list-six.vercel.app"}]);assert.equal(redirect.destination,"https://list.marsnivo.com/");assert.equal(redirect.permanent,false)}
 });

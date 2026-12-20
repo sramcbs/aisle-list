@@ -1,0 +1,26 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "aisle-list-six.vercel.app"
+        }
+      ],
+      "destination": "https://list.marsnivo.com/",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "aisle-list-six.vercel.app"
+        }
+      ],
+      "destination": "https://list.marsnivo.com/",
+      "permanent": false
+    }
+  ]
+}

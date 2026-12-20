@@ -1,17 +1,19 @@
 // Cache only Aisle List's own app shell. Shopping data remains in localStorage.
-const C="aisle-v5";
-const assets=["index.html","manifest.json","icon.png","thumb.png"];
+const C="aisle-v6";
+const assets=["index.html","manifest.json","icon.png"];
 const base=self.registration.scope;
 const home=new URL("./",base).href;
+const retiredHost=new URL(base).hostname==="aisle-list-six.vercel.app";
+const officialHome="https://list.marsnivo.com/";
 const index=new URL("index.html",base).href;
 const files=assets.map(x=>new URL(x,base).href);
 const shell=[home,...files];
 const ownCache=name=>/^aisle-v\d+$/.test(name);
 self.addEventListener("install",e=>{
-  e.waitUntil(caches.open(C).then(c=>c.addAll(shell)).then(()=>self.skipWaiting()));
+  e.waitUntil(retiredHost?self.skipWaiting():caches.open(C).then(c=>c.addAll(shell)).then(()=>self.skipWaiting()));
 });
 self.addEventListener("activate",e=>{
-  e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(x=>ownCache(x)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(x=>ownCache(x)&&(retiredHost||x!==C)).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));
 });
 self.addEventListener("fetch",e=>{
   const req=e.request,url=new URL(req.url);
@@ -19,6 +21,8 @@ self.addEventListener("fetch",e=>{
   const canonical=new URL(url.pathname,url.origin).href;
   const navigation=req.mode==="navigate"&&(canonical===home||canonical===index);
   const asset=files.includes(url.href)||url.href===home;
+  // Retire the old origin without touching stored checklist data.
+  if(retiredHost){if(navigation)e.respondWith(Promise.resolve(Response.redirect(officialHome,307)));return;}
   if(!navigation&&!asset)return;
   e.respondWith((async()=>{
     const cache=await caches.open(C);

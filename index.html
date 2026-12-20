@@ -3,8 +3,10 @@
 <title>LISTNIVO</title>
 <link rel="artifact-thumbnail" href="icon.png">
 <meta property="og:title" content="LISTNIVO">
+<meta property="og:url" content="https://list.marsnivo.com/">
+<link rel="canonical" href="https://list.marsnivo.com/">
 <meta property="og:description" content="Say, paste or type a shopping list. LISTNIVO groups items by store section. Checklists work offline after loading; voice and photo entry may need internet.">
-<meta property="og:image" content="https://aisle-list-six.vercel.app/icon.png">
+<meta property="og:image" content="https://list.marsnivo.com/icon.png">
 <meta name="twitter:card" content="summary">
 <meta name="claude:search" content="A free shopping list app: paste any shopping list and it sorts every item into store sections like produce, seafood, pasta, hardware, pet, office and electronics. Tap items to check them off as you shop, move an item to another section, add items, and copy the list to share. Works like a smart grocery checklist.">
 <meta name="theme-color" content="#d42b22">
@@ -427,7 +429,7 @@ $("undo").onclick=()=>{
 $("reset").onclick=()=>{items.forEach(x=>x.d=false);save();render()};
 $("hide-done").onclick=()=>{hideDone=!hideDone;render()};
 // ---- sharing ----
-const APP_URL=location.hostname==="list.marsnivo.com"?"https://list.marsnivo.com/":"https://aisle-list-six.vercel.app/"; // public app only; never share protected previews
+const APP_URL="https://list.marsnivo.com/"; // public app only; never share protected previews
 function listShareText(){
   return order.map(c=>{const a=items.filter(x=>x.c===c);return a.length?c+"\n"+a.map(x=>(x.d?"[x] ":"[ ] ")+x.t).join("\n"):""}).filter(Boolean).join("\n\n");
 }
