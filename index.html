@@ -78,6 +78,10 @@ li label span{overflow-wrap:anywhere}
 .add{display:flex;gap:8px;margin:0 0 12px;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
 .add input{flex:1;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 #msg{color:var(--mute);font-size:14px;min-height:20px;margin-top:8px}
+.share-footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:18px}
+.share-footer button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#share-status{color:var(--mute);font-size:14px;text-align:right;margin:8px 0 0}
+#share-text{min-height:92px;margin-top:8px}
 </style>
 <section id="listview" hidden>
 <button id="back" class="back" aria-label="Back to the main screen">← Back</button>
@@ -89,6 +93,13 @@ li label span{overflow-wrap:anywhere}
 <div id="msg" role="status"></div><button id="undo" hidden>Undo removal</button>
 <dialog id="item-dialog" aria-labelledby="item-title"><form id="item-form"><h2 id="item-title">Edit item</h2><label for="item-text">Item</label><input id="item-text" required autocomplete="off"><label for="item-cat">Section</label><select id="item-cat"></select><div class="row"><button class="pri" type="submit">Save</button><button id="item-cancel" type="button">Cancel</button><button id="item-delete" type="button">Delete item</button></div></form></dialog>
 </section>
+<footer aria-label="Sharing">
+  <div class="share-footer">
+    <button type="button" class="pri" id="share-app"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2"/></svg>Share app</button>
+  </div>
+  <p id="share-status" role="status" hidden></p>
+  <textarea id="share-text" aria-label="Text to copy and share" readonly hidden></textarea>
+</footer>
 </main>
 
 <script>{
@@ -226,6 +237,7 @@ function show(view){
   viewEpoch++;
   if(view==="list"&&listening)end();
   $("paste").hidden=view!=="paste";$("listview").hidden=view!=="list";$("cancel").hidden=!items.length;
+  $("share-status").hidden=true;$("share-text").hidden=true;
   if(storageIssue)storageNotice();
 }
 function render(focusId=null,focusType="check"){
@@ -308,8 +320,35 @@ $("undo").onclick=()=>{
 };
 $("reset").onclick=()=>{items.forEach(x=>x.d=false);save();render()};
 $("hide-done").onclick=()=>{hideDone=!hideDone;render()};
+// ---- sharing ----
+const APP_URL="https://aisle-list-six.vercel.app/"; // public app, not the protected review preview
+function listShareText(){
+  return order.map(c=>{const a=items.filter(x=>x.c===c);return a.length?c+"\n"+a.map(x=>(x.d?"[x] ":"[ ] ")+x.t).join("\n"):""}).filter(Boolean).join("\n\n");
+}
+function shareStatus(message){
+  $("share-status").textContent=message;$("share-status").hidden=!message;
+}
+async function shareOrCopy(data,fallback,label){
+  $("share-text").hidden=true;shareStatus("");
+  let supported=typeof navigator.share==="function";
+  if(supported&&typeof navigator.canShare==="function"){
+    try{supported=navigator.canShare(data)}catch(e){supported=false}
+  }
+  if(supported){
+    try{await navigator.share(data);return}
+    catch(e){if(e&&e.name==="AbortError")return}
+  }
+  try{
+    await navigator.clipboard.writeText(fallback);
+    shareStatus(label+" copied. Paste it into a message to share.");
+  }catch(e){
+    const field=$("share-text");field.value=fallback;field.hidden=false;
+    shareStatus("Copy the text below to share.");field.focus();field.select();
+  }
+}
+$("share-app").addEventListener("click",()=>shareOrCopy({title:"Aisle list",text:"A free shopping list that sorts items by store section.",url:APP_URL},APP_URL,"App link"));
 $("copy").addEventListener("click",async()=>{
-  const txt=order.map(c=>{const a=items.filter(x=>x.c===c);return a.length?c+"\n"+a.map(x=>(x.d?"[x] ":"[ ] ")+x.t).join("\n"):""}).filter(Boolean).join("\n\n");
+  const txt=listShareText();
   try{await navigator.clipboard.writeText(txt);$("msg").textContent="List copied."}catch(e){$("msg").textContent="Couldn't copy here. Try selecting the text instead."}
 });
 // ---- voice input ----
