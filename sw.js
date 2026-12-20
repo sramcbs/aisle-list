@@ -1,5 +1,5 @@
 // Cache only Aisle List's own app shell. Shopping data remains in localStorage.
-const C="aisle-v7";
+const C="aisle-v8";
 const assets=["index.html","manifest.json","icon.png","fonts/5.3.1/400.css","fonts/5.3.1/700.css","fonts/5.3.1/files/schibsted-grotesk-latin-400-normal.woff2","fonts/5.3.1/files/schibsted-grotesk-latin-700-normal.woff2","fonts/5.3.1/files/schibsted-grotesk-latin-ext-400-normal.woff2","fonts/5.3.1/files/schibsted-grotesk-latin-ext-700-normal.woff2"];
 const base=self.registration.scope;
 const home=new URL("./",base).href;
@@ -20,7 +20,9 @@ self.addEventListener("fetch",e=>{
   if(req.method!=="GET"||url.origin!==new URL(base).origin)return;
   const canonical=new URL(url.pathname,url.origin).href;
   const navigation=req.mode==="navigate"&&(canonical===home||canonical===index);
-  const asset=files.includes(url.href)||url.href===home;
+  // A language file is cached only after this device has asked for it.
+  const pack=url.href.startsWith(base)&&/^lang\/[a-z]{2,3}\.json$/.test(url.href.slice(base.length));
+  const asset=files.includes(url.href)||url.href===home||pack;
   // Retire the old origin without touching stored checklist data.
   if(retiredHost){if(navigation)e.respondWith(Promise.resolve(Response.redirect(officialHome,307)));return;}
   if(!navigation&&!asset)return;
