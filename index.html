@@ -40,7 +40,7 @@ textarea{width:100%;min-height:260px;font:inherit;font-size:16px;line-height:1.5
 </style>
 <section id="paste">
 <h1>Aisle list</h1>
-<p class="sub">Paste, say, or snap a picture of any shopping list, one item per line or separated by commas. Groceries, hardware, pet supplies, office stuff: it all gets sorted into sections. Tap ⋯ next to an item to edit, move or delete it.</p>
+<p class="sub">Paste, say, or snap a picture of any shopping list, one item per line or separated by commas. Groceries, animals, pet supplies, car parts, hardware and office items are sorted into sections. Tap ⋯ next to an item to edit, move or delete it.</p>
 <textarea id="input" aria-label="Shopping list" placeholder="Garlic&#10;Linguine&#10;Clams in a can&#10;Dog food&#10;Duct tape&#10;Phone charger&#10;Paper towels"></textarea>
 <div class="row"><button id="mic" hidden aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px;margin-right:6px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micl">Hold to talk</span></button>
 <label id="pause-opt" class="sub" style="display:flex;gap:8px;align-items:center;margin:8px 0" hidden><input type="checkbox" id="pm" style="width:20px;height:20px"> One item per pause: say an item, pause, say the next</label>
@@ -113,20 +113,23 @@ const CATS=[
 ["Pasta, rice & grains",["pasta","linguine","linguini","linguiene","spaghetti","penne","rigatoni","fettuccine","macaroni","noodles","lasagna","orzo","ravioli","tortellini","rice","quinoa","couscous","oats","oatmeal","cereal","grits","farro","barley"]],
 ["Pantry & baking",["flour","sugar","brown sugar","baking soda","baking powder","yeast","vanilla","chocolate chips","oil","olive oil","vegetable oil","vinegar","honey","syrup","maple syrup","peanut butter","jelly","jam","nuts","almonds","breadcrumbs","cornstarch","crackers"]],
 ["Spices & condiments",["salt","pepper flakes","red pepper flakes","black pepper","spice","seasoning","paprika","cumin","cinnamon","oregano","garlic powder","onion powder","chili powder","ketchup","mustard","mayo","mayonnaise","hot sauce","soy sauce","bbq sauce","dressing","relish","sriracha","worcestershire"]],
-["Snacks",["tortilla chips","potato chips","corn chips","pita chips","chips","pretzels","popcorn","cookies","candy","granola","bars","snack","snacks","trail mix","dip"]],
+["Snacks",["tortilla chips","potato chips","corn chips","pita chips","chips","pretzels","popcorn","cookies","candy","granola","bars","snack","snacks","trail mix","dip","goldfish crackers"]],
 ["Drinks",["wine","white wine","red wine","beer","coke","soda","pepsi","sprite","juice","water","sparkling water","seltzer","coffee","tea","kombucha","lemonade","vodka","tequila","rum","whiskey","gin","champagne","prosecco","energy drink","gatorade"]],
 ["Household",["paper towels","toilet paper","napkins","foil","aluminum foil","plastic wrap","trash bags","bags","dish soap","detergent","laundry","sponge","sponges","cleaner","bleach","batteries","light bulb","ziploc"]],
 ["Personal care & pharmacy",["shampoo","conditioner","soap","body wash","toothpaste","toothbrush","deodorant","razor","lotion","sunscreen","floss","tissues","vitamins","band-aids","bandaids","advil","tylenol","ibuprofen","allergy","cough drops","makeup","mascara","nail polish","q-tips","cotton balls","feminine","tampons","pads"]],
 ["Baby & kids",["diapers","wipes","baby food","formula","pacifier","sippy cup","baby"]],
-["Pet",["dog food","cat food","cat litter","litter","dog treats","pet","leash","collar","kibble","fish food","chew toy"]],
+["Pet",["dog food","cat food","cat litter","litter","dog treats","cat treats","pet","leash","collar","kibble","fish food","chew toy","bird food","bird cage","fish tank","aquarium","aquarium filter","pet carrier","pet bed","hamster cage","rabbit pellets","ferret food","goldfish food","water bowl","food bowl"]],
+["Animals",["goldfish","cat","cats","kitten","kittens","dog","dogs","puppy","puppies","ferret","ferrets","lion","lions","tiger","hamster","hamsters","rabbit","rabbits","bunny","bunnies","guinea pig","guinea pigs","gerbil","mouse","mice","rat","turtle","tortoise","gecko","lizard","snake","bird","parrot","parakeet","budgie","canary","finch","cockatiel","betta fish","guppy","guppies","koi","horse","pony","goat","sheep","duck"]],
 ["Hardware & tools",["screws","nails","drill","drill bits","hammer","screwdriver","wrench","pliers","tape measure","duct tape","glue","super glue","paint","primer","brush","roller","sandpaper","caulk","wd-40","zip ties","hooks","anchors","bolts","nuts and bolts","extension cord","outlet","lumber","wood","plywood","pvc","pipe","hose","ladder","toolbox","level","saw"]],
 ["Garden & outdoor",["soil","potting soil","mulch","fertilizer","seeds","plant","plants","planter","pot","flowers","grass seed","weed killer","gloves","shovel","rake","sprinkler","charcoal","propane","lighter fluid","bird seed"]],
-["Electronics",["charger","cable","usb","usb-c","hdmi","phone case","headphones","earbuds","airpods","speaker","mouse","keyboard","monitor","laptop","sd card","memory card","flash drive","hard drive","power bank","adapter","remote","tv","camera","printer ink","ink","toner"]],
+["Electronics",["charger","phone charger","usb charger","usb-c charger","charging cable","hdmi cable","cable","usb","usb-c","hdmi","phone case","headphones","earbuds","airpods","speaker","mouse","keyboard","monitor","laptop","sd card","memory card","flash drive","hard drive","power bank","adapter","remote","tv","camera","printer ink","ink","toner"]],
 ["Office & school",["paper","printer paper","notebook","notebooks","pens","pen","pencils","pencil","markers","highlighter","sharpie","stapler","staples","folders","binder","envelopes","stamps","sticky notes","post-it","scissors","tape","calculator","backpack","glue stick","crayons","index cards"]],
 ["Clothing & shoes",["shirt","shirts","t-shirt","tees","pants","jeans","shorts","socks","underwear","bra","jacket","hoodie","sweater","dress","skirt","shoes","sneakers","boots","sandals","hat","beanie","belt","pajamas","leggings"]],
-["Auto",["motor oil","oil change","wiper blades","antifreeze","coolant","car wash","air freshener","tire","jumper cables","windshield fluid"]],
+["Auto",["motor oil","engine oil","oil change","oil filter","air filter","cabin air filter","fuel filter","wiper blades","windshield wipers","antifreeze","coolant","radiator hose","radiator","car wash","car wax","car polish","air freshener","tire","tires","tire gauge","tire pressure gauge","tire inflator","spare tire","wheel","rim","lug nuts","jumper cables","jump starter","windshield fluid","washer fluid","brake fluid","brake pads","brake pad","brake rotors","brake rotor","spark plugs","spark plug","ignition coil","car battery","battery terminal","alternator","starter motor","transmission fluid","power steering fluid","serpentine belt","timing belt","headlight","headlight bulb","tail light","brake light","fuse","car jack","jack stands","floor mats","car mats","seat covers","car charger","car key","wheel cleaner","car shampoo","car detailing kit","dash cam","car phone mount"]],
 ["Home & kitchen",["towels","sheets","pillow","blanket","curtains","rug","candle","frame","hangers","storage bins","pan","pot set","knife","cutting board","plates","cups","mugs","utensils","tupperware","containers","shower curtain","lamp"]],
-["Party & gifts",["balloons","gift wrap","wrapping paper","card","birthday card","gift bag","candles birthday","party","streamers","plastic cups","paper plates"]]
+["Party & gifts",["balloons","gift wrap","wrapping paper","card","birthday card","gift bag","candles birthday","party","streamers","plastic cups","paper plates"]],
+["Toys & games",["toy","toys","board game","board games","puzzle","puzzles","doll","dolls","action figure","building blocks","toy car","stuffed animal","trading cards","video game"]],
+["Sporting goods",["basketball","soccer ball","football","baseball","baseball glove","tennis racket","tennis balls","golf balls","golf clubs","yoga mat","dumbbells","kettlebell","resistance bands","jump rope","bike helmet","water bottle","swim goggles","camping tent","sleeping bag"]]
 ];
 const OTHER="Other";
 // more everyday words (added to the sections above)
@@ -359,13 +362,22 @@ function spoken(t){
   return s.split(/\s*(?:,|\.|;|\band then\b|\bthen\b|\bnext\b|\band\b|\balso\b)\s*/).map(x=>x.replace(/§(\d+)§/g,(_,i)=>KEEP[i]).trim().replace(/^(i need|i want|we need|need|get|grab|buy|pick up|some|a couple of|a|an|the)\s+/,"").replace(/^(some|a|an|the)\s+/,"").trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));
 }
 const VOCAB=new Set(CATS.flatMap(([n,w])=>[...w].map(x=>x.toLowerCase())));
-const known=p=>VOCAB.has(p)||!!LEARN[p]||VOCAB.has(p.replace(/(e?s)$/,""))||VOCAB.has(p.replace(/s$/,""));
-// fast talkers: "bananas carrots" with no comma or "and" -> split only if EVERY word is covered by known items
+const known=p=>VOCAB.has(p)||validCat(LEARN[p])||VOCAB.has(p.replace(/(e?s)$/,""))||VOCAB.has(p.replace(/s$/,""));
+// Find a complete sequence of known items before splitting unpunctuated speech.
+ // Prefer the longest valid product phrase, but backtrack when a shorter one
+ // is the only way to cover the whole clause. Unknown phrases stay intact.
 function segment(x){
-  const w=x.split(/\s+/);if(w.length<2)return [x];
-  const out=[];let i=0;
-  while(i<w.length){let n=0;for(let l=Math.min(4,w.length-i);l>=1;l--){if(known(w.slice(i,i+l).join(" ").toLowerCase())){n=l;break}}
-    if(!n)return [x];out.push(w.slice(i,i+n).join(" "));i+=n}
+  const w=x.trim().split(/\s+/);if(w.length<2)return [x];
+  const next=new Array(w.length+1).fill(-1);next[w.length]=w.length;
+  for(let i=w.length-1;i>=0;i--){
+    for(let len=Math.min(5,w.length-i);len>=1;len--){
+      if(next[i+len]!==-1&&known(w.slice(i,i+len).join(" ").toLowerCase())){
+        next[i]=i+len;break;
+      }
+    }
+  }
+  if(next[0]<0)return [x];
+  const out=[];for(let i=0;i<w.length;i=next[i])out.push(w.slice(i,next[i]).join(" "));
   return out;
 }
 let micEpoch=-1;
@@ -393,7 +405,7 @@ if(inClaude&&window.claude&&window.claude.use){
   }
 }
 let downAt=0,held=false;
-const begin=()=>{if(!navigator.onLine){live.textContent="Voice input may require internet. You can still type.";return}try{micEpoch=viewEpoch;const p=engine.start();setMic(true);live.textContent="Say items with pauses or \"and\"";if(p&&p.catch)p.catch(e=>{setMic(false);live.textContent=(e&&(e.code||e.message)==="not_granted")?"Mic access was declined. You can still type.":"Couldn't start the mic. Try your keyboard's mic button."})}catch(e){setMic(false);live.textContent="Could not start the mic. You can still type."}};
+const begin=()=>{if(!navigator.onLine){live.textContent="Voice input may require internet. You can still type.";return}try{micEpoch=viewEpoch;const p=engine.start();setMic(true);live.textContent="Say items with pauses, “and”, or “next”";if(p&&p.catch)p.catch(e=>{setMic(false);live.textContent=(e&&(e.code||e.message)==="not_granted")?"Mic access was declined. You can still type.":"Couldn't start the mic. Try your keyboard's mic button."})}catch(e){setMic(false);live.textContent="Could not start the mic. You can still type."}};
 const end=()=>{try{Promise.resolve(engine.stop()).catch(()=>{})}catch(e){}setMic(false);live.textContent=""};
 mic.addEventListener("pointerdown",e=>{
   if(!engine)return;e.preventDefault();
