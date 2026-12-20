@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aisle list</title>
+<title>Marsnivo List</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta property="og:title" content="Aisle list">
-<meta property="og:description" content="Paste or say any shopping list. It sorts itself by store section. Free, works offline.">
+<meta property="og:title" content="Marsnivo List">
+<meta property="og:description" content="Say, paste or type a shopping list. Marsnivo List groups items by store section. Checklists work offline after loading; voice and photo entry may need internet.">
 <meta property="og:image" content="https://sramcbs.github.io/aisle-list/thumb.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="A free shopping list app: paste any shopping list and it sorts every item into store sections like produce, seafood, pasta, hardware, pet, office and electronics. Tap items to check them off as you shop, move an item to another section, add items, and copy the list to share. Works like a smart grocery checklist.">
@@ -39,7 +39,7 @@ textarea{width:100%;min-height:260px;font:inherit;font-size:16px;line-height:1.5
 @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(200,55,30,.25)}}
 </style>
 <section id="paste">
-<h1>Aisle list</h1>
+<div class="brand"><svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><path d="M2 28 16 5l9 13L36 3h8L25 29 16 16l-7 12z" fill="currentColor"/></svg><div><h1>Marsnivo List</h1><p class="tagline">Your shopping, sorted.</p></div></div>
 <p class="sub">Paste, say, or snap a picture of any shopping list, one item per line or separated by commas. Groceries, animals, pet supplies, car parts, hardware and office items are sorted into sections. Tap ⋯ next to an item to edit, move or delete it.</p>
 <textarea id="input" aria-label="Shopping list" placeholder="Garlic&#10;Linguine&#10;Clams in a can&#10;Dog food&#10;Duct tape&#10;Phone charger&#10;Paper towels"></textarea>
 <div class="row"><button id="mic" hidden aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px;margin-right:6px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micl">Hold to talk</span></button>
@@ -82,11 +82,51 @@ li label span{overflow-wrap:anywhere}
 .share-footer button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 #share-status{color:var(--mute);font-size:14px;text-align:right;margin:8px 0 0}
 #share-text{min-height:92px;margin-top:8px}
+
+/* Concept 03: restrained department accents, familiar controls. */
+:root{--bg:#f7f7f5;--ink:#181b21;--panel:#fff;--line:#e1e3e6;--acc:#d42b22;--mute:#505862;--track:#dfe1e5}
+@media(prefers-color-scheme:dark){:root{--bg:#15181c;--ink:#f3f4f6;--panel:#1f242b;--line:#343c45;--acc:#d92e24;--mute:#b5bec9;--track:#343c45}}
+:root[data-theme=light]{--bg:#f7f7f5;--ink:#181b21;--panel:#fff;--line:#e1e3e6;--acc:#d42b22;--mute:#505862;--track:#dfe1e5}
+:root[data-theme=dark]{--bg:#15181c;--ink:#f3f4f6;--panel:#1f242b;--line:#343c45;--acc:#d92e24;--mute:#b5bec9;--track:#343c45}
+main{padding:22px 16px max(38px,env(safe-area-inset-bottom));max-width:600px}
+.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:0;margin:0 0 14px}
+.brand-mark{color:var(--acc);width:42px;height:38px;flex:0 0 42px}
+.brand h1{font-size:clamp(25px,6.2vw,36px);line-height:1.05;letter-spacing:-.045em}
+.tagline{font-size:14px;color:var(--mute);margin:4px 0 0;font-weight:400}
+.top{margin:0 0 4px;display:block}.top .brand{margin-bottom:0}
+.back{padding:0 8px;margin:0 0 8px -8px;min-height:44px}
+textarea{min-height:176px;border-color:var(--line);border-radius:14px}
+button{border-color:var(--line);background:var(--panel);border-radius:12px;min-height:44px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+#mic{background:var(--acc);border-color:var(--acc);color:#fff;border-radius:18px;min-height:62px}
+#mic.pri{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+#cam{border-color:var(--line);border-radius:12px;background:var(--panel);min-height:48px}
+#paste .sub{font-size:15px}
+.progress-line{display:flex;align-items:center;gap:12px;margin:12px 0 10px}
+#count{font-size:15px;color:var(--ink);font-weight:700;white-space:nowrap}
+.bar{height:9px;flex:1;background:var(--track);border-radius:999px;margin:0}
+#fill{border-radius:999px}
+.add{padding:8px 0 12px;margin-bottom:0}
+.add input{border-radius:12px;min-height:46px}
+#list{display:flex;flex-direction:column;gap:12px}
+.dept-card{border:1px solid var(--line);border-radius:15px;background:var(--panel);overflow:hidden}
+.dept-card h2{display:flex;align-items:center;gap:9px;min-height:44px;padding:9px 14px;margin:0;color:var(--ink);font-size:16px;line-height:1.35;background:var(--dept-light)}
+@media(prefers-color-scheme:dark){.dept-card h2{background:var(--dept-dark)}}
+:root[data-theme=light] .dept-card h2{background:var(--dept-light)}
+:root[data-theme=dark] .dept-card h2{background:var(--dept-dark)}
+.dept-icon{width:23px;height:23px;flex:0 0 23px}
+.dept-card ul{border-radius:0;background:var(--panel)}
+.dept-card li label{min-height:54px;padding-left:14px}
+.dept-card input[type=checkbox]{border-radius:6px}
+.mv{min-height:54px;border:0;background:none;border-radius:0}
+.share-footer{margin-top:12px}
+.share-footer button{min-height:48px;padding-inline:20px}
+@media(max-width:359px){main{padding-inline:12px}.dept-card h2{font-size:15px}.brand{gap:8px}.brand-mark{flex-basis:35px;width:35px}.row{gap:7px}.row button{padding-inline:11px}}
 </style>
 <section id="listview" hidden>
 <button id="back" class="back" aria-label="Back to the main screen">← Back</button>
-<div class="top"><h1>Aisle list</h1><div id="count"></div></div>
-<div class="bar" role="progressbar" aria-label="Shopping progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div>
+<div class="top"><div class="brand"><svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><path d="M2 28 16 5l9 13L36 3h8L25 29 16 16l-7 12z" fill="currentColor"/></svg><div><h1>Marsnivo List</h1><p class="tagline">Your shopping, sorted.</p></div></div></div>
+<div class="progress-line"><div id="count"></div><div class="bar" role="progressbar" aria-label="Shopping progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div></div>
 <form class="add" id="addf"><input id="addi" aria-label="Add an item" placeholder="Add an item" autocomplete="off"><button class="pri">Add</button></form>
 <div id="list"></div>
 <div class="row"><button id="edit">Edit current list</button><button id="new">Start new list</button><button id="hide-done" aria-pressed="false">Hide checked</button><button id="clearc">Remove checked</button><button id="reset">Uncheck all</button><button id="copy">Copy list</button></div>
@@ -284,10 +324,14 @@ function show(view){
   $("share-status").hidden=true;$("share-text").hidden=true;
   if(storageIssue)storageNotice();
 }
+const DEPARTMENT_STYLES={"Produce":["#dceecf","#293b2c","apple"],"Drinks":["#cdeff0","#233d40","bottle"],"Personal care & pharmacy":["#f9d9db","#472c32","soap"],"Auto":["#ffebc5","#483b25","car"],"Frozen":["#d9e9ff","#25384c","snow"],"Meat & seafood":["#f9ddda","#482d2e","fish"],"Dairy & eggs":["#f9edc9","#403b26","egg"],"Bakery & bread":["#fae1c8","#443427","bread"],"Pasta, rice & grains":["#efe5ce","#40382a","grain"],"Pantry & baking":["#eee3fa","#382d49","box"],"Canned & jarred":["#ece0cf","#3c3227","can"],"Spices & condiments":["#fde3cf","#493326","bottle"],"Snacks":["#f6e1ce","#483524","box"],"Household":["#dce9fa","#28364a","home"],"Baby & kids":["#f0e1f6","#3a2c48","heart"],"Pet":["#e9e3f6","#3c314f","paw"],"Animals":["#dcefd9","#2c3c2c","paw"],"Hardware & tools":["#e4e8ec","#323d49","tool"],"Garden & outdoor":["#e1efd5","#303d26","leaf"],"Electronics":["#e1dff7","#34304d","bolt"],"Office & school":["#dcebf9","#273a4b","book"],"Clothing & shoes":["#eadcf4","#3c2b48","shirt"],"Home & kitchen":["#f6e7d7","#43362b","home"],"Party & gifts":["#f8dff0","#432d40","gift"],"Toys & games":["#e5e0fb","#352e50","game"],"Sporting goods":["#d9eadc","#2d4031","ball"],"Other":["#e7e9ed","#333a45","box"]};
+const DEPARTMENT_ICONS={"apple":"M12 7c-1-3 1-5 4-5 0 3-2 5-4 5ZM12 8C8 5 3 8 3 13c0 5 4 9 6 9 1 0 2-1 3-1s2 1 3 1c2 0 6-4 6-9 0-5-5-8-9-5Z","bottle":"M9 2h6v5l3 4v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-9l3-4zM9 6h6M6 13h12","soap":"M8 2h8m-4 0v4m-4 0h8l3 5v10H5V11zM5 14h14","car":"M4 11l2-6h12l2 6 2 2v5h-2v3h-3v-3H7v3H4v-3H2v-5zM4 11h16M6 15h2m8 0h2","snow":"M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3","fish":"M2 12c5-8 11-8 15-3l5-4v14l-5-4C13 20 7 20 2 12zM7 11h.01","egg":"M12 2c4 0 8 8 8 12a8 8 0 0 1-16 0c0-4 4-12 8-12z","bread":"M3 10c-2-6 5-9 9-9s11 3 9 9l-2 2v9H5v-9zM8 8h.01m4-2h.01m4 2h.01","grain":"M12 22V3m0 5c0-4 4-5 6-5 0 4-2 6-6 6m0 5c-4 0-6-2-6-6 3 0 6 2 6 6m0 4c0-4 3-6 6-6 0 4-2 6-6 6","box":"M3 6h18v15H3zM8 3h8l5 3M3 6l5-3M12 6v5","can":"M6 4c0-2 12-2 12 0v16c0 2-12 2-12 0zM6 4c0 2 12 2 12 0M6 9h12","home":"M2 11l10-9 10 9M5 9v13h14V9M10 22v-7h4v7","heart":"M12 21 3 12C-2 6 6 1 12 7c6-6 14-1 9 5z","paw":"M5 7c2 0 3 3 1 4s-4-2-2-4zm6-4c2 0 3 4 1 5s-4-3-1-5zm7 1c2 0 3 3 1 5s-4-3-1-5zm3 7c2 0 2 4 0 5s-3-3 0-5zM12 12c4 0 8 4 6 7s-5 0-6 0-5 3-6 0 2-7 6-7z","tool":"M15 3a6 6 0 0 0-7 7L2 18l4 4 8-8a6 6 0 0 0 7-7l-4 4-4-2-2-4z","leaf":"M21 3C7 1 2 9 5 16s14 5 16-13zM3 21c3-6 8-10 15-15","bolt":"M13 2 3 14h8l-1 8 11-13h-8z","book":"M3 4h8l1 2 1-2h8v16h-8l-1 2-1-2H3zM12 6v14","shirt":"M8 3l4 3 4-3 6 4-3 5-3-1v11H8V11l-3 1-3-5z","gift":"M3 8h18v5H3zM5 13v9h14v-9M12 8v14M12 8C3 8 4 1 8 3l4 5c9 0 8-7 4-5z","game":"M7 7h10c6 0 7 13 3 13-2 0-4-4-5-4H9c-2 0-4 4-5 4-4 0-3-13 3-13zM7 10v6m-3-3h6m6 0h.01m3 2h.01","ball":"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2c-7 5-7 15 0 20m0-20c7 5 7 15 0 20"};
+function deptStyle(c){return DEPARTMENT_STYLES[c]||DEPARTMENT_STYLES.Other}
+function deptIcon(c){const path=DEPARTMENT_ICONS[deptStyle(c)[2]]||DEPARTMENT_ICONS.box;return '<svg class="dept-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'}
 function render(focusId=null,focusType="check"){
   const visible=items.filter(it=>!hideDone||!it.d);
   const groups=order.map(c=>[c,visible.filter(it=>it.c===c)]).filter(g=>g[1].length);
-  $("list").innerHTML=groups.map(([c,arr])=>`<h2>${c}</h2><ul>${arr.map(it=>`<li><label><input type="checkbox" data-i="${it.id}"${it.d?" checked":""}><span>${esc(it.t)}</span></label><button class="mv" data-m="${it.id}" aria-label="Edit, move or delete ${esc(it.t)}">⋯</button></li>`).join("")}</ul>`).join("")||`<p class="sub">${items.length?"All items are checked.":"Your list is empty."}</p>`;
+  $("list").innerHTML=groups.map(([c,arr])=>`<section class="dept-card" style="--dept-light:${deptStyle(c)[0]};--dept-dark:${deptStyle(c)[1]}"><h2>${deptIcon(c)}${esc(c)}</h2><ul>${arr.map(it=>`<li><label><input type="checkbox" data-i="${it.id}"${it.d?" checked":""}><span>${esc(it.t)}</span></label><button class="mv" data-m="${it.id}" aria-label="Edit, move or delete ${esc(it.t)}">⋯</button></li>`).join("")}</ul></section>`).join("")||`<p class="sub">${items.length?"All items are checked.":"Your list is empty."}</p>`;
   const d=items.filter(x=>x.d).length,p=items.length?Math.round(d/items.length*100):0;
   $("count").textContent=items.length?d+" of "+items.length:"0 of 0";
   $("fill").style.width=p+"%";$("fill").parentElement.setAttribute("aria-valuenow",p);
