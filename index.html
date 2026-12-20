@@ -43,9 +43,9 @@ textarea{width:100%;min-height:260px;font:inherit;font-size:16px;line-height:1.5
 <p class="sub">Paste, say, or snap a picture of any shopping list, one item per line or separated by commas. Groceries, animals, pet supplies, car parts, hardware and office items are sorted into sections. Tap ⋯ next to an item to edit, move or delete it.</p>
 <textarea id="input" aria-label="Shopping list" placeholder="Garlic&#10;Linguine&#10;Clams in a can&#10;Dog food&#10;Duct tape&#10;Phone charger&#10;Paper towels"></textarea>
 <div class="row"><button id="mic" hidden aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px;margin-right:6px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micl">Hold to talk</span></button>
-<label id="pause-opt" class="sub" style="display:flex;gap:8px;align-items:center;margin:8px 0" hidden><input type="checkbox" id="pm" style="width:20px;height:20px"> One item per pause: say an item, pause, say the next</label>
+<label id="pause-opt" class="sub" style="display:flex;gap:8px;align-items:center;margin:8px 0" hidden><input type="checkbox" id="pm" style="width:20px;height:20px"> Prefer pauses for unfamiliar or compound items</label>
 <label id="cam" class="btnlike"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" style="vertical-align:-3px;margin-right:8px"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="caml">Take a picture of a list</span><input type="file" id="photo" accept="image/*" capture="environment"></label></div>
-<p class="sub" style="font-size:14px;margin:8px 0">Typing and checking items work offline after the app has loaded. Voice and photo reading may need internet and compatible browser features.</p>
+<p class="sub" style="font-size:14px;margin:8px 0">Speak naturally; use “next” between unfamiliar items if needed. Review your list before sorting. Typing and checklists work offline after loading; voice and photo reading may need internet.</p>
 <p id="live" role="status" class="sub" style="min-height:24px;margin:8px 0 0"></p>
 <div class="row"><button class="pri" id="sort">Sort my list</button><button id="sample">Try a sample list</button><button id="cancel" hidden>Back to list</button></div>
 <div class="row" id="inst-row"><button id="inst" style="width:100%;min-height:48px">Put on your phone</button></div>
@@ -188,8 +188,47 @@ function splitLine(line){
   }
   parts.push(part);return parts;
 }
+const KEEP=["half and half","mac and cheese","salt and pepper","nuts and bolts","peanut butter and jelly","fish and chips","rock and roll","salt and vinegar chips"];
+// Complete product phrases take precedence over their component words.
+const EXTRA_PHRASES=["chicken broth","beef broth","vegetable broth","chicken stock","beef stock","vegetable stock","fish stock","salt and vinegar chips","peanut butter cups","chocolate ice cream","vanilla ice cream","ice water","bottled water","ice cubes","tampon box","paper towel rolls","dishwasher tablets","toilet paper rolls","chicken breast","chicken thighs","ground turkey"];
+const VOCAB=new Set([...CATS.flatMap(([n,w])=>w),...KEEP,...EXTRA_PHRASES].map(x=>x.toLowerCase()));
+const known=p=>VOCAB.has(p)||validCat(LEARN[p])||VOCAB.has(p.replace(/(e?s)$/,""))||VOCAB.has(p.replace(/s$/,""));
+function segment(x){
+  const w=x.trim().split(/\s+/);if(w.length<2||known(x.toLowerCase()))return [x];
+  // Longest known product phrases that still allow a complete split.
+  const next=new Array(w.length+1).fill(-1);next[w.length]=w.length;
+  for(let i=w.length-1;i>=0;i--){
+    for(let len=Math.min(5,w.length-i);len>=1;len--){
+      if(next[i+len]!==-1&&known(w.slice(i,i+len).join(" ").toLowerCase())){next[i]=i+len;break}
+    }
+  }
+  if(next[0]>=0){const out=[];for(let i=0;i<w.length;i=next[i])out.push(w.slice(i,next[i]).join(" "));return out}
+  // A stray unknown word should not collapse an otherwise recognizable list.
+  // Split only when at least two adjacent known product phrases are found.
+  // Preserve unknown language and attach it to an adjacent item.
+  const parts=[];let run=0,maxRun=0;
+  for(let i=0;i<w.length;){
+    let len=0;
+    for(let n=Math.min(5,w.length-i);n>=1;n--)if(known(w.slice(i,i+n).join(" ").toLowerCase())){len=n;break}
+    if(len){parts.push({text:w.slice(i,i+len).join(" "),known:true});i+=len;run++;maxRun=Math.max(maxRun,run)}
+    else{
+      const last=parts[parts.length-1];
+      if(last&&!last.known)last.text+=" "+w[i];else parts.push({text:w[i],known:false});
+      i++;run=0;
+    }
+  }
+  if(maxRun<2)return [x];
+  const out=[];let pending="";
+  for(const part of parts){
+    if(!part.known){pending+=(pending?" ":"")+part.text;continue}
+    out.push((pending?pending+" ":"")+part.text);pending="";
+  }
+  if(pending)out[out.length-1]+=" "+pending;
+  return out;
+}
+
 function parse(text){
-  const lines=String(text).split(/\r?\n/);
+  const lines=String(text).split(/\r?\n/);const single=lines.filter(l=>l.trim()).length===1;
   const seen=new Set(),out=[];let section=null;
   for(let i=0;i<lines.length;i++){
     const line=lines[i].trim();
@@ -199,7 +238,9 @@ function parse(text){
     const checkbox=/^\s*(?:[-*•]\s*)?\[([ xX]?)\]\s*/.exec(line);
     const checked=!!checkbox&&checkbox[1].toLowerCase()==="x";
     const values=checkbox?[line]:splitLine(line);
-    for(const value of values){
+    // Keyboard dictation can insert an entire unpunctuated phrase as one line.
+    const candidates=single&&!checkbox&&values.length===1&&!line.includes('"')?segment(clean(values[0])):values;
+    for(const value of candidates){
       const t=clean(value);
       if(!t||seen.has(key(t)))continue;
       seen.add(key(t));out.push({t,d:checked,...(checkbox&&section?{c:section}:{})});
@@ -355,33 +396,20 @@ $("copy").addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(txt);$("msg").textContent="List copied."}catch(e){$("msg").textContent="Couldn't copy here. Try selecting the text instead."}
 });
 // ---- voice input ----
-const KEEP=["half and half","mac and cheese","salt and pepper","nuts and bolts","peanut butter and jelly","fish and chips","rock and roll"];
 function spoken(t){
   let s=" "+t.toLowerCase()+" ";
   KEEP.forEach((k,i)=>{s=s.split(k).join("§"+i+"§")});
   return s.split(/\s*(?:,|\.|;|\band then\b|\bthen\b|\bnext\b|\band\b|\balso\b)\s*/).map(x=>x.replace(/§(\d+)§/g,(_,i)=>KEEP[i]).trim().replace(/^(i need|i want|we need|need|get|grab|buy|pick up|some|a couple of|a|an|the)\s+/,"").replace(/^(some|a|an|the)\s+/,"").trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));
 }
-const VOCAB=new Set(CATS.flatMap(([n,w])=>[...w].map(x=>x.toLowerCase())));
-const known=p=>VOCAB.has(p)||validCat(LEARN[p])||VOCAB.has(p.replace(/(e?s)$/,""))||VOCAB.has(p.replace(/s$/,""));
-// Find a complete sequence of known items before splitting unpunctuated speech.
- // Prefer the longest valid product phrase, but backtrack when a shorter one
- // is the only way to cover the whole clause. Unknown phrases stay intact.
-function segment(x){
-  const w=x.trim().split(/\s+/);if(w.length<2)return [x];
-  const next=new Array(w.length+1).fill(-1);next[w.length]=w.length;
-  for(let i=w.length-1;i>=0;i--){
-    for(let len=Math.min(5,w.length-i);len>=1;len--){
-      if(next[i+len]!==-1&&known(w.slice(i,i+len).join(" ").toLowerCase())){
-        next[i]=i+len;break;
-      }
-    }
-  }
-  if(next[0]<0)return [x];
-  const out=[];for(let i=0;i<w.length;i=next[i])out.push(w.slice(i,next[i]).join(" "));
-  return out;
-}
 let micEpoch=-1;
-function addSpoken(t){if(micEpoch!==viewEpoch)return;const a=($("pm").checked?[t.trim().toLowerCase().replace(/^(i need|i want|we need|need|get|grab|buy|pick up|some|a|an|the)\s+/,"").trim()].filter(Boolean):spoken(t).flatMap(segment)).map(x=>x[0].toUpperCase()+x.slice(1));if(!a.length||$("paste").hidden)return;const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+a.join("\n")}
+function voiceItems(t,preferPauses=false){
+  const cleaned=t.trim().replace(/\s+(?:please|thank you|that's all|that is all)[.!]?$/i,"").trim();
+  if(!cleaned)return [];
+  const phrases=preferPauses&&!/[,;]|\b(?:and then|next|then)\b/i.test(cleaned)?
+    [cleaned.replace(/^(i need|i want|we need|need|get|grab|buy|pick up|some|a|an|the)\s+/i,"").trim()].filter(Boolean):spoken(cleaned);
+  return phrases.flatMap(segment).map(x=>x[0].toUpperCase()+x.slice(1));
+}
+function addSpoken(t){if(micEpoch!==viewEpoch)return;const a=voiceItems(t,$("pm").checked);if(!a.length||$("paste").hidden)return;const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+a.join("\n")}
 const mic=$("mic"),live=$("live");let listening=false,engine=null;
 const setMic=on=>{listening=on;mic.setAttribute("aria-pressed",on);$("micl").textContent=on?"Listening… tap to stop":"Hold to talk";mic.classList.toggle("pri",on)};
 const inClaude=/claude/.test(location.hostname)||!!window.claude;
@@ -405,7 +433,7 @@ if(inClaude&&window.claude&&window.claude.use){
   }
 }
 let downAt=0,held=false;
-const begin=()=>{if(!navigator.onLine){live.textContent="Voice input may require internet. You can still type.";return}try{micEpoch=viewEpoch;const p=engine.start();setMic(true);live.textContent="Say items with pauses, “and”, or “next”";if(p&&p.catch)p.catch(e=>{setMic(false);live.textContent=(e&&(e.code||e.message)==="not_granted")?"Mic access was declined. You can still type.":"Couldn't start the mic. Try your keyboard's mic button."})}catch(e){setMic(false);live.textContent="Could not start the mic. You can still type."}};
+const begin=()=>{if(!navigator.onLine){live.textContent="Voice input may require internet. You can still type.";return}try{micEpoch=viewEpoch;const p=engine.start();setMic(true);live.textContent="Speak naturally. For uncommon items, say “next” between them.";if(p&&p.catch)p.catch(e=>{setMic(false);live.textContent=(e&&(e.code||e.message)==="not_granted")?"Mic access was declined. You can still type.":"Couldn't start the mic. Try your keyboard's mic button."})}catch(e){setMic(false);live.textContent="Could not start the mic. You can still type."}};
 const end=()=>{try{Promise.resolve(engine.stop()).catch(()=>{})}catch(e){}setMic(false);live.textContent=""};
 mic.addEventListener("pointerdown",e=>{
   if(!engine)return;e.preventDefault();
