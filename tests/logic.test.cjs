@@ -94,3 +94,635 @@ test("share and social metadata point at the branded address",()=>{
  const config=JSON.parse(fs.readFileSync(path.join(__dirname,"../vercel.json"),"utf8"));
  for(const redirect of config.redirects){assert.deepEqual(redirect.has,[{type:"host",value:"aisle-list-six.vercel.app"}]);assert.equal(redirect.destination,"https://list.marsnivo.com/");assert.equal(redirect.permanent,false)}
 });
+
+// Regression cases from spoken, typed, mixed-punctuation and quantity-heavy shopping lists.
+const compoundCases=[
+  [
+    "orange juice eggs milk",
+    [
+      "orange juice",
+      "eggs",
+      "milk"
+    ]
+  ],
+  [
+    "almond milk oat milk whole milk",
+    [
+      "almond milk",
+      "oat milk",
+      "whole milk"
+    ]
+  ],
+  [
+    "chocolate milk milk chocolate",
+    [
+      "chocolate milk",
+      "milk chocolate"
+    ]
+  ],
+  [
+    "apple sauce peanut butter jelly",
+    [
+      "apple sauce",
+      "peanut butter",
+      "jelly"
+    ]
+  ],
+  [
+    "salt and pepper black pepper",
+    [
+      "salt and pepper",
+      "black pepper"
+    ]
+  ],
+  [
+    "hot dogs hot dog buns",
+    [
+      "hot dogs",
+      "hot dog buns"
+    ]
+  ],
+  [
+    "chicken breast ground beef chicken broth",
+    [
+      "chicken breast",
+      "ground beef",
+      "chicken broth"
+    ]
+  ],
+  [
+    "frozen vegetables frozen pizza ice cream",
+    [
+      "frozen vegetables",
+      "frozen pizza",
+      "ice cream"
+    ]
+  ],
+  [
+    "coffee creamer coffee filters coffee",
+    [
+      "coffee creamer",
+      "coffee filters",
+      "coffee"
+    ]
+  ],
+  [
+    "paper towels toilet paper dish soap",
+    [
+      "paper towels",
+      "toilet paper",
+      "dish soap"
+    ]
+  ],
+  [
+    "dishwasher detergent laundry detergent dryer sheets",
+    [
+      "dishwasher detergent",
+      "laundry detergent",
+      "dryer sheets"
+    ]
+  ],
+  [
+    "dog food cat litter dog treats",
+    [
+      "dog food",
+      "cat litter",
+      "dog treats"
+    ]
+  ],
+  [
+    "fish tank water filter fish food",
+    [
+      "fish tank",
+      "water filter",
+      "fish food"
+    ]
+  ],
+  [
+    "goldfish cat lion dog ferret",
+    [
+      "goldfish",
+      "cat",
+      "lion",
+      "dog",
+      "ferret"
+    ]
+  ],
+  [
+    "car battery brake pads air filter",
+    [
+      "car battery",
+      "brake pads",
+      "air filter"
+    ]
+  ],
+  [
+    "motor oil oil filter washer fluid",
+    [
+      "motor oil",
+      "oil filter",
+      "washer fluid"
+    ]
+  ],
+  [
+    "phone charger usb cable screen protector",
+    [
+      "phone charger",
+      "usb cable",
+      "screen protector"
+    ]
+  ],
+  [
+    "blue jeans black socks red shirt",
+    [
+      "blue jeans",
+      "black socks",
+      "red shirt"
+    ]
+  ],
+  [
+    "vitamin c vitamin d cough drops",
+    [
+      "vitamin c",
+      "vitamin d",
+      "cough drops"
+    ]
+  ],
+  [
+    "toothpaste mouthwash dental floss",
+    [
+      "toothpaste",
+      "mouthwash",
+      "dental floss"
+    ]
+  ],
+  [
+    "tampons water ice",
+    [
+      "tampons",
+      "water",
+      "ice"
+    ]
+  ],
+  [
+    "2 pounds ground beef 1 gallon milk",
+    [
+      "2 pounds ground beef",
+      "1 gallon milk"
+    ]
+  ],
+  [
+    "2 eggs 3 apples 5 oranges",
+    [
+      "2 eggs",
+      "3 apples",
+      "5 oranges"
+    ]
+  ],
+  [
+    "pink dog collar blue dog leash",
+    [
+      "pink dog collar",
+      "blue dog leash"
+    ]
+  ],
+  [
+    "milk eggs bread, cheese",
+    [
+      "milk",
+      "eggs",
+      "bread",
+      "cheese"
+    ]
+  ],
+  [
+    "milk eggs\nbread cheese",
+    [
+      "milk",
+      "eggs",
+      "bread",
+      "cheese"
+    ]
+  ],
+  [
+    "milk eggs and bread cheese",
+    [
+      "milk",
+      "eggs",
+      "bread",
+      "cheese"
+    ]
+  ],
+  [
+    "bacon bits chicken nuggets onion rings",
+    [
+      "bacon bits",
+      "chicken nuggets",
+      "onion rings"
+    ]
+  ],
+  [
+    "strawberry yogurt vanilla ice cream unsalted butter",
+    [
+      "strawberry yogurt",
+      "vanilla ice cream",
+      "unsalted butter"
+    ]
+  ],
+  [
+    "cheddar cheese cream cheese cottage cheese",
+    [
+      "cheddar cheese",
+      "cream cheese",
+      "cottage cheese"
+    ]
+  ],
+  [
+    "green apples red grapes yellow onions",
+    [
+      "green apples",
+      "red grapes",
+      "yellow onions"
+    ]
+  ],
+  [
+    "tortilla chips salsa sour cream",
+    [
+      "tortilla chips",
+      "salsa",
+      "sour cream"
+    ]
+  ],
+  [
+    "milk shampoo dog food printer paper brake pads",
+    [
+      "milk",
+      "shampoo",
+      "dog food",
+      "printer paper",
+      "brake pads"
+    ]
+  ],
+  [
+    "canned black beans canned corn tomato sauce",
+    [
+      "canned black beans",
+      "canned corn",
+      "tomato sauce"
+    ]
+  ],
+  [
+    "black beans green beans kidney beans",
+    [
+      "black beans",
+      "green beans",
+      "kidney beans"
+    ]
+  ],
+  [
+    "brown rice white rice jasmine rice",
+    [
+      "brown rice",
+      "white rice",
+      "jasmine rice"
+    ]
+  ],
+  [
+    "whole wheat bread white bread hamburger buns",
+    [
+      "whole wheat bread",
+      "white bread",
+      "hamburger buns"
+    ]
+  ],
+  [
+    "sparkling water bottled water coconut water",
+    [
+      "sparkling water",
+      "bottled water",
+      "coconut water"
+    ]
+  ],
+  [
+    "washing machine hose engine coolant transmission fluid",
+    [
+      "washing machine hose",
+      "engine coolant",
+      "transmission fluid"
+    ]
+  ],
+  [
+    "bicycle helmet bike lock bike pump",
+    [
+      "bicycle helmet",
+      "bike lock",
+      "bike pump"
+    ]
+  ],
+  [
+    "printer ink sticky notes index cards",
+    [
+      "printer ink",
+      "sticky notes",
+      "index cards"
+    ]
+  ],
+  [
+    "dish soap, laundry detergent, hand soap",
+    [
+      "dish soap",
+      "laundry detergent",
+      "hand soap"
+    ]
+  ],
+  [
+    "goldfish crackers cat food lion dog ferret",
+    [
+      "goldfish crackers",
+      "cat food",
+      "lion",
+      "dog",
+      "ferret"
+    ]
+  ],
+  [
+    "milk milk eggs",
+    [
+      "milk",
+      "eggs"
+    ]
+  ],
+  [
+    "\"salt, unsalted\"; 1,000 napkins",
+    [
+      "salt, unsalted",
+      "1,000 napkins"
+    ]
+  ],
+  [
+    "red wine vinegar",
+    [
+      "red wine vinegar"
+    ]
+  ],
+  [
+    "blueberry muffin",
+    [
+      "blueberry muffin"
+    ]
+  ],
+  [
+    "ramen noodles",
+    [
+      "ramen noodles"
+    ]
+  ],
+  [
+    "tuna salad",
+    [
+      "tuna salad"
+    ]
+  ],
+  [
+    "\"apple orange\"; milk",
+    [
+      "apple orange",
+      "milk"
+    ]
+  ],
+  [
+    "milk eggs\n1. 2 apples\n- 3 oranges",
+    [
+      "milk",
+      "eggs",
+      "2 apples",
+      "3 oranges"
+    ]
+  ],
+  [
+    "Produce\n[ ] Orange juice\n\nFrozen\n[x] Ice cream",
+    [
+      "Orange juice",
+      "Ice cream"
+    ]
+  ],
+  [
+    "2% milk 2 gallons water",
+    [
+      "2% milk",
+      "2 gallons water"
+    ]
+  ],
+  [
+    "car battery and brake pads",
+    [
+      "car battery",
+      "brake pads"
+    ]
+  ],
+  [
+    "salt and vinegar chips cheese",
+    [
+      "salt and vinegar chips",
+      "cheese"
+    ]
+  ],
+  [
+    "nuts and bolts",
+    [
+      "nuts and bolts"
+    ]
+  ],
+  [
+    "custom weird product",
+    [
+      "custom weird product"
+    ]
+  ],
+  [
+    "coca cola",
+    [
+      "coca cola"
+    ]
+  ],
+  [
+    "2 cans of tuna 3 bags of potato chips",
+    [
+      "2 cans of tuna",
+      "3 bags of potato chips"
+    ]
+  ],
+  [
+    "fresh orange juice water",
+    [
+      "fresh orange juice",
+      "water"
+    ]
+  ],
+  [
+    "milk, unknown widget, apples",
+    [
+      "milk",
+      "unknown widget",
+      "apples"
+    ]
+  ],
+  [
+    "frozen yogurt",
+    [
+      "frozen yogurt"
+    ]
+  ],
+  [
+    "1,000 napkins",
+    [
+      "1,000 napkins"
+    ]
+  ],
+  [
+    "mac and cheese milk",
+    [
+      "mac and cheese",
+      "milk"
+    ]
+  ],
+  [
+    "orange juice and apples",
+    [
+      "orange juice",
+      "apples"
+    ]
+  ]
+];
+for(const [input,expected] of compoundCases)test(`list grouping: ${input.replace(/\n/g,' / ')}`,()=>{const {api:a}=create();assert.deepEqual(a.parse(input).map(x=>x.t),expected)});
+
+const compoundCategories=[
+  [
+    "orange juice",
+    "Drinks"
+  ],
+  [
+    "apple sauce",
+    "Canned & jarred"
+  ],
+  [
+    "almond milk",
+    "Dairy & eggs"
+  ],
+  [
+    "chicken broth",
+    "Canned & jarred"
+  ],
+  [
+    "chocolate milk",
+    "Dairy & eggs"
+  ],
+  [
+    "coffee creamer",
+    "Dairy & eggs"
+  ],
+  [
+    "hot dog buns",
+    "Bakery & bread"
+  ],
+  [
+    "tomato sauce",
+    "Canned & jarred"
+  ],
+  [
+    "dishwasher detergent",
+    "Household"
+  ],
+  [
+    "screen protector",
+    "Electronics"
+  ],
+  [
+    "bacon bits",
+    "Meat & seafood"
+  ],
+  [
+    "dog food",
+    "Pet"
+  ],
+  [
+    "car battery",
+    "Auto"
+  ],
+  [
+    "water filter",
+    "Household"
+  ],
+  [
+    "ice cream",
+    "Frozen"
+  ],
+  [
+    "goldfish crackers",
+    "Snacks"
+  ]
+];
+for(const [input,expected] of compoundCategories)test(`department: ${input}`,()=>{const {api:a}=create();assert.equal(a.guess(input),expected)});
+
+const speechLogic=html.slice(html.indexOf('function spoken(t){'),html.indexOf('function addSpoken'));
+const voiceCases=[
+  [
+    "orange juice milk eggs",
+    [
+      "Orange juice",
+      "Milk",
+      "Eggs"
+    ]
+  ],
+  [
+    "2.5 pounds ground beef 1 gallon milk",
+    [
+      "2.5 pounds ground beef",
+      "1 gallon milk"
+    ]
+  ],
+  [
+    "1,000 napkins eggs",
+    [
+      "1,000 napkins",
+      "Eggs"
+    ]
+  ],
+  [
+    "hot dog buns and orange juice",
+    [
+      "Hot dog buns",
+      "Orange juice"
+    ]
+  ],
+  [
+    "salt and vinegar chips cheddar cheese",
+    [
+      "Salt and vinegar chips",
+      "Cheddar cheese"
+    ]
+  ],
+  [
+    "tampons water ice",
+    [
+      "Tampons",
+      "Water",
+      "Ice"
+    ]
+  ],
+  [
+    "pink dog collar blue dog leash",
+    [
+      "Pink dog collar",
+      "Blue dog leash"
+    ]
+  ],
+  [
+    "unknown widget next milk",
+    [
+      "Unknown widget",
+      "Milk"
+    ]
+  ]
+];
+for(const [input,expected] of voiceCases)test(`voice transcript: ${input}`,()=>{const a=new Function('localStorage',logic+speechLogic+';return {voiceItems}')({getItem:()=>null,setItem:()=>{}});assert.deepEqual(a.voiceItems(input),expected)});
