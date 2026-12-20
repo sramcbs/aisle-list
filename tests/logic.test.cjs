@@ -882,7 +882,7 @@ function bootUI(stored={},extra={}){
  const get=id=>{assert.ok(byId.has(id),"missing DOM id "+id);return byId.get(id)};
  const records=new Map(Object.entries(stored)),storage={getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v),removeItem:k=>records.delete(k)};
  const timers=[];
- const ctx={document:{getElementById:get,createElement:()=>new Node(),documentElement:{classList:{add(){}},scrollTop:0},activeElement:null},
+ const ctx={document:{getElementById:get,createElement:()=>new Node(),documentElement:{classList:{add(){},remove(){}},scrollTop:0},activeElement:null,...(extra.doc||{})},
   window:{confirm:m=>{state.confirms.push(m);return state.confirmAnswer},scrollTo(){},scrollY:0,crypto:{subtle:{}}},localStorage:storage,sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},
   location:{hostname:"list.marsnivo.com",protocol:"https:",href:"https://list.marsnivo.com/"},navigator:{onLine:true,clipboard:{writeText:async()=>{}}},
   matchMedia:()=>({matches:false}),addEventListener(){},setTimeout:(fn,ms)=>{timers.push({fn,ms});return timers.length},clearTimeout(){},...extra};
@@ -1120,4 +1120,47 @@ test("photo reading downloads the model for the app's language only when a photo
  const b=fs.readFileSync(path.join(__dirname,"../scripts/build-assets.cjs"),"utf8");
  for(const l of ["spa","kor","chi_sim","vie","fra"]){assert.match(b,new RegExp('"'+l+'": \\{'));assert.match(html,new RegExp(l+'-1\\.0\\.0/'))}
  const sw=fs.readFileSync(path.join(__dirname,"../sw.js"),"utf8");assert.ok(!sw.includes("traineddata"));
+});
+
+test("a Korean phone opens the app in Korean and sorts a Korean list",async()=>{
+ const pack=readPack("ko"),fetched=[];let reloads=0;
+ // A tiny page: text, a placeholder and an aria-label, as the browser would see them.
+ const text=v=>({nodeType:3,nodeValue:v});
+ const el=(id,attrs,kids)=>({nodeType:1,id,namespaceURI:"http://www.w3.org/1999/xhtml",childNodes:kids,getAttribute:a=>attrs[a]??null,setAttribute(a,v){attrs[a]=v}});
+ const sortLabel=text(" Sort my list "),help=text("Tap an item to check it off."),mine=text("Milk");
+ const addAttrs={placeholder:"Add an item","aria-label":"Add an item"};
+ const body=el("",{},[el("",{},[sortLabel]),el("",{},[help]),el("addi",addAttrs,[]),el("",addAttrs,[]),el("list",{},[mine])]);
+ const root={classList:{list:new Set(),add(c){this.list.add(c)},remove(c){this.list.delete(c)}},scrollTop:0};
+ const ui=bootUI({},{navigator:{onLine:true,languages:["ko-KR","en-US"],language:"ko-KR",clipboard:{writeText:async()=>{}}},
+  fetch:async url=>{fetched.push(url);return {ok:true,json:async()=>pack}},AbortController,doc:{body,documentElement:root},
+  location:{hostname:"list.marsnivo.com",protocol:"https:",href:"https://list.marsnivo.com/",reload(){reloads++}}});
+ assert.ok(root.classList.list.has("i18n-wait"),"English is hidden briefly while Korean loads");
+ for(let i=0;i<5;i++)await new Promise(r=>setImmediate(r));
+ assert.deepEqual(fetched,["/lang/ko.json"],"only the Korean file is downloaded");
+ assert.equal(root.lang,"ko");assert.equal(root.classList.list.has("i18n-wait"),false);
+ assert.equal(sortLabel.nodeValue," "+pack.ui["Sort my list"]+" ");assert.equal(help.nodeValue,pack.ui["Tap an item to check it off."]);
+ assert.equal(addAttrs.placeholder,pack.ui["Add an item"]);assert.equal(mine.nodeValue,"Milk","the list itself is never translated");
+ assert.equal(ui.get("sort").textContent,pack.ui["Sort my list"]);
+ sortText(ui,"우유\n사과\n화장지");
+ assert.deepEqual(ui.saved().map(x=>x.c),["Dairy & eggs","Produce","Household"],"sections are saved in English, so switching language keeps the list");
+ assert.match(visibleText(ui),new RegExp(pack.cats["Dairy & eggs"].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
+ assert.equal(ui.get("count").textContent,pack.ui["{done} of {total}"].replace("{done}","0").replace("{total}","3"));
+ ui.get("lang").value="es";ui.get("lang").fire("change");assert.equal(ui.records.get("aisle-lang"),'"es"');assert.equal(reloads,1);
+});
+test("an English or unsupported phone downloads no language file",async()=>{
+ for(const languages of [["en-US","ko-KR"],["de-DE"],["zh-TW"]]){
+  let fetched=0;
+  const ui=bootUI({},{navigator:{onLine:true,languages,language:languages[0],clipboard:{writeText:async()=>{}}},fetch:async()=>{fetched++;return {ok:false}}});
+  await new Promise(r=>setImmediate(r));
+  assert.equal(fetched,0,languages.join());sortText(ui,"milk");assert.equal(ui.saved()[0].c,"Dairy & eggs");
+ }
+});
+test("a missing or broken language file leaves the app in English",async()=>{
+ for(const fetch of [async()=>({ok:false}),async()=>({ok:true,json:async()=>({lang:"xx"})}),async()=>{throw Error("offline")}]){
+  const root={classList:{list:new Set(),add(c){this.list.add(c)},remove(c){this.list.delete(c)}},scrollTop:0};
+  const ui=bootUI({},{navigator:{onLine:true,languages:["es-MX"],language:"es-MX",clipboard:{writeText:async()=>{}}},fetch,AbortController,doc:{documentElement:root}});
+  for(let i=0;i<5;i++)await new Promise(r=>setImmediate(r));
+  assert.equal(root.classList.list.has("i18n-wait"),false,"never stays hidden");assert.equal(root.lang,undefined);
+  assert.equal(ui.get("sort").textContent,"");
+ }
 });
