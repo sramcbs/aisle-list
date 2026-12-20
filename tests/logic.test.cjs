@@ -791,7 +791,7 @@ test("learning, help and feedback UI handlers preserve the list and require user
  const records=new Map(),storage={getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v),removeItem:k=>records.delete(k)};
  let confirmed=true,clipboard="";
  const location={hostname:"list.marsnivo.com",protocol:"https:",href:"https://list.marsnivo.com/"};
- const ctx={document:{getElementById:get,createElement:()=>new Node(),documentElement:{classList:{add(){}},scrollTop:0},activeElement:null},window:{confirm:()=>confirmed,scrollTo(){},scrollY:0},localStorage:storage,sessionStorage:{getItem:()=>null,setItem(){}},location,navigator:{onLine:true,clipboard:{writeText:async x=>{clipboard=x}}},matchMedia:()=>({matches:false}),addEventListener(){},setTimeout,clearTimeout};
+ const ctx={document:{getElementById:get,createElement:()=>new Node(),documentElement:{classList:{add(){}},scrollTop:0},activeElement:null},window:{confirm:()=>confirmed,scrollTo(){},scrollY:0},localStorage:storage,sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},location,navigator:{onLine:true,clipboard:{writeText:async x=>{clipboard=x}}},matchMedia:()=>({matches:false}),addEventListener(){},setTimeout,clearTimeout};
  vm.runInNewContext(script,ctx);
  get("input").value="milk eggs bread";get("sort").fire("click");
  let list=JSON.parse(records.get("aisle-list-v1"));assert.equal(list.length,3);
@@ -808,4 +808,40 @@ test("learning, help and feedback UI handlers preserve the list and require user
  get("learning-close").fire("click");get("help-open").fire("click");assert.equal(get("help-dialog").open,true);get("help-close").fire("click");assert.equal(get("help-dialog").open,false);
  get("feedback-open").fire("click");assert.equal(get("feedback-dialog").open,true);assert.equal(location.href,"https://list.marsnivo.com/");get("feedback-text").value="Specific test report only";await get("feedback-copy").fire("click");assert.equal(clipboard,"Specific test report only");assert.equal(location.href,"https://list.marsnivo.com/");
  get("feedback-form").fire("submit");assert.match(location.href,/^mailto:info@marsnivo\.com/);assert.match(location.href,/Specific%20test%20report%20only/);assert.ok(!location.href.includes("milk"));get("feedback-close").fire("click");
+ get("privacy-open").fire("click");assert.equal(get("privacy-dialog").open,true);
+ get("input").value="private test draft";confirmed=false;get("erase-data").fire("click");assert.ok(records.get("aisle-list-v1"));assert.equal(get("input").value,"private test draft");
+ confirmed=true;get("erase-data").fire("click");for(const k of ["aisle-list-v1","aisle-learn","aisle-corrections-v1"])assert.equal(records.has(k),false);
+ assert.equal(get("input").value,"");assert.match(get("privacy-status").textContent,/deleted from this browser/);assert.ok(records.has("aisle-erase-signal-v1"));get("privacy-close").fire("click");
+});
+
+test("security: unsafe markup remains escaped and malformed stored records are repaired",()=>{
+ const stored={"aisle-list-v1":JSON.stringify([{id:'" onfocus="alert(1)',t:"<img src=x onerror=alert(1)>",c:"<script>",d:true},{id:"safe-1",t:'" ><svg/onload=alert(1)>',c:"Drinks",d:false}]),"aisle-learn":'{"__proto__":"Drinks","constructor":"Other","bad":"<img>"}',"aisle-corrections-v1":'{"phrases":{"__proto__":["<script>"],"milk eggs":["milk","eggs"]},"last":{"kind":"BAD"}}'};
+ const a=new Function("localStorage",logic+";return {esc,parse,guess,items,LEARN,PHRASES,rememberPhrase,undoLearning}")({getItem:k=>stored[k]??null,setItem:()=>{}});
+ const payloads=["<script>alert(1)</script>","<img src=x onerror=alert(1)>","<svg/onload=alert(1)>","\" autofocus onfocus=\"alert(1)","' onclick='alert(1)","<iframe srcdoc=x>","&lt;script&gt;","` ${alert(1)}"];
+ for(const p of payloads)assert.ok(!/[<>"']/.test(a.esc(p)),p);
+ assert.match(a.items[0].id,/^[a-z0-9-]+$/i);assert.notEqual(a.items[0].c,"<script>");assert.equal(a.items[0].d,true);assert.equal(a.items[1].id,"safe-1");
+ assert.equal(Object.getPrototypeOf(a.LEARN),null);assert.equal(Object.getPrototypeOf(a.PHRASES),null);assert.equal(a.LEARN.bad,undefined);assert.equal(Object.hasOwn(a.PHRASES,"__proto__"),false);
+ assert.equal(a.parse("constructor")[0].t,"constructor");assert.equal(a.undoLearning(),false);assert.equal(a.rememberPhrase("milk eggs",["milk","<script>"]),false);
+});
+test("security: CSP permits only the reviewed inline app script and pinned OCR assets",()=>{
+ const crypto=require("node:crypto"),cfg=JSON.parse(fs.readFileSync(path.join(__dirname,"../vercel.json"),"utf8"));
+ const headers=Object.fromEntries(cfg.headers[0].headers.map(h=>[h.key,h.value]));
+ const script=html.slice(html.indexOf("<script>")+8,html.lastIndexOf("</script>"));
+ const actual="sha256-"+crypto.createHash("sha256").update(script).digest("base64");
+ assert.ok(headers["Content-Security-Policy"].includes("'"+actual+"'"),"Update CSP whenever the inline app script changes");
+ assert.ok(headers["Content-Security-Policy"].includes("frame-ancestors 'none'"));
+ assert.ok(headers["Content-Security-Policy"].includes("script-src-attr 'none'"));assert.ok(!headers["Content-Security-Policy"].includes("'unsafe-eval'"));
+ assert.equal(headers["X-Content-Type-Options"],"nosniff");assert.equal(headers["X-Frame-Options"],"DENY");assert.equal(headers["Referrer-Policy"],"no-referrer");
+ assert.match(headers["Permissions-Policy"],/microphone=\(self\)/);
+ assert.match(html,/sc\.integrity=OCR_ENTRY_INTEGRITY/);assert.match(html,/sc\.crossOrigin="anonymous"/);assert.match(html,/crypto\.subtle\.digest\("SHA-384",bytes\)/);
+ assert.match(html,/tesseract\.js-core@5\.1\.1\//);assert.match(html,/@tesseract\.js-data\/eng@1\.0\.0/);assert.match(html,/workerBlobURL:false/);
+});
+test("security: photo worker fails closed if the downloaded bytes do not match",async()=>{
+ const body=html.slice(html.indexOf('const OCR_ENTRY='),html.indexOf('if(inClaude&&window.claude&&window.claude.use){',html.indexOf('const OCR_ENTRY=')));
+ let created=0;const expected="zxn+VqofFzXpH99dUb3fa4ywoSBQJPy6/6oEaJHPlblZXr53a0g1Jl6720vgSzB7";
+ let digest=new Uint8Array(48);
+ const sandbox={window:{crypto:{subtle:{}}},crypto:{subtle:{digest:async()=>digest}},fetch:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(4)}),AbortController,setTimeout,clearTimeout,btoa,Blob,URL:{createObjectURL(){created++;return "blob:verified"}},Uint8Array};
+ const verify=vm.runInNewContext(body+";verifiedOCRWorker",sandbox);
+ await assert.rejects(verify(),/verification failed/);assert.equal(created,0);
+ digest=Uint8Array.from(Buffer.from(expected,"base64"));assert.equal(await verify(),"blob:verified");assert.equal(created,1);
 });

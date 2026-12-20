@@ -133,7 +133,7 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .mini-dialog::backdrop{background:#0007}
 .mini-dialog textarea,#item-dialog textarea{font:inherit;width:100%;min-height:80px;border:1px solid var(--mute);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink)}
 #correction-panel{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
-#reset-learning{color:#d42b22}
+#reset-learning,#erase-data{color:#d42b22}
 #correction-error{color:var(--ink)}
 /* Center the input-screen action group; keep the checklist screen's share placement. */
 .input-actions{justify-content:center;align-items:center}
@@ -171,11 +171,12 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
   </div>
   <p id="share-status" role="status" hidden></p>
   <textarea id="share-text" aria-label="Text to copy and share" readonly hidden></textarea>
-  <div class="learning-links"><button type="button" id="learning-open">Learned corrections</button><button type="button" id="feedback-open">Feedback</button><button type="button" id="help-open">Help</button></div>
+  <div class="learning-links"><button type="button" id="learning-open">Learned corrections</button><button type="button" id="feedback-open">Feedback</button><button type="button" id="help-open">Help</button><button type="button" id="privacy-open">Privacy</button></div>
 </footer>
 <dialog class="mini-dialog" id="learning-dialog" aria-labelledby="learning-title"><h2 id="learning-title">Learned corrections</h2><p class="sub">LISTNIVO remembers the changes you make on this device. Your list and corrections are not sent to Marsnivo.</p><p id="learning-count" role="status"></p><div id="learning-summary" class="sub"></div><div class="row"><button id="undo-learning" type="button">Forget last correction</button><button id="reset-learning" type="button">Reset learning</button><button class="pri" id="learning-close" type="button">Done</button></div></dialog>
 <dialog class="mini-dialog" id="feedback-dialog" aria-labelledby="feedback-title"><form id="feedback-form"><h2 id="feedback-title">Help improve LISTNIVO</h2><p class="sub">Describe what went wrong or what would make the app easier to use. Nothing from your list is attached automatically. Only share examples you're comfortable sending.</p><label for="feedback-text">Your feedback</label><textarea id="feedback-text" rows="5" maxlength="1000" required placeholder="What happened? What did you expect?"></textarea><p id="feedback-status" class="sub" role="status"></p><div class="row"><button class="pri" type="submit">Open email draft</button><button type="button" id="feedback-copy">Copy feedback</button><button type="button" id="feedback-close">Cancel</button></div></form></dialog>
 <dialog class="mini-dialog" id="help-dialog" aria-labelledby="help-title"><h2 id="help-title">How to use LISTNIVO</h2><ul class="sub"><li>Type, tap the mic, or take a photo of a shopping list.</li><li>Say “next” or use a comma between unfamiliar items.</li><li>Tap Sort my list, then check off items as you shop.</li><li>Tap ⋯ on an item to edit, move, split or merge it. Corrections stay on your device.</li><li>Share app sends the app link; Copy list copies your shopping list.</li></ul><p class="sub">Lists work offline after loading; voice and photos may need a connection.</p><button type="button" class="pri" id="help-close">Done</button></dialog>
+<dialog class="mini-dialog" id="privacy-dialog" aria-labelledby="privacy-title"><h2 id="privacy-title">Privacy &amp; data</h2><p class="sub">No account required. Your lists, draft and learned corrections are stored in your browser, not in a Marsnivo account. Browser storage is not an encrypted vault; do not enter passwords, card details, medical records or other confidential information.</p><ul class="sub"><li>Voice uses your browser's speech service; audio may be processed by that service rather than on your device.</li><li>Photo reading runs in your browser and downloads pinned OCR code and English language data. The app does not intentionally upload your photo to Marsnivo.</li><li>The host, font provider and OCR asset provider may receive ordinary connection information. Feedback opens an email draft containing only what you type.</li><li>Deleting browser data can erase your list. Copy your list first if you need a backup.</li></ul><p id="privacy-status" class="sub" role="status"></p><div class="row"><button id="erase-data" type="button">Delete all app data</button><button class="pri" id="privacy-close" type="button">Done</button></div></dialog>
 </main>
 
 <script>{
@@ -560,6 +561,8 @@ $("feedback-open").onclick=()=>{$("feedback-status").textContent="";$("feedback-
 $("feedback-close").onclick=()=>$("feedback-dialog").close();
 $("help-open").onclick=()=>$("help-dialog").showModal();
 $("help-close").onclick=()=>$("help-dialog").close();
+$("privacy-open").onclick=()=>{$("privacy-status").textContent="";$("privacy-dialog").showModal()};
+$("privacy-close").onclick=()=>$("privacy-dialog").close();
 $("feedback-form").addEventListener("submit",e=>{
   e.preventDefault();const feedback=$("feedback-text").value.trim();if(!feedback)return;
   $("feedback-status").textContent="Your email app will open. Review and send it yourself.";
@@ -700,15 +703,37 @@ const end=()=>{try{Promise.resolve(engine.stop()).catch(()=>{})}catch(e){}setMic
 mic.addEventListener("click",()=>{listening?end():begin()});
 // ---- photo of a list ----
 let reader=null,reading=false;const cam=$("cam");
+// Pinned entry and worker bytes were compared with the published npm package.
+const OCR_ENTRY="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+const OCR_ENTRY_INTEGRITY="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F";
+const OCR_WORKER="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js";
+const OCR_WORKER_INTEGRITY="sha384-zxn+VqofFzXpH99dUb3fa4ywoSBQJPy6/6oEaJHPlblZXr53a0g1Jl6720vgSzB7";
+const OCR_CORE="https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/";
+const OCR_LANGUAGE="https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int/";
+async function verifiedOCRWorker(){
+  // Do not execute a worker if the downloaded bytes are not the verified release.
+  if(!window.crypto?.subtle)throw Error("Secure photo reading is not supported in this browser");
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
+  try{
+    const res=await fetch(OCR_WORKER,{mode:"cors",credentials:"omit",referrerPolicy:"no-referrer",integrity:OCR_WORKER_INTEGRITY,signal:controller.signal});
+    if(!res.ok)throw Error("OCR worker download failed");
+    const bytes=await res.arrayBuffer(),digest=new Uint8Array(await crypto.subtle.digest("SHA-384",bytes));
+    if("sha384-"+btoa(String.fromCharCode(...digest))!==OCR_WORKER_INTEGRITY)throw Error("OCR worker verification failed");
+    return URL.createObjectURL(new Blob([bytes],{type:"text/javascript"}));
+  }finally{clearTimeout(timer)}
+}
 if(inClaude&&window.claude&&window.claude.use){
   window.claude.use("sample").then(async s=>{if(!s)return;try{const l=await s.limits();if(l&&l.images===false)return}catch(e){}
     reader=async blob=>{const r=await s("This photo shows a shopping or to-do list (handwritten, printed, or a screenshot). Write out every item exactly, one per line, in the order shown. Fix obvious spelling. No bullets, numbers, headings or extra words. If you can't find any list items, reply with only: NONE",{images:[blob],modelTier:"default"});return r.text};
   }).catch(()=>{});
 }else if(!inClaude){
   reader=async blob=>{
-    if(!window.Tesseract)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";const timer=setTimeout(()=>{sc.remove();no(new Error("OCR loading timed out"))},15000);sc.onload=()=>{clearTimeout(timer);ok()};sc.onerror=()=>{clearTimeout(timer);sc.remove();no(new Error("OCR could not load"))};document.head.appendChild(sc)});
-    const r=await Tesseract.recognize(blob,"eng",{logger:m=>{if(m.status==="recognizing text")live.textContent="Reading… "+Math.round(m.progress*100)+"%"}});
-    return r.data.text;
+    if(!window.Tesseract)await new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=OCR_ENTRY;sc.integrity=OCR_ENTRY_INTEGRITY;sc.crossOrigin="anonymous";sc.referrerPolicy="no-referrer";const timer=setTimeout(()=>{sc.remove();no(new Error("OCR loading timed out"))},15000);sc.onload=()=>{clearTimeout(timer);ok()};sc.onerror=()=>{clearTimeout(timer);sc.remove();no(new Error("OCR could not load"))};document.head.appendChild(sc)});
+    const workerURL=await verifiedOCRWorker();
+    try{
+      const r=await Tesseract.recognize(blob,"eng",{workerPath:workerURL,workerBlobURL:false,corePath:OCR_CORE,langPath:OCR_LANGUAGE,logger:m=>{if(m.status==="recognizing text")live.textContent="Reading… "+Math.round(m.progress*100)+"%"}});
+      return r.data.text;
+    }finally{URL.revokeObjectURL(workerURL)}
   };
 }
 function shrink(file){return new Promise((ok,no)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),"image/jpeg",.85)};img.onerror=()=>{URL.revokeObjectURL(u);no()};img.src=u})}
@@ -761,7 +786,41 @@ $("undo-input").onclick=undoClearDraft;
 $("input").addEventListener("input",()=>{$("undo-input").hidden=true;clearedDraft=null});
 
 // ---- installed app pull to refresh and reload-safe draft ----
-const REFRESH_STATE="aisle-refresh-state-v1";
+const REFRESH_STATE="aisle-refresh-state-v1",ERASE_SIGNAL="aisle-erase-signal-v1";
+function clearInMemoryData(){
+  items=[];undoItems=[];editing=false;hideDone=false;clearedDraft=null;clearedEpoch=-1;
+  for(const k of Object.keys(PHRASES))delete PHRASES[k];
+  for(const k of Object.keys(LEARN))delete LEARN[k];
+  lastLearning=null;
+  for(const id of ["input","addi","share-text","feedback-text","item-text","split-parts"])$(id).value="";
+  $("pm").checked=false;$("sort").textContent="Sort my list";$("undo-input").hidden=true;
+  $("live").textContent="";$("msg").textContent="";$("share-status").textContent="";
+  if($("item-dialog").open)$("item-dialog").close();
+  if($("learning-dialog").open)$("learning-dialog").close();
+  if($("feedback-dialog").open)$("feedback-dialog").close();
+  if(listening)end();render();show("paste");
+}
+function eraseLocalData(){
+  const status=$("privacy-status");
+  if(listening||reading){status.textContent="Finish voice or photo input before deleting data.";return false}
+  if(!window.confirm("Permanently delete all LISTNIVO lists, drafts and learned corrections on this browser? This cannot be undone. Close other LISTNIVO tabs first if possible."))return false;
+  let verified=true;
+  try{
+    for(const k of [KEY,"aisle-learn",MEMORY_KEY]){localStorage.removeItem(k);if(localStorage.getItem(k)!==null)verified=false}
+    sessionStorage.removeItem(REFRESH_STATE);if(sessionStorage.getItem(REFRESH_STATE)!==null)verified=false;
+    // No personal information in this marker; newer tabs use it to discard stale in-memory copies.
+    localStorage.setItem(ERASE_SIGNAL,String(Date.now()));
+  }catch(_){verified=false}
+  clearInMemoryData();
+  status.textContent=verified?"Saved list, draft and learned corrections deleted from this browser.":"Some stored information could not be verified as deleted. Close all LISTNIVO tabs and clear this site's data in your browser settings.";
+  return verified;
+}
+$("erase-data").onclick=eraseLocalData;
+addEventListener("storage",e=>{
+  if(e.key!==ERASE_SIGNAL||!e.newValue)return;
+  try{sessionStorage.removeItem(REFRESH_STATE)}catch(_){}
+  clearInMemoryData();$("live").textContent="LISTNIVO data was deleted in another tab.";
+});
 const PULL_THRESHOLD=76;
 let pullStart=null,pullDistance=0,refreshing=false,refreshTimer=null;
 function refreshMessage(message,timeout=0){
@@ -798,14 +857,14 @@ function restoreRefreshState(){
   }catch(_){/* Invalid or unavailable session storage cannot affect the saved checklist. */}
 }
 function canStartPull(){
-  return !refreshing&&!listening&&!reading&&!$("item-dialog").open&&!$("learning-dialog").open&&!$("feedback-dialog").open&&!$("help-dialog").open&&
+  return !refreshing&&!listening&&!reading&&!$("item-dialog").open&&!$("learning-dialog").open&&!$("feedback-dialog").open&&!$("help-dialog").open&&!$("privacy-dialog").open&&
     window.scrollY<=1&&document.documentElement.scrollTop<=1&&
     !document.activeElement?.matches("input,textarea,select,[contenteditable='true']");
 }
 function pullDirection(dx,dy){return dy>10&&dy>Math.abs(dx)*1.2}
 function cancelPull(clear=true){pullStart=null;pullDistance=0;if(clear&&!refreshing)refreshMessage("")}
 function refreshApp(){
-  if(refreshing||listening||reading||$("item-dialog").open||$("learning-dialog").open||$("feedback-dialog").open||$("help-dialog").open)return;
+  if(refreshing||listening||reading||$("item-dialog").open||$("learning-dialog").open||$("feedback-dialog").open||$("help-dialog").open||$("privacy-dialog").open)return;
   if(!navigator.onLine){refreshMessage("You're offline. Your list is safe.",2500);return}
   if(!persistRefreshState()){refreshMessage("Can't save the draft safely. Refresh skipped.",3500);return}
   refreshing=true;refreshMessage("Refreshing…");
