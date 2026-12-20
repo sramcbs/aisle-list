@@ -11,6 +11,7 @@
 <meta name="claude:search" content="A free shopping list app: paste any shopping list and it sorts every item into store sections like produce, seafood, pasta, hardware, pet, office and electronics. Tap items to check them off as you shop, move an item to another section, add items, and copy the list to share. Works like a smart grocery checklist.">
 <meta name="theme-color" content="#d42b22">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LISTNIVO">
@@ -196,8 +197,7 @@ const CATS=[
 ["Household",["dishwasher detergent","dishwasher pods","dryer sheets","fabric softener","hand soap","water filter","washing machine hose","laundry pods","cleaning wipes","trash bag","paper napkins","paper towel","dishwasher tablets","dishwashing liquid","glass cleaner","all purpose cleaner","paper towels","toilet paper","napkins","foil","aluminum foil","plastic wrap","trash bags","bags","dish soap","detergent","laundry","sponge","sponges","cleaner","bleach","batteries","light bulb","ziploc"]],
 ["Personal care & pharmacy",["vitamin c","vitamin d","vitamin b12","dental floss","body lotion","face wash","lip balm","hair spray","shampoo","conditioner","soap","body wash","toothpaste","toothbrush","deodorant","razor","lotion","sunscreen","floss","tissues","vitamins","band-aids","bandaids","advil","tylenol","ibuprofen","allergy","cough drops","makeup","mascara","nail polish","q-tips","cotton balls","feminine","tampons","pads"]],
 ["Baby & kids",["diapers","wipes","baby food","formula","pacifier","sippy cup","baby"]],
-["Pet",["dog collar","dog leash","cat collar","dog shampoo","cat shampoo","pet shampoo","dog food","cat food","cat litter","litter","dog treats","cat treats","pet","leash","collar","kibble","fish food","chew toy","bird food","bird cage","fish tank","aquarium","aquarium filter","pet carrier","pet bed","hamster cage","rabbit pellets","ferret food","goldfish food","water bowl","food bowl"]],
-["Animals",["goldfish","cat","cats","kitten","kittens","dog","dogs","puppy","puppies","ferret","ferrets","lion","lions","tiger","hamster","hamsters","rabbit","rabbits","bunny","bunnies","guinea pig","guinea pigs","gerbil","mouse","mice","rat","turtle","tortoise","gecko","lizard","snake","bird","parrot","parakeet","budgie","canary","finch","cockatiel","betta fish","guppy","guppies","koi","horse","pony","goat","sheep","duck"]],
+["Pet",["dog collar","dog leash","cat collar","dog shampoo","cat shampoo","pet shampoo","dog food","cat food","cat litter","litter","dog treats","cat treats","pet","leash","collar","kibble","fish food","chew toy","bird food","bird cage","fish tank","aquarium","aquarium filter","pet carrier","pet bed","hamster cage","rabbit pellets","ferret food","goldfish food","water bowl","food bowl","goldfish","cat","cats","kitten","kittens","dog","dogs","puppy","puppies","ferret","ferrets","lion","lions","tiger","hamster","hamsters","rabbit","rabbits","bunny","bunnies","guinea pig","guinea pigs","gerbil","mouse","mice","rat","turtle","tortoise","gecko","lizard","snake","bird","parrot","parakeet","budgie","canary","finch","cockatiel","betta fish","guppy","guppies","koi","horse","pony","goat","sheep","duck"]],
 ["Hardware & tools",["screws","nails","drill","drill bits","hammer","screwdriver","wrench","pliers","tape measure","duct tape","glue","super glue","paint","primer","brush","roller","sandpaper","caulk","wd-40","zip ties","hooks","anchors","bolts","nuts and bolts","extension cord","outlet","lumber","wood","plywood","pvc","pipe","hose","ladder","toolbox","level","saw"]],
 ["Garden & outdoor",["soil","potting soil","mulch","fertilizer","seeds","plant","plants","planter","pot","flowers","grass seed","weed killer","gloves","shovel","rake","sprinkler","charcoal","propane","lighter fluid","bird seed"]],
 ["Electronics",["usb cable","screen protector","phone screen protector","charging brick","wall charger","extension cable","wireless charger","charger","phone charger","usb charger","usb-c charger","charging cable","hdmi cable","cable","usb","usb-c","hdmi","phone case","headphones","earbuds","airpods","speaker","mouse","keyboard","monitor","laptop","sd card","memory card","flash drive","hard drive","power bank","adapter","remote","tv","camera","printer ink","ink","toner"]],
@@ -212,12 +212,23 @@ const CATS=[
 const OTHER="Other";
 // more everyday words (added to the sections above)
 const MORE={"Produce":["carrot","carrots","banana","bananas","apple","apples","orange","oranges","lemon","lemons","lime","limes","grapes","strawberries","blueberries","potato","potatoes","tomato","tomatoes","cucumber","lettuce","spinach","broccoli","celery","pepper","peppers","mushrooms","avocado","avocados","corn","cabbage","kale","ginger","zucchini","squash","melon","watermelon","pineapple","mango","peach","peaches","pear","pears","cherries"],"Meat & seafood":["chicken","beef","pork","bacon","sausage","ham","turkey","steak","salmon","fish","hot dogs","ribs","lamb"],"Dairy & eggs":["eggs","egg","yogurt","sour cream","cream cheese","half and half","almond milk","oat milk"],"Pasta, rice & grains":["rice","oats","oatmeal","cereal","quinoa","couscous","noodles","ramen"],"Canned & jarred":["beans","black beans","peanut butter","jelly","jam","honey"],"Pantry & baking":["coffee","tea","syrup","nuts","almonds","raisins","cocoa"],"Drinks":["milk","lemonade","coffee beans","energy drink"],"Personal care & pharmacy":["toothpaste","floss","mouthwash","lotion","sunscreen","tissues","band-aids","vitamins"],"Household":["detergent","laundry detergent","sponges","bleach","batteries","light bulbs","trash bags","dish soap"]};
-for(const [n,w] of CATS){const m=MORE[n];if(m)m.forEach(x=>{if(!w.includes(x))w.push(x)})}
+// Common Spanish shopping words, written without accents (guess() ignores accents).
+// "pan" alone stays the English cookware word; Spanish bread phrases are listed instead.
+const SPANISH={"Produce":["manzana","platano","naranja","limon","fresa","uva","sandia","pera","durazno","pina","cebolla","ajo","tomate","jitomate","papa","zanahoria","lechuga","pepino","aguacate","brocoli","espinaca","calabacita","calabaza","elote","chile","fruta","verdura"],"Meat & seafood":["pollo","carne","carne molida","bistec","cerdo","puerco","pescado","camaron","jamon","tocino","chorizo","salchicha","pavo"],"Dairy & eggs":["leche","huevo","queso","mantequilla","crema","yogur"],"Bakery & bread":["pan de molde","pan dulce","pan blanco","pan integral","bolillo"],"Pasta, rice & grains":["arroz","fideos","espagueti","avena"],"Canned & jarred":["frijoles","atun","sopa"],"Pantry & baking":["harina","azucar","aceite","cafe"],"Spices & condiments":["sal","pimienta","sal y pimienta","canela","comino","mayonesa","mostaza","catsup"],"Snacks":["galletas","papitas","dulces"],"Drinks":["agua","jugo","refresco","cerveza","vino"],"Frozen":["helado","hielo"],"Household":["papel higienico","servilletas","toallas de papel","detergente","suavizante","cloro","bolsas de basura","jabon para platos","jabon para trastes"],"Personal care & pharmacy":["jabon","champu","pasta de dientes","cepillo de dientes","desodorante"],"Baby & kids":["panales","toallitas"],"Pet":["comida para perro","comida para gato","arena para gato"]};
+// Shorthand and named products that would otherwise follow one component word.
+const SHORTHAND={"Spices & condiments":["salt and pepper"],"Pasta, rice & grains":["mac and cheese","mac n cheese"],"Household":["lightbulb","tp"]};
+for(const extra of [MORE,SPANISH,SHORTHAND])for(const [n,w] of CATS){const m=extra[n];if(m)m.forEach(x=>{if(!w.includes(x))w.push(x)})}
 // ---- local data, parsing and categories ----
-const OTHER_CATEGORIES=[...CATS.map(c=>c[0]),OTHER];
+// Sections are shown in a typical store walk. CATS order still breaks keyword ties.
+const STORE_WALK=["Produce","Bakery & bread","Meat & seafood","Dairy & eggs","Pasta, rice & grains","Canned & jarred","Pantry & baking","Spices & condiments","Snacks","Drinks","Frozen"];
+const OTHER_CATEGORIES=[...STORE_WALK,...CATS.map(c=>c[0]).filter(c=>!STORE_WALK.includes(c)),OTHER];
 const order=OTHER_CATEGORIES;
 const validCat=c=>order.includes(c);
+// Saved lists from before Animals joined Pet keep their items in the same place.
+const LEGACY_CATS=Object.assign(Object.create(null),{"Animals":"Pet"});
+const canonCat=c=>validCat(c)?c:typeof c==="string"?LEGACY_CATS[c]??null:null;
 const key=t=>String(t).trim().replace(/\s+/g," ").toLowerCase();
+const fold=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 let storageIssue=false;
 function readLocal(k,fallback){
   try{const v=localStorage.getItem(k);return v===null?fallback:JSON.parse(v)}
@@ -230,7 +241,7 @@ function writeLocal(k,v){
 const LEARN=Object.create(null);
 const storedLearn=readLocal("aisle-learn",{});
 if(storedLearn&&typeof storedLearn==="object"&&!Array.isArray(storedLearn)){
-  for(const [t,c] of Object.entries(storedLearn))if(validCat(c))LEARN[key(t)]=c;
+  for(const [t,c] of Object.entries(storedLearn))if(canonCat(c))LEARN[key(t)]=canonCat(c);
 }
 
 /* Per-device, bounded feedback memory. Only explicit, validated phrase
@@ -250,7 +261,7 @@ if(rawMemory&&typeof rawMemory==="object"){
   const last=rawMemory.last;
   if(last&&typeof last==="object"&&safeLearningKey(last.source)){
     if(last.kind==="phrase"&&(last.previous===null||validPhrase(last.source,last.previous)))lastLearning={kind:"phrase",source:key(last.source),previous:last.previous===null?null:last.previous.map(key)};
-    if(last.kind==="category"&&(last.previous===null||validCat(last.previous)))lastLearning={kind:"category",source:key(last.source),previous:last.previous};
+    if(last.kind==="category"&&(last.previous===null||canonCat(last.previous)))lastLearning={kind:"category",source:key(last.source),previous:last.previous===null?null:canonCat(last.previous)};
   }
 }
 function saveLearning(){writeLocal(MEMORY_KEY,{phrases:PHRASES,last:lastLearning})}
@@ -285,8 +296,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const reEscape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 const rx=CATS.map(([n,w])=>[n,new RegExp("\\b("+[...w].sort((a,b)=>b.length-a.length).map(x=>reEscape(x).replace(/ /g,"\\s+")).join("|")+")(e?s)?\\b","gi")]);
 function guess(t){
-  const s=key(t);
-  if(validCat(LEARN[s]))return LEARN[s];
+  if(validCat(LEARN[key(t)]))return LEARN[key(t)];
+  const s=fold(key(t));
   if(/\b(frozen|ice\s+cream|ice\s+pops?|popsicles?|tater\s+tots)\b/.test(s))return "Frozen";
   if(/\b(canned|in a can|can of|cans? of|jar|jarred|tinned|broth|stock|bouillon)\b/.test(s))return "Canned & jarred";
   // Prefer whole product phrases, then category-specific defaults for ambiguous single words.
@@ -319,7 +330,7 @@ const KEEP=["half and half","mac and cheese","salt and pepper","nuts and bolts",
 // Complete product phrases take precedence over their component words.
 const EXTRA_PHRASES=["chicken broth","beef broth","vegetable broth","chicken stock","beef stock","vegetable stock","fish stock","salt and vinegar chips","peanut butter cups","chocolate ice cream","vanilla ice cream","ice water","bottled water","ice cubes","tampon box","paper towel rolls","dishwasher tablets","toilet paper rolls","chicken breast","chicken thighs","ground turkey"];
 const VOCAB=new Set([...CATS.flatMap(([n,w])=>w),...KEEP,...EXTRA_PHRASES].map(x=>x.toLowerCase()));
-const known=p=>VOCAB.has(p)||validCat(LEARN[p])||VOCAB.has(p.replace(/(e?s)$/,""))||VOCAB.has(p.replace(/s$/,""));
+const known=p=>validCat(LEARN[p])||(p=fold(p),VOCAB.has(p)||VOCAB.has(p.replace(/(e?s)$/,""))||VOCAB.has(p.replace(/s$/,"")));
 const QUALIFIER=/^(?:red|green|blue|black|white|yellow|pink|purple|brown|large|small|medium|extra|fresh|organic|ripe|whole|sliced|shredded|unsalted|salted|low|fat|plain|frozen|canned)$/;
 const AMOUNT=/^(?:\d+(?:[.,/]\d+)?|\d+%|one|two|three|four|five|six|seven|eight|nine|ten|a|an)$/;
 const UNIT=/^(?:x|lbs?|pounds?|oz|ounces?|kg|grams?|gallons?|liters?|litres?|quarts?|pints?|cups?|packs?|packages?|boxes?|bottles?|bags?|cans?|jars?|dozen)$/;
@@ -392,23 +403,30 @@ function splitConnectors(value){
   if(parts.length<2)return [value];
   return parts.every(p=>segment(p).some(x=>knownProduct(x.toLowerCase())))?parts:[value];
 }
-function parse(text){
+// The same words in another order are one item when they sort into the same section
+// ("AA batteries" and "batteries AA"), but "milk chocolate" and "chocolate milk" stay apart.
+const dupKey=t=>fold(key(t)).split(" ").sort().join(" ")+"|"+guess(t);
+// A photo's title line, like "Shopping List" or "Lista de compras", is not an item.
+const LIST_TITLE=/^(?:(?:my|our|the|weekly|today'?s)\s+)*(?:(?:shopping|grocery|groceries|market|store|to[\s-]?do|todo)(?:\s+list)?|list|lista(?:\s+de\s+(?:compras|(?:el\s+)?super|(?:el\s+)?mandado))?|compras)\s*:?$/i;
+const withoutTitles=text=>String(text).split(/\r?\n/).filter(l=>!LIST_TITLE.test(clean(l))).join("\n");
+// keepWhole: keys of items already on the list, so editing never re-splits them.
+function parse(text,keepWhole=null){
   const lines=String(text).split(/\r?\n/);
   const seen=new Set(),out=[];let section=null;
   for(let i=0;i<lines.length;i++){
     const line=lines[i].trim();
     if(!line){section=null;continue}
     // Headings emitted by Copy list only count as headings before checkbox rows.
-    if(validCat(line)&&/^\s*\[[ xX]?\]/.test(lines[i+1]||"")){section=line;continue}
+    if(canonCat(line)&&/^\s*\[[ xX]?\]/.test(lines[i+1]||"")){section=canonCat(line);continue}
     const checkbox=/^\s*(?:[-*•]\s*)?\[([ xX]?)\]\s*/.exec(line);
     const checked=!!checkbox&&checkbox[1].toLowerCase()==="x";
-    const values=checkbox?[{text:line,quoted:true}]:splitLine(line);
+    const values=checkbox?[{text:line,quoted:true}]:keepWhole&&keepWhole.has(key(clean(line)))?[{text:clean(line),quoted:true}]:splitLine(line);
     // Keyboard dictation can insert an entire unpunctuated phrase as one line.
     const candidates=values.flatMap(({text,quoted})=>quoted?[text]:splitConnectors(clean(text)).flatMap(segment));
     for(const value of candidates){
       const t=clean(value);
-      if(!t||seen.has(key(t)))continue;
-      seen.add(key(t));out.push({t,d:checked,...(checkbox&&section?{c:section}:{})});
+      if(!t||seen.has(dupKey(t)))continue;
+      seen.add(dupKey(t));out.push({t,d:checked,...(checkbox&&section?{c:section}:{})});
     }
   }
   return out;
@@ -422,7 +440,7 @@ function normalize(raw){
   for(const x of raw){
     if(!x||typeof x.t!=="string"||!x.t.trim())continue;
     const id=typeof x.id==="string"&&/^[a-z0-9-]+$/i.test(x.id)&&!ids.has(x.id)?x.id:nextId();
-    ids.add(id);out.push({id,t:x.t.trim(),c:validCat(x.c)?x.c:guess(x.t),d:x.d===true});
+    ids.add(id);out.push({id,t:x.t.trim(),c:canonCat(x.c)??guess(x.t),d:x.d===true});
   }
   return out;
 }
@@ -437,6 +455,13 @@ function mergeList(parsed,old=[]){
 }
 const $=id=>document.getElementById(id);
 const save=()=>{writeLocal(KEY,items);if(storageIssue)storageNotice()};
+// Short confirmations fade so an old one is never read as the result of a newer action.
+let noteTimer=null;
+function note(text){
+  clearTimeout(noteTimer);$("msg").textContent=text;
+  noteTimer=setTimeout(()=>{if($("msg").textContent===text)$("msg").textContent=""},8000);
+  if(storageIssue)storageNotice();
+}
 function storageNotice(){
   const text="Some saved data could not be read or written. Copy your list before closing.";
   $("msg").textContent=text;$("live").textContent=text;
@@ -448,9 +473,10 @@ function show(view){
   if(view==="list"&&listening)end();
   $("paste").hidden=view!=="paste";$("listview").hidden=view!=="list";$("cancel").hidden=!items.length;
   $("share-status").hidden=true;$("share-text").hidden=true;
+  clearTimeout(noteTimer);$("msg").textContent="";
   if(storageIssue)storageNotice();
 }
-const DEPARTMENT_STYLES={"Produce":["#dceecf","#293b2c","apple"],"Drinks":["#cdeff0","#233d40","bottle"],"Personal care & pharmacy":["#f9d9db","#472c32","soap"],"Auto":["#ffebc5","#483b25","car"],"Frozen":["#d9e9ff","#25384c","snow"],"Meat & seafood":["#f9ddda","#482d2e","fish"],"Dairy & eggs":["#f9edc9","#403b26","egg"],"Bakery & bread":["#fae1c8","#443427","bread"],"Pasta, rice & grains":["#efe5ce","#40382a","grain"],"Pantry & baking":["#eee3fa","#382d49","box"],"Canned & jarred":["#ece0cf","#3c3227","can"],"Spices & condiments":["#fde3cf","#493326","bottle"],"Snacks":["#f6e1ce","#483524","box"],"Household":["#dce9fa","#28364a","home"],"Baby & kids":["#f0e1f6","#3a2c48","heart"],"Pet":["#e9e3f6","#3c314f","paw"],"Animals":["#dcefd9","#2c3c2c","paw"],"Hardware & tools":["#e4e8ec","#323d49","tool"],"Garden & outdoor":["#e1efd5","#303d26","leaf"],"Electronics":["#e1dff7","#34304d","bolt"],"Office & school":["#dcebf9","#273a4b","book"],"Clothing & shoes":["#eadcf4","#3c2b48","shirt"],"Home & kitchen":["#f6e7d7","#43362b","home"],"Party & gifts":["#f8dff0","#432d40","gift"],"Toys & games":["#e5e0fb","#352e50","game"],"Sporting goods":["#d9eadc","#2d4031","ball"],"Other":["#e7e9ed","#333a45","box"]};
+const DEPARTMENT_STYLES={"Produce":["#dceecf","#293b2c","apple"],"Drinks":["#cdeff0","#233d40","bottle"],"Personal care & pharmacy":["#f9d9db","#472c32","soap"],"Auto":["#ffebc5","#483b25","car"],"Frozen":["#d9e9ff","#25384c","snow"],"Meat & seafood":["#f9ddda","#482d2e","fish"],"Dairy & eggs":["#f9edc9","#403b26","egg"],"Bakery & bread":["#fae1c8","#443427","bread"],"Pasta, rice & grains":["#efe5ce","#40382a","grain"],"Pantry & baking":["#eee3fa","#382d49","box"],"Canned & jarred":["#ece0cf","#3c3227","can"],"Spices & condiments":["#fde3cf","#493326","bottle"],"Snacks":["#f6e1ce","#483524","box"],"Household":["#dce9fa","#28364a","home"],"Baby & kids":["#f0e1f6","#3a2c48","heart"],"Pet":["#e9e3f6","#3c314f","paw"],"Hardware & tools":["#e4e8ec","#323d49","tool"],"Garden & outdoor":["#e1efd5","#303d26","leaf"],"Electronics":["#e1dff7","#34304d","bolt"],"Office & school":["#dcebf9","#273a4b","book"],"Clothing & shoes":["#eadcf4","#3c2b48","shirt"],"Home & kitchen":["#f6e7d7","#43362b","home"],"Party & gifts":["#f8dff0","#432d40","gift"],"Toys & games":["#e5e0fb","#352e50","game"],"Sporting goods":["#d9eadc","#2d4031","ball"],"Other":["#e7e9ed","#333a45","box"]};
 const DEPARTMENT_ICONS={"apple":"M12 7c-1-3 1-5 4-5 0 3-2 5-4 5ZM12 8C8 5 3 8 3 13c0 5 4 9 6 9 1 0 2-1 3-1s2 1 3 1c2 0 6-4 6-9 0-5-5-8-9-5Z","bottle":"M9 2h6v5l3 4v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-9l3-4zM9 6h6M6 13h12","soap":"M8 2h8m-4 0v4m-4 0h8l3 5v10H5V11zM5 14h14","car":"M4 11l2-6h12l2 6 2 2v5h-2v3h-3v-3H7v3H4v-3H2v-5zM4 11h16M6 15h2m8 0h2","snow":"M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3","fish":"M2 12c5-8 11-8 15-3l5-4v14l-5-4C13 20 7 20 2 12zM7 11h.01","egg":"M12 2c4 0 8 8 8 12a8 8 0 0 1-16 0c0-4 4-12 8-12z","bread":"M3 10c-2-6 5-9 9-9s11 3 9 9l-2 2v9H5v-9zM8 8h.01m4-2h.01m4 2h.01","grain":"M12 22V3m0 5c0-4 4-5 6-5 0 4-2 6-6 6m0 5c-4 0-6-2-6-6 3 0 6 2 6 6m0 4c0-4 3-6 6-6 0 4-2 6-6 6","box":"M3 6h18v15H3zM8 3h8l5 3M3 6l5-3M12 6v5","can":"M6 4c0-2 12-2 12 0v16c0 2-12 2-12 0zM6 4c0 2 12 2 12 0M6 9h12","home":"M2 11l10-9 10 9M5 9v13h14V9M10 22v-7h4v7","heart":"M12 21 3 12C-2 6 6 1 12 7c6-6 14-1 9 5z","paw":"M5 7c2 0 3 3 1 4s-4-2-2-4zm6-4c2 0 3 4 1 5s-4-3-1-5zm7 1c2 0 3 3 1 5s-4-3-1-5zm3 7c2 0 2 4 0 5s-3-3 0-5zM12 12c4 0 8 4 6 7s-5 0-6 0-5 3-6 0 2-7 6-7z","tool":"M15 3a6 6 0 0 0-7 7L2 18l4 4 8-8a6 6 0 0 0 7-7l-4 4-4-2-2-4z","leaf":"M21 3C7 1 2 9 5 16s14 5 16-13zM3 21c3-6 8-10 15-15","bolt":"M13 2 3 14h8l-1 8 11-13h-8z","book":"M3 4h8l1 2 1-2h8v16h-8l-1 2-1-2H3zM12 6v14","shirt":"M8 3l4 3 4-3 6 4-3 5-3-1v11H8V11l-3 1-3-5z","gift":"M3 8h18v5H3zM5 13v9h14v-9M12 8v14M12 8C3 8 4 1 8 3l4 5c9 0 8-7 4-5z","game":"M7 7h10c6 0 7 13 3 13-2 0-4-4-5-4H9c-2 0-4 4-5 4-4 0-3-13 3-13zM7 10v6m-3-3h6m6 0h.01m3 2h.01","ball":"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2c-7 5-7 15 0 20m0-20c7 5 7 15 0 20"};
 function deptStyle(c){return DEPARTMENT_STYLES[c]||DEPARTMENT_STYLES.Other}
 function deptIcon(c){const path=DEPARTMENT_ICONS[deptStyle(c)[2]]||DEPARTMENT_ICONS.box;return '<svg class="dept-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'}
@@ -471,7 +497,7 @@ function render(focusId=null,focusType="check"){
 function learn(t,c){rememberCategory(t,c)}
 function remove(ids){
   const set=new Set(ids);undoItems=items.map((it,i)=>({it,i})).filter(x=>set.has(x.it.id));
-  items=items.filter(it=>!set.has(it.id));save();render();$("msg").textContent=undoItems.length+" item(s) removed.";if(storageIssue)storageNotice();$("undo").focus();
+  items=items.filter(it=>!set.has(it.id));save();render();note(undoItems.length+" item(s) removed.");$("undo").focus();
 }
 $("list").addEventListener("change",e=>{
   const t=e.target,it=items.find(x=>x.id===t.dataset.i);
@@ -545,7 +571,7 @@ $("apply-correction").onclick=()=>{
   if(!rememberPhrase(source,parts)){err.textContent="Learning memory is full or the correction is invalid. Review learned corrections.";return}
   const insertion=items.slice(0,index).filter(x=>!removeIds.has(x.id)).length;
   items=items.filter(x=>!removeIds.has(x.id));items.splice(insertion,0,...replacements);
-  save();$("item-dialog").close();render(it.id,"menu");$("msg").textContent="Correction saved. LISTNIVO will remember this phrase.";if(storageIssue)storageNotice();
+  save();$("item-dialog").close();render(it.id,"menu");note("Correction saved. LISTNIVO will remember this phrase.");
 };
 function refreshLearningDialog(){
   const phraseCount=Object.keys(PHRASES).length,categoryCount=Object.keys(LEARN).length;
@@ -554,7 +580,7 @@ function refreshLearningDialog(){
   for(const [source,parts] of Object.entries(PHRASES).slice(-5).reverse()){const row=document.createElement("p");row.textContent=parts.length===1?"Keep together: "+source:"Split: "+source+" → "+parts.join(" / ");summary.append(row)}
   $("undo-learning").disabled=!lastLearning;$("reset-learning").disabled=!phraseCount&&!categoryCount;
 }
-$("learning-open").onclick=()=>{refreshLearningDialog();$("learning-dialog").showModal()};
+$("learning-open").onclick=()=>{refreshLearningDialog();$("learning-dialog").showModal();$("learning-close").focus()};
 $("learning-close").onclick=()=>$("learning-dialog").close();
 $("undo-learning").onclick=()=>{if(undoLearning()){refreshLearningDialog();$("learning-count").textContent+=" · Last correction forgotten. Your checklist is unchanged."}};
 $("reset-learning").onclick=()=>{if(!window.confirm("Reset all learned phrases and department preferences on this device? Your shopping list will not be deleted."))return;resetLearning();refreshLearningDialog()};
@@ -562,7 +588,7 @@ $("feedback-open").onclick=()=>{$("feedback-status").textContent="";$("feedback-
 $("feedback-close").onclick=()=>$("feedback-dialog").close();
 $("help-open").onclick=()=>$("help-dialog").showModal();
 $("help-close").onclick=()=>$("help-dialog").close();
-$("privacy-open").onclick=()=>{$("privacy-status").textContent="";$("privacy-dialog").showModal()};
+$("privacy-open").onclick=()=>{$("privacy-status").textContent="";$("privacy-dialog").showModal();$("privacy-close").focus()};
 $("privacy-close").onclick=()=>$("privacy-dialog").close();
 $("feedback-form").addEventListener("submit",e=>{
   e.preventDefault();const feedback=$("feedback-text").value.trim();if(!feedback)return;
@@ -571,30 +597,33 @@ $("feedback-form").addEventListener("submit",e=>{
 });
 $("feedback-copy").onclick=async()=>{const t=$("feedback-text").value.trim();if(!t){$("feedback-text").focus();return}try{await navigator.clipboard.writeText(t);$("feedback-status").textContent="Feedback copied. You can paste it into an email to info@marsnivo.com."}catch(e){$("feedback-text").focus();$("feedback-text").select();$("feedback-status").textContent="Select and copy your feedback manually."}};
 function beginEdit(mode){
-  editing=mode==="edit";
-  $("input").value=editing?items.map(x=>(x.d?"[x] ":"[ ] ")+x.t).join("\n"):"";
+  // "home" keeps an unsorted draft but drops a leftover copy of the list being edited.
+  const wasEditing=editing;editing=mode==="edit";
+  if(editing)$("input").value=items.map(x=>x.t).join("\n");
+  else if(mode==="new"||wasEditing)$("input").value="";
   $("sort").textContent=editing?"Save changes":"Sort my list";
   $("live").textContent="";show("paste");window.scrollTo(0,0);
 }
 $("sort").addEventListener("click",()=>{
-  const list=parse($("input").value);
+  const list=parse($("input").value,editing?new Set(items.map(x=>key(x.t))):null);
   if(!list.length){$("input").focus();return}
   if(!editing&&items.length&&!window.confirm("Replace your current shopping list?"))return;
+  if(!editing)hideDone=false;
   items=mergeList(list,editing?items:[]);undoItems=[];save();render();show("list");window.scrollTo(0,0);
 });
 $("sample").addEventListener("click",()=>{
   editing=false;$("sort").textContent="Sort my list";
   $("input").value=["Bananas","2 avocados","Ground beef","Salmon fillets","Greek yogurt","Shredded mozzarella","Sourdough bread","Penne","Jar of marinara","Frozen pizza","Olive oil","Garlic powder","Tortilla chips","Sparkling water","Red wine","Dog treats","Cat litter","Paper towels","Dish soap","Toothpaste","Ibuprofen","Diapers","AA batteries","USB-C charger","HDMI cable","Duct tape","Wood screws","Potting soil","Printer paper","Sharpie markers","Wiper blades","Socks","Birthday card","Shower curtain","Light bulbs"].join("\n");$("sort").click()
 });
-$("back").onclick=()=>beginEdit("edit");
+$("back").onclick=()=>beginEdit("home");
 $("edit").onclick=()=>beginEdit("edit");
 $("new").onclick=()=>beginEdit("new");
 $("cancel").onclick=()=>show("list");
 $("addf").addEventListener("submit",e=>{
-  e.preventDefault();const added=parse($("addi").value),seen=new Set(items.map(it=>key(it.t)));
-  const unique=added.filter(it=>!seen.has(key(it.t)));
+  e.preventDefault();const added=parse($("addi").value),seen=new Set(items.map(it=>dupKey(it.t)));
+  const unique=added.filter(it=>!seen.has(dupKey(it.t)));
   items.push(...mergeList(unique));$("addi").value="";save();render();
-  $("msg").textContent=unique.length?unique.length+" item(s) added.":"Already in your list or no items entered.";if(storageIssue)storageNotice();
+  note(unique.length?unique.length+" item(s) added.":"Already in your list or no items entered.");
 });
 $("clearc").onclick=()=>{const ids=items.filter(x=>x.d).map(x=>x.id);if(ids.length)remove(ids)};
 $("undo").onclick=()=>{
@@ -604,7 +633,7 @@ $("undo").onclick=()=>{
     if(names.has(key(it.t)))continue;
     items.splice(Math.min(i,items.length),0,it);existing.add(it.id);names.add(key(it.t));
   }
-  undoItems=[];save();render();$("msg").textContent="Items restored (existing duplicates kept once).";if(storageIssue)storageNotice();$("addi").focus();
+  undoItems=[];save();render();note("Items restored (existing duplicates kept once).");$("addi").focus();
 };
 $("reset").onclick=()=>{items.forEach(x=>x.d=false);save();render()};
 $("hide-done").onclick=()=>{hideDone=!hideDone;render()};
@@ -637,7 +666,7 @@ async function shareOrCopy(data,fallback,label){
 $("share-app").addEventListener("click",()=>shareOrCopy({title:"LISTNIVO",text:"A free shopping list that sorts items by store section.",url:APP_URL},APP_URL,"App link"));
 $("copy").addEventListener("click",async()=>{
   const txt=listShareText();
-  try{await navigator.clipboard.writeText(txt);$("msg").textContent="List copied."}catch(e){$("msg").textContent="Couldn't copy here. Try selecting the text instead."}
+  try{await navigator.clipboard.writeText(txt);note("List copied.")}catch(e){note("Couldn't copy here. Try selecting the text instead.")}
 });
 // ---- voice input ----
 function spoken(t){
@@ -746,10 +775,10 @@ $("photo").addEventListener("change",async e=>{
   try{
     const blob=await shrink(f).catch(()=>f);
     const text=(await reader(blob)||"").trim();
-    const found=/^none$/i.test(text)?[]:parse(text).map(x=>x.t);
+    const found=/^none$/i.test(text)?[]:parse(withoutTitles(text)).map(x=>x.t);
     if(epoch!==viewEpoch){/* User left this input screen; do not overwrite a newer list. */if(!$("paste").hidden)live.textContent="Photo reading was cancelled when you left the previous list. Try again.";else $("msg").textContent="Photo reading was cancelled when you left the previous list."}
     else if(!found.length){live.textContent="Couldn't find list items in that photo. Try a closer, brighter shot."}
-    else if(!$("paste").hidden){const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+found.join("\n");live.textContent="Added "+found.length+" items. Check them, then tap Sort my list."}
+    else if(!$("paste").hidden){const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+found.join("\n");live.textContent="Added "+found.length+(found.length===1?" item":" items")+". Check them, then tap "+$("sort").textContent+"."}
   }catch(err){if(epoch===viewEpoch)live.textContent=err&&err.code==="not_granted"?"Photo reading was declined. You can still type.":err&&err.code==="rate_limited"?"Too many photos at once. Try again in a minute.":"Couldn't read that photo. Try again."}
   reading=false;cam.classList.remove("busy");$("photo").disabled=false;$("caml").textContent="Take a picture of a list";
 });
@@ -784,7 +813,7 @@ function undoClearDraft(){
 }
 $("clear-input").onclick=clearDraft;
 $("undo-input").onclick=undoClearDraft;
-$("input").addEventListener("input",()=>{$("undo-input").hidden=true;clearedDraft=null});
+$("input").addEventListener("input",()=>{$("undo-input").hidden=true;clearedDraft=null;if(!listening&&!reading)live.textContent=""});
 
 // ---- installed app pull to refresh and reload-safe draft ----
 const REFRESH_STATE="aisle-refresh-state-v1",ERASE_SIGNAL="aisle-erase-signal-v1";
