@@ -53,7 +53,7 @@ textarea{width:100%;min-height:260px;font:inherit;font-size:16px;line-height:1.5
 <textarea id="input" aria-label="Shopping list" placeholder="Garlic&#10;Linguine&#10;Clams in a can&#10;Dog food&#10;Duct tape&#10;Phone charger&#10;Paper towels"></textarea>
 <div class="row"><button id="mic" hidden aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px;margin-right:6px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micl">Tap to talk</span></button>
 <label id="pause-opt" class="sub" style="display:flex;gap:8px;align-items:center;margin:8px 0" hidden><input type="checkbox" id="pm" style="width:20px;height:20px"> Prefer pauses for unfamiliar or compound items</label>
-<label id="cam" class="btnlike"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" style="vertical-align:-3px;margin-right:8px"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="caml">Take a picture of a list</span><input type="file" id="photo" accept="image/*" capture="environment"></label></div>
+<label id="cam" class="btnlike"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="caml" class="vh">Take a picture of a list</span><input type="file" id="photo" accept="image/*" capture="environment"></label></div>
 <p class="sub" style="font-size:14px;margin:8px 0">Review your items before sorting.</p>
 <p id="live" role="status" class="sub" style="min-height:24px;margin:8px 0 0"></p>
 <div class="row input-actions"><button class="pri" id="sort">Sort my list</button><button id="sample">Try a sample list</button><button id="cancel" hidden>Back to list</button></div>
@@ -110,6 +110,9 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 #mic{background:var(--acc);border-color:var(--acc);color:#fff;border-radius:18px;min-height:62px}
 #mic.pri{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
 #cam{border-color:var(--line);border-radius:12px;background:var(--panel);min-height:48px}
+/* Camera button shows only the icon; its text stays for screen readers. */
+#cam{width:auto;min-width:72px;margin:0 auto;padding:0 20px}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 #paste .sub{font-size:15px}
 .progress-line{display:flex;align-items:center;gap:12px;margin:12px 0 10px}
 #count{font-size:15px;color:var(--ink);font-weight:700;white-space:nowrap}

@@ -1005,3 +1005,11 @@ test("hide checked resets for a new list, and the page declares its icon",()=>{
  assert.equal(ui.get("hide-done").textContent,"Hide checked");
  assert.match(html,/<link rel="icon" href="icon\.png">/);
 });
+test("the photo button shows only a camera icon and keeps a spoken label",()=>{
+ const cam=/<label id="cam"[^>]*>([\s\S]*?)<\/label>/.exec(html)[1];
+ assert.match(cam,/<svg aria-hidden="true"[\s\S]*?<\/svg>/);
+ assert.match(cam,/<span id="caml" class="vh">Take a picture of a list<\/span>/);
+ assert.equal(cam.replace(/<svg[\s\S]*?<\/svg>/,"").replace(/<span id="caml" class="vh">[^<]*<\/span>/,"").replace(/<input[^>]*>/,"").trim(),"","no other visible text");
+ assert.match(html,/\.vh\{position:absolute;width:1px;height:1px;[^}]*clip-path:inset\(50%\)/);
+ assert.match(html,/\$\("caml"\)\.textContent="Take a picture of a list"/,"label text restored after reading");
+});
