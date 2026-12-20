@@ -18,6 +18,26 @@ const packages={
     "url": "https://registry.npmjs.org/@tesseract.js-data/eng/-/eng-1.0.0.tgz",
     "integrity": "sha512-mbTumm6KQPUHyzTPQaF3ObXYnx0SqqfV2nabqFVQBwD6Kl7PhGSLSzOlfFTWy0P3BjghaSKA2W9GB19Jk+ZcTg=="
   },
+  "spa": {
+    "url": "https://registry.npmjs.org/@tesseract.js-data/spa/-/spa-1.0.0.tgz",
+    "integrity": "sha512-9Ln+QKq/TNu4Hy4aOp5b4nXo9U0C6IqJMzNDpAJZe/fNtz6jXG9G/hQgR/Irxj+RGf0M7Xy1MNx1yl4wQUIfeg=="
+  },
+  "kor": {
+    "url": "https://registry.npmjs.org/@tesseract.js-data/kor/-/kor-1.0.0.tgz",
+    "integrity": "sha512-tepYhsYiRJ8E44R27MHxVteEDDLfYQxuvM6u4JlEHcCYqwpefvI5TGzoMgB67kunOvtyEJYtT5zfJ/6R6FVU9w=="
+  },
+  "chi_sim": {
+    "url": "https://registry.npmjs.org/@tesseract.js-data/chi_sim/-/chi_sim-1.0.0.tgz",
+    "integrity": "sha512-iuErURkPbECDUazgsLn/r3c+tU2y5o5S/w14d0A/YiagfsjYyZKgTo75RUpsGJ311qtu0dIX4hqnXAAjmqf2CA=="
+  },
+  "vie": {
+    "url": "https://registry.npmjs.org/@tesseract.js-data/vie/-/vie-1.0.0.tgz",
+    "integrity": "sha512-hFxBtxSiCw6+64uxf0psrlLvcYA5kQimYhTSx1RwjbD5jSxe1bWg3EmipAozkzELQIFAMkJC5vu+ONGRem7YLA=="
+  },
+  "fra": {
+    "url": "https://registry.npmjs.org/@tesseract.js-data/fra/-/fra-1.0.0.tgz",
+    "integrity": "sha512-pp58gMaoyidoBBLd5y5rnf0WW0Y1994QrGqZrYatITqIU/AReUJMykD+YY3JDgvnmgz7uAx1UmhjjuyEmV8JEA=="
+  },
   "font": {
     "url": "https://registry.npmjs.org/@fontsource/schibsted-grotesk/-/schibsted-grotesk-5.3.1.tgz",
     "integrity": "sha512-YrQIiSMt6wiMdAnYQo/rQaYHH/M7iVbM/or4V52pIVX4Ee+0gEUCEQH0ypVcr6mbzeBa9cDVuXFu4N2vJwpfJw=="
@@ -52,6 +72,20 @@ try{
   const b=copy(core,f,ocr+"core/"+f);if(!b.includes(Buffer.from("data:application/octet-stream;base64,")))throw Error("Core is not self-contained: "+f);
  }
  copy(eng,"4.0.0_best_int/eng.traineddata.gz",ocr+"lang/eng-1.0.0/eng.traineddata.gz");
+ // Other photo-reading models are published too, but a browser downloads one only
+ // when someone using that language reads a photo.
+ const OCR_LANGS=["spa","kor","chi_sim","vie","fra"];
+ for(const l of OCR_LANGS){const a=archive(l);copy(a,"4.0.0_best_int/"+l+".traineddata.gz",ocr+"lang/"+l+"-1.0.0/"+l+".traineddata.gz");copy(a,"package.json","licenses/tesseract-"+l+"-metadata.json")}
+ // Language packs are plain data. Each must be valid JSON for the language its file names.
+ const langDir=path.join(root,"lang");
+ for(const f of fs.readdirSync(langDir).sort()){
+  const m=/^([a-z]{2,3})\.json$/.exec(f);if(!m)throw Error("Unexpected file in lang/: "+f);
+  const pack=JSON.parse(fs.readFileSync(path.join(langDir,f),"utf8"));
+  if(pack.lang!==m[1])throw Error(f+" must declare \"lang\": \""+m[1]+"\"");
+  if(pack.ocr&&pack.ocr!=="eng"&&!OCR_LANGS.includes(pack.ocr))throw Error(f+" names an OCR model that is not published");
+  const bytes=Buffer.from(JSON.stringify(pack));if(bytes.length>65536)throw Error(f+" is too large");
+  write("lang/"+f,bytes);
+ }
  copy(tess,"LICENSE.md","licenses/tesseract-js.txt");
  copy(tess,"dist/tesseract.min.js.LICENSE.txt","licenses/tesseract-bundle.txt");
  copy(tess,"dist/worker.min.js.LICENSE.txt","licenses/tesseract-worker.txt");
@@ -63,7 +97,7 @@ try{
   for(const match of css.matchAll(/url\(\.\/(files\/[a-zA-Z0-9._-]+\.woff2?)\)/g))copy(font,match[1],fonts+match[1]);
   if(/url\((?!\.\/files\/)/.test(css))throw Error("Unexpected external font URL");
  }
- write("licenses/NOTICE.txt",Buffer.from("LISTNIVO includes Tesseract.js and Tesseract.js-core 5.1.1 (Apache-2.0), @tesseract.js-data/eng 1.0.0 (package metadata MIT; upstream Tesseract trained models Apache-2.0, see Tesseract core license and https://github.com/tesseract-ocr/tessdata), and Schibsted Grotesk via Fontsource 5.3.1 (SIL OFL-1.1). Package and file integrity information is published in /asset-integrity.json. These components remain subject to their original licenses. LISTNIVO is not affiliated with their creators.\n"));
+ write("licenses/NOTICE.txt",Buffer.from("LISTNIVO includes Tesseract.js and Tesseract.js-core 5.1.1 (Apache-2.0), @tesseract.js-data/eng, spa, kor, chi_sim, vie and fra 1.0.0 (package metadata MIT; upstream Tesseract trained models Apache-2.0, see Tesseract core license and https://github.com/tesseract-ocr/tessdata), and Schibsted Grotesk via Fontsource 5.3.1 (SIL OFL-1.1). Package and file integrity information is published in /asset-integrity.json. These components remain subject to their original licenses. LISTNIVO is not affiliated with their creators.\n"));
  fs.writeFileSync(path.join(stage,"asset-integrity.json"),JSON.stringify(manifest,null,2)+"\n");
  fs.rmSync(out,{recursive:true,force:true});fs.cpSync(stage,out,{recursive:true});
  console.log("Verified "+Object.keys(manifest.assets).length+" assets, generated static site in dist.");

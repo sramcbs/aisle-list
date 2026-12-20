@@ -62,14 +62,14 @@ test("service worker only captures intended routes; offline fallback is correctl
  let fail=false;
  const sandbox={
   self:{registration:{scope:base},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}},
-  caches:{open:async()=>cache,keys:async()=>["aisle-v6","aisle-v7","unrelated"],delete:async x=>deleted.push(x)},
+  caches:{open:async()=>cache,keys:async()=>["aisle-v6","aisle-v7","aisle-v8","unrelated"],delete:async x=>deleted.push(x)},
   fetch:async()=>{if(fail)throw Error("offline");return new Response("network",{headers:{"content-type":"text/html"}})},
   URL,Response
  };
  vm.runInNewContext(script,sandbox);
  function lifecycle(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
  function request(url,mode="navigate",method="GET"){let p;handlers.fetch({request:{url,mode,method},respondWith:x=>p=x});return p}
- await lifecycle("install");await lifecycle("activate");assert.deepEqual(deleted,["aisle-v6"]);assert.equal(saved.has(base+"thumb.png"),false);
+ await lifecycle("install");await lifecycle("activate");assert.deepEqual(deleted,["aisle-v6","aisle-v7"]);assert.equal(saved.has(base+"thumb.png"),false);
  assert.equal(request("https://cdn.test/script.js","cors"),undefined);
  assert.equal(request(base+"missing.js","cors"),undefined);
  assert.equal(request(base,"navigate","POST"),undefined);
@@ -856,7 +856,7 @@ test("first-party assets are versioned and browser policy disallows runtime thir
  assert.ok(!csp.includes("https://"));assert.match(csp,/connect-src 'self' blob: data:/);
  assert.equal(cfg.outputDirectory,"dist");assert.match(cfg.buildCommand,/scripts\/build-assets\.cjs/);
  const b=fs.readFileSync(path.join(__dirname,"../scripts/build-assets.cjs"),"utf8");
- assert.equal((b.match(/"integrity": "sha512-/g)||[]).length,4);
+ assert.equal((b.match(/"integrity": "sha512-/g)||[]).length,9);
  assert.match(b,/package integrity verification failed/);
  assert.match(b,/tesseract-core-simd-lstm\.wasm\.js/);
  const sw=fs.readFileSync(path.join(__dirname,"../sw.js"),"utf8");assert.match(sw,/fonts\/5\.3\.1\/400\.css/);
@@ -882,7 +882,7 @@ function bootUI(stored={},extra={}){
  const get=id=>{assert.ok(byId.has(id),"missing DOM id "+id);return byId.get(id)};
  const records=new Map(Object.entries(stored)),storage={getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v),removeItem:k=>records.delete(k)};
  const timers=[];
- const ctx={document:{getElementById:get,createElement:()=>new Node(),documentElement:{classList:{add(){}},scrollTop:0},activeElement:null},
+ const ctx={document:{getElementById:get,createElement:()=>new Node(),documentElement:{classList:{add(){},remove(){}},scrollTop:0},activeElement:null,...(extra.doc||{})},
   window:{confirm:m=>{state.confirms.push(m);return state.confirmAnswer},scrollTo(){},scrollY:0,crypto:{subtle:{}}},localStorage:storage,sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},
   location:{hostname:"list.marsnivo.com",protocol:"https:",href:"https://list.marsnivo.com/"},navigator:{onLine:true,clipboard:{writeText:async()=>{}}},
   matchMedia:()=>({matches:false}),addEventListener(){},setTimeout:(fn,ms)=>{timers.push({fn,ms});return timers.length},clearTimeout(){},...extra};
@@ -915,9 +915,7 @@ test("compound products and shorthand land in the right section",()=>{
  assert.deepEqual(a.parse("salt and pepper\nmac and cheese").map(x=>x.t),["salt and pepper","mac and cheese"]);
 });
 test("a photo's list title is not added as an item",()=>{
- const titles=html.slice(html.indexOf("const LIST_TITLE="),html.indexOf("// keepWhole:"));
- const clean=new Function(logic+";return clean")({});
- const withoutTitles=new Function("clean",titles+";return withoutTitles")(clean);
+ const withoutTitles=new Function("localStorage",logic+";return withoutTitles")({getItem:()=>null,setItem(){}});
  const {api:a}=create();
  const read=t=>a.parse(withoutTitles(t)).map(x=>x.t);
  assert.deepEqual(read("Shopping List\nMilk\nEggs"),["Milk","Eggs"]);
@@ -1011,7 +1009,7 @@ test("the photo button shows only a camera icon and keeps a spoken label",()=>{
  assert.match(cam,/<span id="caml" class="vh">Take a photo of your list<\/span>/);
  assert.equal(cam.replace(/<svg[\s\S]*?<\/svg>/,"").replace(/<span id="caml" class="vh">[^<]*<\/span>/,"").replace(/<input[^>]*>/,"").trim(),"","no other visible text");
  assert.match(html,/\.vh\{position:absolute;width:1px;height:1px;[^}]*clip-path:inset\(50%\)/);
- assert.match(html,/\$\("caml"\)\.textContent="Take a photo of your list"/,"label text restored after reading");
+ assert.match(html,/\$\("caml"\)\.textContent=T\("Take a photo of your list"\)/,"label text restored after reading");
 });
 test("wording is short and plain, with one clear first step",()=>{
  const body=html.slice(html.indexOf("<body>"),html.indexOf("<script>")).replace(/<style>[\s\S]*?<\/style>/g,"").replace(/<svg[\s\S]*?<\/svg>/g,"");
@@ -1023,4 +1021,146 @@ test("wording is short and plain, with one clear first step",()=>{
  // Buttons stay short.
  const buttons=[...body.matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map(m=>m[1].trim()).filter(Boolean);
  for(const b of buttons)assert.ok(b.split(/\s+/).length<=4,"button too long: "+b);
+});
+
+// ---- Languages: the app opens in the phone's language and loads only that language ----
+const {englishKeys}=require("./i18n-keys.cjs");
+const LANG_FILES=fs.readdirSync(path.join(__dirname,"../lang")).filter(f=>f.endsWith(".json")).map(f=>f.replace(".json",""));
+const readPack=code=>JSON.parse(fs.readFileSync(path.join(__dirname,"../lang/"+code+".json"),"utf8"));
+function withLanguage(navigatorLike,stored={}){
+ const store=new Map(Object.entries(stored));
+ const localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+ return new Function("localStorage","navigator",logic+";return {LANG,langPref,pickLang,applyPack,T,catName,headingCat,guess,parse,withoutTitles,splitLine,OCR_MODELS,LANGS,get PACK_OCR(){return PACK_OCR},get PACK_SAMPLE(){return PACK_SAMPLE}}")(localStorage,navigatorLike);
+}
+test("the phone's first language picks the app's language, with English as the fallback",()=>{
+ const a=withLanguage(undefined);
+ assert.equal(a.pickLang(["ko-KR","en-US"]),"ko");
+ assert.equal(a.pickLang(["es-MX"]),"es");
+ assert.equal(a.pickLang(["en-GB","es-ES"]),"en","English listed first stays English");
+ assert.equal(a.pickLang(["de-DE","es-US"]),"es","a language without a file is skipped");
+ assert.equal(a.pickLang(["de-DE","ja-JP"]),"en");
+ assert.equal(a.pickLang(["zh-CN"]),"zh");assert.equal(a.pickLang(["zh-Hans-SG"]),"zh");
+ assert.equal(a.pickLang(["zh-TW","en"]),"en","Traditional Chinese readers do not get Simplified");
+ assert.equal(a.pickLang(["zh-Hant-HK"]),"en");
+ assert.equal(a.pickLang(["fil-PH"]),"tl");assert.equal(a.pickLang(["vi_VN"]),"vi");
+ assert.equal(a.pickLang([]),"en");assert.equal(a.pickLang(null),"en");assert.equal(a.pickLang([null,"__proto__","constructor"]),"en");
+ assert.equal(withLanguage({languages:["ko-KR"],language:"ko-KR"}).LANG,"ko");
+ assert.equal(withLanguage({languages:[],language:"fr-CA"}).LANG,"fr");
+ assert.equal(withLanguage({languages:["ko-KR"]},{"aisle-lang":'"es"'}).LANG,"es","a chosen language wins");
+ assert.equal(withLanguage({languages:["ko-KR"]},{"aisle-lang":'"auto"'}).LANG,"ko");
+ for(const bad of ['"xx"','"__proto__"','{"x":1}',"not json"])assert.equal(withLanguage({languages:["vi"]},{"aisle-lang":bad}).langPref,"auto",bad);
+});
+test("every language file matches the app and covers every phrase",()=>{
+ const a=withLanguage(undefined),keys=englishKeys();
+ assert.deepEqual(Object.keys(a.LANGS).filter(c=>c!=="en").sort(),[...LANG_FILES].sort(),"LANGS lists exactly the files in lang/");
+ const cats=Object.keys(readPack(LANG_FILES[0]).cats).length;
+ for(const code of LANG_FILES){
+  const p=readPack(code);
+  assert.equal(p.lang,code);
+  const missing=keys.filter(k=>typeof p.ui[k]!=="string");assert.deepEqual(missing,[],code+" is missing phrases");
+  const extra=Object.keys(p.ui).filter(k=>!keys.includes(k));assert.deepEqual(extra,[],code+" has phrases the app no longer shows");
+  for(const k of keys){const want=(k.match(/\{\w+\}/g)||[]).sort().join();assert.equal((p.ui[k].match(/\{\w+\}/g)||[]).sort().join(),want,code+": "+k)}
+  const names=Object.values(p.cats);assert.equal(names.length,26);assert.equal(new Set(names.map(x=>x.toLowerCase())).size,26,code+" section names are unique");
+  assert.ok(a.OCR_MODELS[p.ocr],code+" photo model is published");
+  assert.ok(Buffer.byteLength(JSON.stringify(p))<40000,code+" stays small");
+ }
+});
+test("each language sorts its own sample list into real sections",()=>{
+ for(const code of LANG_FILES){
+  const a=withLanguage(undefined),p=readPack(code);
+  assert.equal(a.applyPack(code,p),true);
+  const others=a.PACK_SAMPLE.filter(x=>a.guess(x)==="Other");
+  assert.deepEqual(others,[],code+" sample items landed in Other");
+  assert.ok(a.PACK_SAMPLE.length>=20);
+ }
+});
+test("non-English items sort, split and keep their section headings",()=>{
+ const ko=withLanguage(undefined);ko.applyPack("ko",readPack("ko"));
+ assert.equal(ko.guess("우유"),"Dairy & eggs");assert.equal(ko.guess("우유랑"),"Dairy & eggs","an attached particle still matches");
+ assert.equal(ko.guess("사과"),"Produce");assert.equal(ko.guess("화장지"),"Household");
+ assert.equal(ko.guess("milk"),"Dairy & eggs","English still works");
+ assert.deepEqual(ko.parse("우유, 계란\n두부").map(x=>x.t),["우유","계란","두부"]);
+ const copy=ko.parse(ko.catName("Dairy & eggs")+"\n[x] 우유");assert.deepEqual(copy,[{t:"우유",d:true,c:"Dairy & eggs"}]);
+ assert.equal(ko.T("{done} of {total}",{done:2,total:5}),readPack("ko").ui["{done} of {total}"].replace("{done}","2").replace("{total}","5"));
+ assert.equal(ko.PACK_OCR,"kor");
+ const zh=withLanguage(undefined);zh.applyPack("zh",readPack("zh"));
+ assert.equal(zh.guess("牛奶"),"Dairy & eggs");assert.equal(zh.guess("买牛奶"),"Dairy & eggs","Chinese matches without spaces");
+ assert.deepEqual(zh.parse("牛奶、鸡蛋，面包").map(x=>x.t),["牛奶","鸡蛋","面包"]);
+ const es=withLanguage(undefined);es.applyPack("es",readPack("es"));
+ assert.equal(es.guess("tortillas de harina"),"Bakery & bread");assert.equal(es.guess("Jabón para trastes"),"Household");
+ assert.deepEqual(es.parse("leche y huevos").map(x=>x.t),["leche","huevos"]);
+ assert.deepEqual(es.parse(es.withoutTitles("Lista del súper:\nLeche")).map(x=>x.t),["Leche"]);
+ const vi=withLanguage(undefined);vi.applyPack("vi",readPack("vi"));
+ assert.equal(vi.guess("sữa"),"Dairy & eggs");assert.equal(vi.guess("thịt bò"),"Meat & seafood");assert.equal(vi.guess("bơ"),"Dairy & eggs","tone marks tell butter from beef");assert.equal(vi.guess("bò"),"Meat & seafood");
+ // English words never match inside other words.
+ const en=withLanguage(undefined);assert.equal(en.guess("rice"),"Pasta, rice & grains");assert.equal(en.guess("price tag"),"Other");
+});
+test("language files are plain data: bad files are ignored and text never becomes markup",()=>{
+ const a=withLanguage(undefined);
+ assert.equal(a.applyPack("es",{lang:"ko"}),false);assert.equal(a.applyPack("xx",{lang:"xx"}),false);assert.equal(a.applyPack("es",null),false);assert.equal(a.applyPack("es",[]),false);
+ assert.equal(a.applyPack("es",{lang:"es",ui:{"Add":"<b>Agregar</b>","Undo":{x:1}},cats:{"__proto__":"x","Nope":"y","Pet":"Mascotas"},words:{"Pet":["perrito",{}],"constructor":["x"]},ocr:"../evil",speech:"es-MX\"><"}),true);
+ assert.equal(a.T("Add"),"<b>Agregar</b>","stored as text; the page places it with textContent or esc()");
+ assert.equal(a.T("Undo"),"Undo");assert.equal(a.catName("Pet"),"Mascotas");assert.equal(a.catName("Nope"),"Nope");
+ assert.equal(a.guess("perrito"),"Pet");assert.equal(a.PACK_OCR,null);
+ assert.ok(!/innerHTML\s*=\s*[^;]*\bT\(/.test(html.replace(/esc\(T\([^)]*\)\)/g,"")),"translated text placed in markup is escaped");
+});
+test("the service worker caches only the language file this device used",async()=>{
+ const script=fs.readFileSync(path.join(__dirname,"../sw.js"),"utf8"),handlers={},saved=new Map();
+ const base="https://list.marsnivo.com/";
+ const cache={addAll:async urls=>{for(const u of urls)saved.set(u,1)},put:async(k)=>saved.set(k,1),match:async k=>saved.has(k)?new Response("cached"):undefined};
+ vm.runInNewContext(script,{self:{registration:{scope:base},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}},caches:{open:async()=>cache,keys:async()=>[],delete:async()=>{}},fetch:async()=>new Response("{}",{headers:{"content-type":"application/json"}}),URL,Response});
+ let p;handlers.install({waitUntil:x=>p=x});await p;
+ assert.ok(![...saved.keys()].some(k=>k.includes("/lang/")),"no language file is precached");
+ let r;handlers.fetch({request:{url:base+"lang/ko.json",mode:"cors",method:"GET"},respondWith:x=>r=x});await r;
+ assert.ok(saved.has(base+"lang/ko.json"));assert.ok(!saved.has(base+"lang/es.json"));
+ r=undefined;handlers.fetch({request:{url:base+"lang/../sw.js",mode:"cors",method:"GET"},respondWith:x=>r=x});assert.equal(r,undefined);
+});
+test("photo reading downloads the model for the app's language only when a photo is read",()=>{
+ assert.match(html,/const ocrLang=PACK_OCR\|\|"eng";/);assert.match(html,/langPath:OCR_MODELS\[ocrLang\]/);
+ const b=fs.readFileSync(path.join(__dirname,"../scripts/build-assets.cjs"),"utf8");
+ for(const l of ["spa","kor","chi_sim","vie","fra"]){assert.match(b,new RegExp('"'+l+'": \\{'));assert.match(html,new RegExp(l+'-1\\.0\\.0/'))}
+ const sw=fs.readFileSync(path.join(__dirname,"../sw.js"),"utf8");assert.ok(!sw.includes("traineddata"));
+});
+
+test("a Korean phone opens the app in Korean and sorts a Korean list",async()=>{
+ const pack=readPack("ko"),fetched=[];let reloads=0;
+ // A tiny page: text, a placeholder and an aria-label, as the browser would see them.
+ const text=v=>({nodeType:3,nodeValue:v});
+ const el=(id,attrs,kids)=>({nodeType:1,id,namespaceURI:"http://www.w3.org/1999/xhtml",childNodes:kids,getAttribute:a=>attrs[a]??null,setAttribute(a,v){attrs[a]=v}});
+ const sortLabel=text(" Sort my list "),help=text("Tap an item to check it off."),mine=text("Milk");
+ const addAttrs={placeholder:"Add an item","aria-label":"Add an item"};
+ const body=el("",{},[el("",{},[sortLabel]),el("",{},[help]),el("addi",addAttrs,[]),el("",addAttrs,[]),el("list",{},[mine])]);
+ const root={classList:{list:new Set(),add(c){this.list.add(c)},remove(c){this.list.delete(c)}},scrollTop:0};
+ const ui=bootUI({},{navigator:{onLine:true,languages:["ko-KR","en-US"],language:"ko-KR",clipboard:{writeText:async()=>{}}},
+  fetch:async url=>{fetched.push(url);return {ok:true,json:async()=>pack}},AbortController,doc:{body,documentElement:root},
+  location:{hostname:"list.marsnivo.com",protocol:"https:",href:"https://list.marsnivo.com/",reload(){reloads++}}});
+ assert.ok(root.classList.list.has("i18n-wait"),"English is hidden briefly while Korean loads");
+ for(let i=0;i<5;i++)await new Promise(r=>setImmediate(r));
+ assert.deepEqual(fetched,["/lang/ko.json"],"only the Korean file is downloaded");
+ assert.equal(root.lang,"ko");assert.equal(root.classList.list.has("i18n-wait"),false);
+ assert.equal(sortLabel.nodeValue," "+pack.ui["Sort my list"]+" ");assert.equal(help.nodeValue,pack.ui["Tap an item to check it off."]);
+ assert.equal(addAttrs.placeholder,pack.ui["Add an item"]);assert.equal(mine.nodeValue,"Milk","the list itself is never translated");
+ assert.equal(ui.get("sort").textContent,pack.ui["Sort my list"]);
+ sortText(ui,"우유\n사과\n화장지");
+ assert.deepEqual(ui.saved().map(x=>x.c),["Dairy & eggs","Produce","Household"],"sections are saved in English, so switching language keeps the list");
+ assert.match(visibleText(ui),new RegExp(pack.cats["Dairy & eggs"].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
+ assert.equal(ui.get("count").textContent,pack.ui["{done} of {total}"].replace("{done}","0").replace("{total}","3"));
+ ui.get("lang").value="es";ui.get("lang").fire("change");assert.equal(ui.records.get("aisle-lang"),'"es"');assert.equal(reloads,1);
+});
+test("an English or unsupported phone downloads no language file",async()=>{
+ for(const languages of [["en-US","ko-KR"],["de-DE"],["zh-TW"]]){
+  let fetched=0;
+  const ui=bootUI({},{navigator:{onLine:true,languages,language:languages[0],clipboard:{writeText:async()=>{}}},fetch:async()=>{fetched++;return {ok:false}}});
+  await new Promise(r=>setImmediate(r));
+  assert.equal(fetched,0,languages.join());sortText(ui,"milk");assert.equal(ui.saved()[0].c,"Dairy & eggs");
+ }
+});
+test("a missing or broken language file leaves the app in English",async()=>{
+ for(const fetch of [async()=>({ok:false}),async()=>({ok:true,json:async()=>({lang:"xx"})}),async()=>{throw Error("offline")}]){
+  const root={classList:{list:new Set(),add(c){this.list.add(c)},remove(c){this.list.delete(c)}},scrollTop:0};
+  const ui=bootUI({},{navigator:{onLine:true,languages:["es-MX"],language:"es-MX",clipboard:{writeText:async()=>{}}},fetch,AbortController,doc:{documentElement:root}});
+  for(let i=0;i<5;i++)await new Promise(r=>setImmediate(r));
+  assert.equal(root.classList.list.has("i18n-wait"),false,"never stays hidden");assert.equal(root.lang,undefined);
+  assert.equal(ui.get("sort").textContent,"");
+ }
 });
