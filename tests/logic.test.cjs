@@ -801,7 +801,7 @@ test("learning, help and feedback UI handlers preserve the list and require user
  menu(list[0].id);get("split-item").fire("click");get("split-parts").value="milk\nwater";get("apply-correction").fire("click");assert.ok(get("correction-error").textContent);assert.deepEqual(JSON.parse(records.get("aisle-list-v1")).map(x=>x.t),["milk eggs","bread"]);
  get("split-parts").value="milk\neggs";get("apply-correction").fire("click");
  list=JSON.parse(records.get("aisle-list-v1"));assert.deepEqual(list.map(x=>x.t),["milk","eggs","bread"]);
- get("learning-open").fire("click");assert.equal(get("learning-dialog").open,true);assert.match(get("learning-count").textContent,/1 phrase correction/);
+ get("learning-open").fire("click");assert.equal(get("learning-dialog").open,true);assert.match(get("learning-count").textContent,/1 saved fix\b/);
  get("undo-learning").fire("click");assert.deepEqual(JSON.parse(records.get("aisle-corrections-v1")).phrases["milk eggs"],["milk eggs"]);
  confirmed=false;get("reset-learning").fire("click");assert.equal(Object.keys(JSON.parse(records.get("aisle-corrections-v1")).phrases).length,1);
  confirmed=true;get("reset-learning").fire("click");assert.equal(Object.keys(JSON.parse(records.get("aisle-corrections-v1")).phrases).length,0);assert.deepEqual(JSON.parse(records.get("aisle-list-v1")).map(x=>x.t),["milk","eggs","bread"]);
@@ -931,7 +931,7 @@ test("the same item in another word order is merged, different products are not"
  assert.deepEqual(a.parse("chocolate milk\nmilk chocolate").map(x=>x.t),["chocolate milk","milk chocolate"]);
  const ui=bootUI();sortText(ui,"AA batteries\nMilk");
  ui.get("addi").value="batteries AA";ui.get("addf").fire("submit");
- assert.deepEqual(ui.saved().map(x=>x.t),["AA batteries","Milk"]);assert.match(ui.get("msg").textContent,/Already in your list/);
+ assert.deepEqual(ui.saved().map(x=>x.t),["AA batteries","Milk"]);assert.equal(ui.get("msg").textContent,"Already on your list.");
 });
 test("Back opens the main screen and the edit screen shows plain item names",()=>{
  const ui=bootUI();sortText(ui,"eggs\nmilk\nAA batteries");
@@ -964,7 +964,7 @@ test("items that contain commas or several product words are not re-split when t
 });
 test("status messages fade, clear on screen change, and name the button as it reads",async()=>{
  const ui=bootUI();sortText(ui,"milk");
- ui.get("addi").value="eggs";ui.get("addf").fire("submit");assert.equal(ui.get("msg").textContent,"1 item(s) added.");
+ ui.get("addi").value="eggs";ui.get("addf").fire("submit");assert.equal(ui.get("msg").textContent,"Added 1 item.");
  const fade=ui.timers.find(t=>t.ms===8000);assert.ok(fade,"confirmation has a fade timer");fade.fn();assert.equal(ui.get("msg").textContent,"");
  ui.get("addi").value="bread";ui.get("addf").fire("submit");assert.ok(ui.get("msg").textContent);
  ui.get("edit").fire("click");assert.equal(ui.get("msg").textContent,"");
@@ -1008,8 +1008,19 @@ test("hide checked resets for a new list, and the page declares its icon",()=>{
 test("the photo button shows only a camera icon and keeps a spoken label",()=>{
  const cam=/<label id="cam"[^>]*>([\s\S]*?)<\/label>/.exec(html)[1];
  assert.match(cam,/<svg aria-hidden="true"[\s\S]*?<\/svg>/);
- assert.match(cam,/<span id="caml" class="vh">Take a picture of a list<\/span>/);
+ assert.match(cam,/<span id="caml" class="vh">Take a photo of your list<\/span>/);
  assert.equal(cam.replace(/<svg[\s\S]*?<\/svg>/,"").replace(/<span id="caml" class="vh">[^<]*<\/span>/,"").replace(/<input[^>]*>/,"").trim(),"","no other visible text");
  assert.match(html,/\.vh\{position:absolute;width:1px;height:1px;[^}]*clip-path:inset\(50%\)/);
- assert.match(html,/\$\("caml"\)\.textContent="Take a picture of a list"/,"label text restored after reading");
+ assert.match(html,/\$\("caml"\)\.textContent="Take a photo of your list"/,"label text restored after reading");
+});
+test("wording is short and plain, with one clear first step",()=>{
+ const body=html.slice(html.indexOf("<body>"),html.indexOf("<script>")).replace(/<style>[\s\S]*?<\/style>/g,"").replace(/<svg[\s\S]*?<\/svg>/g,"");
+ const visible=body.replace(/<[^>]+>/g,"\n").split("\n").map(x=>x.trim()).filter(Boolean);
+ assert.ok(visible.includes("Type, talk or take a photo of your list."),"first step hint");
+ for(const label of ["Sort my list","Tap to talk","Edit list","New list","Saved fixes","Delete all my data"])assert.ok(visible.includes(label),label);
+ // No technical words a shopper would have to look up.
+ for(const word of [/OCR/,/dictation/i,/compound/i,/department preference/i,/encrypted vault/i,/hosting provider/i])assert.ok(!visible.some(t=>word.test(t)),String(word));
+ // Buttons stay short.
+ const buttons=[...body.matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map(m=>m[1].trim()).filter(Boolean);
+ for(const b of buttons)assert.ok(b.split(/\s+/).length<=4,"button too long: "+b);
 });
