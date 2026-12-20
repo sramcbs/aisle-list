@@ -62,14 +62,14 @@ test("service worker only captures intended routes; offline fallback is correctl
  let fail=false;
  const sandbox={
   self:{registration:{scope:base},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}},
-  caches:{open:async()=>cache,keys:async()=>["aisle-v5","aisle-v6","unrelated"],delete:async x=>deleted.push(x)},
+  caches:{open:async()=>cache,keys:async()=>["aisle-v6","aisle-v7","unrelated"],delete:async x=>deleted.push(x)},
   fetch:async()=>{if(fail)throw Error("offline");return new Response("network",{headers:{"content-type":"text/html"}})},
   URL,Response
  };
  vm.runInNewContext(script,sandbox);
  function lifecycle(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
  function request(url,mode="navigate",method="GET"){let p;handlers.fetch({request:{url,mode,method},respondWith:x=>p=x});return p}
- await lifecycle("install");await lifecycle("activate");assert.deepEqual(deleted,["aisle-v5"]);assert.equal(saved.has(base+"thumb.png"),false);
+ await lifecycle("install");await lifecycle("activate");assert.deepEqual(deleted,["aisle-v6"]);assert.equal(saved.has(base+"thumb.png"),false);
  assert.equal(request("https://cdn.test/script.js","cors"),undefined);
  assert.equal(request(base+"missing.js","cors"),undefined);
  assert.equal(request(base,"navigate","POST"),undefined);
@@ -81,10 +81,10 @@ test("service worker only captures intended routes; offline fallback is correctl
  test("retired host redirects navigation and leaves unrelated caches alone",async()=>{
  const script=fs.readFileSync(path.join(__dirname,"../sw.js"),"utf8"),handlers={},deleted=[];
  const base="https://aisle-list-six.vercel.app/";
- const sandbox={self:{registration:{scope:base},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}},caches:{open:async()=>{throw Error("old origin must not precache")},keys:async()=>["aisle-v5","aisle-v6","unrelated"],delete:async x=>deleted.push(x)},URL,Response};
+ const sandbox={self:{registration:{scope:base},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{}}},caches:{open:async()=>{throw Error("old origin must not precache")},keys:async()=>["aisle-v6","aisle-v7","unrelated"],delete:async x=>deleted.push(x)},URL,Response};
  vm.runInNewContext(script,sandbox);
  function lifecycle(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
- await lifecycle("install");await lifecycle("activate");assert.deepEqual(deleted,["aisle-v5","aisle-v6"]);
+ await lifecycle("install");await lifecycle("activate");assert.deepEqual(deleted,["aisle-v6","aisle-v7"]);
  let p;handlers.fetch({request:{url:base,mode:"navigate",method:"GET"},respondWith:x=>p=x});const response=await p;
  assert.equal(response.status,307);assert.equal(response.headers.get("location"),"https://list.marsnivo.com/");
 });
@@ -834,7 +834,7 @@ test("security: CSP permits only the reviewed inline app script and pinned OCR a
  assert.equal(headers["X-Content-Type-Options"],"nosniff");assert.equal(headers["X-Frame-Options"],"DENY");assert.equal(headers["Referrer-Policy"],"no-referrer");
  assert.match(headers["Permissions-Policy"],/microphone=\(self\)/);
  assert.match(html,/sc\.integrity=OCR_ENTRY_INTEGRITY/);assert.match(html,/sc\.crossOrigin="anonymous"/);assert.match(html,/crypto\.subtle\.digest\("SHA-384",bytes\)/);
- assert.match(html,/tesseract\.js-core@5\.1\.1\//);assert.match(html,/@tesseract\.js-data\/eng@1\.0\.0/);assert.match(html,/workerBlobURL:false/);
+ assert.match(html,/\/ocr\/5\.1\.1\/core\//);assert.match(html,/\/ocr\/5\.1\.1\/lang\/eng-1\.0\.0\//);assert.match(html,/workerBlobURL:false/);
 });
 test("security: photo worker fails closed if the downloaded bytes do not match",async()=>{
  const body=html.slice(html.indexOf('const OCR_ENTRY='),html.indexOf('if(inClaude&&window.claude&&window.claude.use){',html.indexOf('const OCR_ENTRY=')));
@@ -844,4 +844,20 @@ test("security: photo worker fails closed if the downloaded bytes do not match",
  const verify=vm.runInNewContext(body+";verifiedOCRWorker",sandbox);
  await assert.rejects(verify(),/verification failed/);assert.equal(created,0);
  digest=Uint8Array.from(Buffer.from(expected,"base64"));assert.equal(await verify(),"blob:verified");assert.equal(created,1);
+});
+
+test("first-party assets are versioned and browser policy disallows runtime third-party downloads",()=>{
+ assert.match(html,/href="\/fonts\/5\.3\.1\/400\.css"/);
+ assert.match(html,/href="\/fonts\/5\.3\.1\/700\.css"/);
+ assert.match(html,/OCR_ENTRY="\/ocr\/5\.1\.1\/tesseract\.min\.js"/);
+ assert.match(html,/OCR_WORKER="\/ocr\/5\.1\.1\/worker\.min\.js"/);
+ assert.ok(!html.includes("cdn.jsdelivr.net"));assert.ok(!html.includes("fonts.googleapis.com"));
+ const cfg=JSON.parse(fs.readFileSync(path.join(__dirname,"../vercel.json"),"utf8")),csp=cfg.headers[0].headers.find(h=>h.key==="Content-Security-Policy").value;
+ assert.ok(!csp.includes("https://"));assert.match(csp,/connect-src 'self' blob: data:/);
+ assert.equal(cfg.outputDirectory,"dist");assert.match(cfg.buildCommand,/scripts\/build-assets\.cjs/);
+ const b=fs.readFileSync(path.join(__dirname,"../scripts/build-assets.cjs"),"utf8");
+ assert.equal((b.match(/"integrity": "sha512-/g)||[]).length,4);
+ assert.match(b,/package integrity verification failed/);
+ assert.match(b,/tesseract-core-simd-lstm\.wasm\.js/);
+ const sw=fs.readFileSync(path.join(__dirname,"../sw.js"),"utf8");assert.match(sw,/fonts\/5\.3\.1\/400\.css/);
 });

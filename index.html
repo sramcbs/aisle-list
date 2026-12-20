@@ -14,7 +14,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LISTNIVO">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<link href="/fonts/5.3.1/400.css" rel="stylesheet">
+<link href="/fonts/5.3.1/700.css" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#eee);--panel:light-dark(#fff,#221f1c);--line:light-dark(#eee,#2e2a26);--acc:#c8371e;--mute:light-dark(#6f6a64,#9a948d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -176,7 +177,7 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 <dialog class="mini-dialog" id="learning-dialog" aria-labelledby="learning-title"><h2 id="learning-title">Learned corrections</h2><p class="sub">LISTNIVO remembers the changes you make on this device. Your list and corrections are not sent to Marsnivo.</p><p id="learning-count" role="status"></p><div id="learning-summary" class="sub"></div><div class="row"><button id="undo-learning" type="button">Forget last correction</button><button id="reset-learning" type="button">Reset learning</button><button class="pri" id="learning-close" type="button">Done</button></div></dialog>
 <dialog class="mini-dialog" id="feedback-dialog" aria-labelledby="feedback-title"><form id="feedback-form"><h2 id="feedback-title">Help improve LISTNIVO</h2><p class="sub">Describe what went wrong or what would make the app easier to use. Nothing from your list is attached automatically. Only share examples you're comfortable sending.</p><label for="feedback-text">Your feedback</label><textarea id="feedback-text" rows="5" maxlength="1000" required placeholder="What happened? What did you expect?"></textarea><p id="feedback-status" class="sub" role="status"></p><div class="row"><button class="pri" type="submit">Open email draft</button><button type="button" id="feedback-copy">Copy feedback</button><button type="button" id="feedback-close">Cancel</button></div></form></dialog>
 <dialog class="mini-dialog" id="help-dialog" aria-labelledby="help-title"><h2 id="help-title">How to use LISTNIVO</h2><ul class="sub"><li>Type, tap the mic, or take a photo of a shopping list.</li><li>Say “next” or use a comma between unfamiliar items.</li><li>Tap Sort my list, then check off items as you shop.</li><li>Tap ⋯ on an item to edit, move, split or merge it. Corrections stay on your device.</li><li>Share app sends the app link; Copy list copies your shopping list.</li></ul><p class="sub">Lists work offline after loading; voice and photos may need a connection.</p><button type="button" class="pri" id="help-close">Done</button></dialog>
-<dialog class="mini-dialog" id="privacy-dialog" aria-labelledby="privacy-title"><h2 id="privacy-title">Privacy &amp; data</h2><p class="sub">No account required. Your lists, draft and learned corrections are stored in your browser, not in a Marsnivo account. Browser storage is not an encrypted vault; do not enter passwords, card details, medical records or other confidential information.</p><ul class="sub"><li>Voice uses your browser's speech service; audio may be processed by that service rather than on your device.</li><li>Photo reading runs in your browser and downloads pinned OCR code and English language data. The app does not intentionally upload your photo to Marsnivo.</li><li>The host, font provider and OCR asset provider may receive ordinary connection information. Feedback opens an email draft containing only what you type.</li><li>Deleting browser data can erase your list. Copy your list first if you need a backup.</li></ul><p id="privacy-status" class="sub" role="status"></p><div class="row"><button id="erase-data" type="button">Delete all app data</button><button class="pri" id="privacy-close" type="button">Done</button></div></dialog>
+<dialog class="mini-dialog" id="privacy-dialog" aria-labelledby="privacy-title"><h2 id="privacy-title">Privacy &amp; data</h2><p class="sub">No account required. Your lists, draft and learned corrections are stored in your browser, not in a Marsnivo account. Browser storage is not an encrypted vault; do not enter passwords, card details, medical records or other confidential information.</p><ul class="sub"><li>Voice uses your browser's speech service; audio may be processed by that service rather than on your device.</li><li>Photo reading runs in your browser. Its verified OCR code and English language model are served from LISTNIVO itself; the app does not upload your photo to Marsnivo.</li><li>Fonts and OCR files are served by LISTNIVO. Our hosting provider may receive ordinary connection information. Feedback opens an email draft containing only what you type.</li><li>Deleting browser data can erase your list. Copy your list first if you need a backup.</li></ul><p id="privacy-status" class="sub" role="status"></p><div class="row"><button id="erase-data" type="button">Delete all app data</button><button class="pri" id="privacy-close" type="button">Done</button></div></dialog>
 </main>
 
 <script>{
@@ -704,12 +705,12 @@ mic.addEventListener("click",()=>{listening?end():begin()});
 // ---- photo of a list ----
 let reader=null,reading=false;const cam=$("cam");
 // Pinned entry and worker bytes were compared with the published npm package.
-const OCR_ENTRY="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+const OCR_ENTRY="/ocr/5.1.1/tesseract.min.js";
 const OCR_ENTRY_INTEGRITY="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F";
-const OCR_WORKER="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js";
+const OCR_WORKER="/ocr/5.1.1/worker.min.js";
 const OCR_WORKER_INTEGRITY="sha384-zxn+VqofFzXpH99dUb3fa4ywoSBQJPy6/6oEaJHPlblZXr53a0g1Jl6720vgSzB7";
-const OCR_CORE="https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/";
-const OCR_LANGUAGE="https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int/";
+const OCR_CORE="/ocr/5.1.1/core/";
+const OCR_LANGUAGE="/ocr/5.1.1/lang/eng-1.0.0/";
 async function verifiedOCRWorker(){
   // Do not execute a worker if the downloaded bytes are not the verified release.
   if(!window.crypto?.subtle)throw Error("Secure photo reading is not supported in this browser");

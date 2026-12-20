@@ -1,6 +1,6 @@
 // Cache only Aisle List's own app shell. Shopping data remains in localStorage.
-const C="aisle-v6";
-const assets=["index.html","manifest.json","icon.png"];
+const C="aisle-v7";
+const assets=["index.html","manifest.json","icon.png","fonts/5.3.1/400.css","fonts/5.3.1/700.css","fonts/5.3.1/files/schibsted-grotesk-latin-400-normal.woff2","fonts/5.3.1/files/schibsted-grotesk-latin-700-normal.woff2","fonts/5.3.1/files/schibsted-grotesk-latin-ext-400-normal.woff2","fonts/5.3.1/files/schibsted-grotesk-latin-ext-700-normal.woff2"];
 const base=self.registration.scope;
 const home=new URL("./",base).href;
 const retiredHost=new URL(base).hostname==="aisle-list-six.vercel.app";
