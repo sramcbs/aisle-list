@@ -801,7 +801,7 @@ test("learning, help and feedback UI handlers preserve the list and require user
  menu(list[0].id);get("split-item").fire("click");get("split-parts").value="milk\nwater";get("apply-correction").fire("click");assert.ok(get("correction-error").textContent);assert.deepEqual(JSON.parse(records.get("aisle-list-v1")).map(x=>x.t),["milk eggs","bread"]);
  get("split-parts").value="milk\neggs";get("apply-correction").fire("click");
  list=JSON.parse(records.get("aisle-list-v1"));assert.deepEqual(list.map(x=>x.t),["milk","eggs","bread"]);
- get("learning-open").fire("click");assert.equal(get("learning-dialog").open,true);assert.match(get("learning-count").textContent,/1 phrase correction/);
+ get("learning-open").fire("click");assert.equal(get("learning-dialog").open,true);assert.match(get("learning-count").textContent,/1 saved fix\b/);
  get("undo-learning").fire("click");assert.deepEqual(JSON.parse(records.get("aisle-corrections-v1")).phrases["milk eggs"],["milk eggs"]);
  confirmed=false;get("reset-learning").fire("click");assert.equal(Object.keys(JSON.parse(records.get("aisle-corrections-v1")).phrases).length,1);
  confirmed=true;get("reset-learning").fire("click");assert.equal(Object.keys(JSON.parse(records.get("aisle-corrections-v1")).phrases).length,0);assert.deepEqual(JSON.parse(records.get("aisle-list-v1")).map(x=>x.t),["milk","eggs","bread"]);
@@ -860,4 +860,167 @@ test("first-party assets are versioned and browser policy disallows runtime thir
  assert.match(b,/package integrity verification failed/);
  assert.match(b,/tesseract-core-simd-lstm\.wasm\.js/);
  const sw=fs.readFileSync(path.join(__dirname,"../sw.js"),"utf8");assert.match(sw,/fonts\/5\.3\.1\/400\.css/);
+});
+
+// ---- Regression tests for the Dec 20, 2026 browser test of list.marsnivo.com ----
+function bootUI(stored={},extra={}){
+ const script=html.slice(html.indexOf("<script>")+8,html.lastIndexOf("</script>"));
+ const state={focused:null,confirms:[],confirmAnswer:true};
+ class Node {
+  constructor(id){this.id=id;this.value="";this.textContent="";this.hidden=false;this.open=false;this.disabled=false;this.checked=false;this.children=[];this.listeners={};this.style={};this.classList={add(){},remove(){},toggle(){}};this.parentElement={setAttribute(){}}}
+  addEventListener(name,fn){this.listeners[name]=fn}
+  fire(name,event={}){const e={preventDefault(){},target:this,...event};if(this.listeners[name])return this.listeners[name](e);return this["on"+name]?.(e)}
+  setAttribute(){} setCustomValidity(){} reportValidity(){} select(){}
+  focus(){state.focused=this.id}
+  querySelector(){return new Node()}
+  showModal(){this.open=true}
+  close(){this.open=false;this.fire("close")}
+  replaceChildren(){this.children=[];this.value=""}
+  append(node){this.children.push(node)}
+ }
+ const byId=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Node(m[1])]));
+ const get=id=>{assert.ok(byId.has(id),"missing DOM id "+id);return byId.get(id)};
+ const records=new Map(Object.entries(stored)),storage={getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v),removeItem:k=>records.delete(k)};
+ const timers=[];
+ const ctx={document:{getElementById:get,createElement:()=>new Node(),documentElement:{classList:{add(){}},scrollTop:0},activeElement:null},
+  window:{confirm:m=>{state.confirms.push(m);return state.confirmAnswer},scrollTo(){},scrollY:0,crypto:{subtle:{}}},localStorage:storage,sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},
+  location:{hostname:"list.marsnivo.com",protocol:"https:",href:"https://list.marsnivo.com/"},navigator:{onLine:true,clipboard:{writeText:async()=>{}}},
+  matchMedia:()=>({matches:false}),addEventListener(){},setTimeout:(fn,ms)=>{timers.push({fn,ms});return timers.length},clearTimeout(){},...extra};
+ vm.runInNewContext(script,ctx);
+ const saved=()=>JSON.parse(records.get("aisle-list-v1"));
+ return {get,state,records,saved,timers,ctx};
+}
+const sortText=(ui,text)=>{ui.get("input").value=text;ui.get("sort").fire("click")};
+const visibleText=ui=>ui.get("list").innerHTML.replace(/<svg[\s\S]*?<\/svg>/g,"");
+
+test("Spanish item names sort into store sections, with or without accents",()=>{
+ const {api:a}=create();
+ for(const [input,expected] of Object.entries({
+  "leche":"Dairy & eggs","huevos":"Dairy & eggs","queso":"Dairy & eggs","manzanas":"Produce","plátanos":"Produce","platanos":"Produce","limones":"Produce",
+  "pollo":"Meat & seafood","camarones":"Meat & seafood","jamón":"Meat & seafood","arroz":"Pasta, rice & grains","frijoles":"Canned & jarred",
+  "azúcar":"Pantry & baking","sal":"Spices & condiments","agua":"Drinks","helado":"Frozen","papel higiénico":"Household","jabón":"Personal care & pharmacy",
+  "jabón para platos":"Household","pasta de dientes":"Personal care & pharmacy","pañales":"Baby & kids","comida para perro":"Pet","pan dulce":"Bakery & bread"
+ }))assert.equal(a.guess(input),expected,input);
+ // English words that share letters keep their sections.
+ for(const [input,expected] of Object.entries({"salsa":"Canned & jarred","pan":"Home & kitchen","pasta":"Pasta, rice & grains","salt":"Spices & condiments"}))assert.equal(a.guess(input),expected,input);
+ assert.deepEqual(a.parse("leche huevos queso").map(x=>x.t),["leche","huevos","queso"]);
+});
+test("compound products and shorthand land in the right section",()=>{
+ const {api:a}=create();
+ for(const [input,expected] of Object.entries({
+  "salt and pepper":"Spices & condiments","Salt and Pepper":"Spices & condiments","mac and cheese":"Pasta, rice & grains","mac n cheese":"Pasta, rice & grains",
+  "frozen mac and cheese":"Frozen","lightbulb":"Household","lightbulbs":"Household","light bulb":"Household","Light bulbs":"Household","tp":"Household","TP":"Household",
+  "pepper":"Produce","cheese":"Dairy & eggs"
+ }))assert.equal(a.guess(input),expected,input);
+ assert.deepEqual(a.parse("salt and pepper\nmac and cheese").map(x=>x.t),["salt and pepper","mac and cheese"]);
+});
+test("a photo's list title is not added as an item",()=>{
+ const titles=html.slice(html.indexOf("const LIST_TITLE="),html.indexOf("// keepWhole:"));
+ const clean=new Function(logic+";return clean")({});
+ const withoutTitles=new Function("clean",titles+";return withoutTitles")(clean);
+ const {api:a}=create();
+ const read=t=>a.parse(withoutTitles(t)).map(x=>x.t);
+ assert.deepEqual(read("Shopping List\nMilk\nEggs"),["Milk","Eggs"]);
+ assert.deepEqual(read("GROCERY LIST:\n- Bread\nMy shopping list\nLista de compras\nTo-do\nApples"),["Bread","Apples"]);
+ // Items that only contain a title word stay.
+ assert.deepEqual(read("Store bought cookies\nList of things\nShopping bags"),["Store bought cookies","List of things","Shopping bags"]);
+});
+test("the same item in another word order is merged, different products are not",()=>{
+ const {api:a}=create();
+ assert.deepEqual(a.parse("AA batteries\nbatteries AA\neggs\nEGGS").map(x=>x.t),["AA batteries","eggs"]);
+ assert.deepEqual(a.parse("chocolate milk\nmilk chocolate").map(x=>x.t),["chocolate milk","milk chocolate"]);
+ const ui=bootUI();sortText(ui,"AA batteries\nMilk");
+ ui.get("addi").value="batteries AA";ui.get("addf").fire("submit");
+ assert.deepEqual(ui.saved().map(x=>x.t),["AA batteries","Milk"]);assert.equal(ui.get("msg").textContent,"Already on your list.");
+});
+test("Back opens the main screen and the edit screen shows plain item names",()=>{
+ const ui=bootUI();sortText(ui,"eggs\nmilk\nAA batteries");
+ const list=ui.saved();list[0].d=true;ui.records.set("aisle-list-v1",JSON.stringify(list));
+ const ui2=bootUI(Object.fromEntries(ui.records));
+ ui2.get("back").fire("click");
+ assert.equal(ui2.get("paste").hidden,false);assert.equal(ui2.get("input").value,"");assert.equal(ui2.get("sort").textContent,"Sort my list");assert.equal(ui2.get("cancel").hidden,false);
+ ui2.get("cancel").fire("click");
+ ui2.get("edit").fire("click");
+ assert.equal(ui2.get("input").value,"eggs\nmilk\nAA batteries");assert.doesNotMatch(ui2.get("input").value,/\[/);
+ assert.equal(ui2.get("sort").textContent,"Save changes");
+ // Saving keeps checked status, ids and whole item names; new lines still split.
+ ui2.get("input").value+="\nbread, butter";ui2.get("sort").fire("click");
+ const after=ui2.saved();
+ assert.deepEqual(after.map(x=>x.t),["eggs","milk","AA batteries","bread","butter"]);
+ assert.equal(after[0].d,true);assert.equal(after[0].id,list[0].id);assert.equal(ui2.state.confirms.length,0);
+ // An edit copy left on the input screen is not shown again by Back.
+ ui2.get("edit").fire("click");ui2.get("cancel").fire("click");ui2.get("back").fire("click");
+ assert.equal(ui2.get("input").value,"");assert.equal(ui2.get("sort").textContent,"Sort my list");
+ // An unsorted draft is kept.
+ ui2.get("cancel").fire("click");ui2.get("new").fire("click");ui2.get("input").value="draft item";ui2.get("cancel").fire("click");ui2.get("back").fire("click");
+ assert.equal(ui2.get("input").value,"draft item");
+});
+test("items that contain commas or several product words are not re-split when the list is edited",()=>{
+ const ui=bootUI();sortText(ui,'"beans, unsalted"\nmilk');
+ const ids=ui.saved().map(x=>x.id);
+ ui.get("edit").fire("click");assert.equal(ui.get("input").value,"beans, unsalted\nmilk");
+ ui.get("sort").fire("click");
+ assert.deepEqual(ui.saved().map(x=>x.t),["beans, unsalted","milk"]);assert.deepEqual(ui.saved().map(x=>x.id),ids);
+});
+test("status messages fade, clear on screen change, and name the button as it reads",async()=>{
+ const ui=bootUI();sortText(ui,"milk");
+ ui.get("addi").value="eggs";ui.get("addf").fire("submit");assert.equal(ui.get("msg").textContent,"Added 1 item.");
+ const fade=ui.timers.find(t=>t.ms===8000);assert.ok(fade,"confirmation has a fade timer");fade.fn();assert.equal(ui.get("msg").textContent,"");
+ ui.get("addi").value="bread";ui.get("addf").fire("submit");assert.ok(ui.get("msg").textContent);
+ ui.get("edit").fire("click");assert.equal(ui.get("msg").textContent,"");
+ // Photo reading while editing says Save changes, as the button does.
+ const worker=Buffer.from("zxn+VqofFzXpH99dUb3fa4ywoSBQJPy6/6oEaJHPlblZXr53a0g1Jl6720vgSzB7","base64");
+ const Tesseract={recognize:async()=>({data:{text:"Shopping List\nApples\nBananas"}})};
+ const ui2=bootUI(Object.fromEntries(ui.records),{Tesseract,crypto:{subtle:{digest:async()=>Uint8Array.from(worker)}},fetch:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(4)}),AbortController,btoa,Blob,URL:{createObjectURL:()=>"blob:x",revokeObjectURL(){}}});
+ ui2.ctx.window.Tesseract=Tesseract;
+ ui2.get("edit").fire("click");
+ await ui2.get("photo").fire("change",{target:{files:[{}],value:""}});
+ assert.equal(ui2.get("live").textContent,"Added 2 items. Check them, then tap Save changes.");
+ assert.match(ui2.get("input").value,/\nApples\nBananas$/);assert.doesNotMatch(ui2.get("input").value,/Shopping List/);
+ // Typing clears an old status line.
+ ui2.get("input").fire("input");assert.equal(ui2.get("live").textContent,"");
+});
+test("Privacy and learning panels open with focus on Done, not on a delete action",()=>{
+ const ui=bootUI();sortText(ui,"milk");
+ ui.get("privacy-open").fire("click");assert.equal(ui.get("privacy-dialog").open,true);assert.equal(ui.state.focused,"privacy-close");
+ ui.get("privacy-close").fire("click");
+ ui.get("learning-open").fire("click");assert.equal(ui.state.focused,"learning-close");
+ assert.equal(ui.saved().length,1);
+});
+test("sections follow a store walk, Pet includes animals, and old Animals items move to Pet",()=>{
+ const {api:a}=create();
+ const order=html.slice(html.indexOf("const STORE_WALK="),html.indexOf("const order="));
+ const names=new Function(logic+";return OTHER_CATEGORIES")();
+ assert.deepEqual(names.slice(0,4),["Produce","Bakery & bread","Meat & seafood","Dairy & eggs"]);
+ assert.equal(names.at(-1),"Other");assert.ok(!names.includes("Animals"));assert.ok(order.length>0);
+ for(const w of ["goldfish","puppy","hamster","dog food"])assert.equal(a.guess(w),"Pet",w);
+ const old=create({"aisle-list-v1":JSON.stringify([{id:"a1",t:"Goldfish",c:"Animals",d:true}]),"aisle-learn":'{"nemo":"Animals"}'}).api;
+ assert.deepEqual(old.items,[{id:"a1",t:"Goldfish",c:"Pet",d:true}]);assert.equal(old.guess("nemo"),"Pet");
+ assert.deepEqual(a.parse("Animals\n[x] Goldfish"),[{t:"Goldfish",d:true,c:"Pet"}]);
+});
+test("hide checked resets for a new list, and the page declares its icon",()=>{
+ const ui=bootUI();sortText(ui,"milk");
+ ui.get("hide-done").fire("click");assert.equal(ui.get("hide-done").textContent,"Show checked");
+ ui.get("new").fire("click");sortText(ui,"eggs");
+ assert.equal(ui.get("hide-done").textContent,"Hide checked");
+ assert.match(html,/<link rel="icon" href="icon\.png">/);
+});
+test("the photo button shows only a camera icon and keeps a spoken label",()=>{
+ const cam=/<label id="cam"[^>]*>([\s\S]*?)<\/label>/.exec(html)[1];
+ assert.match(cam,/<svg aria-hidden="true"[\s\S]*?<\/svg>/);
+ assert.match(cam,/<span id="caml" class="vh">Take a photo of your list<\/span>/);
+ assert.equal(cam.replace(/<svg[\s\S]*?<\/svg>/,"").replace(/<span id="caml" class="vh">[^<]*<\/span>/,"").replace(/<input[^>]*>/,"").trim(),"","no other visible text");
+ assert.match(html,/\.vh\{position:absolute;width:1px;height:1px;[^}]*clip-path:inset\(50%\)/);
+ assert.match(html,/\$\("caml"\)\.textContent="Take a photo of your list"/,"label text restored after reading");
+});
+test("wording is short and plain, with one clear first step",()=>{
+ const body=html.slice(html.indexOf("<body>"),html.indexOf("<script>")).replace(/<style>[\s\S]*?<\/style>/g,"").replace(/<svg[\s\S]*?<\/svg>/g,"");
+ const visible=body.replace(/<[^>]+>/g,"\n").split("\n").map(x=>x.trim()).filter(Boolean);
+ assert.ok(visible.includes("Type, talk or take a photo of your list."),"first step hint");
+ for(const label of ["Sort my list","Tap to talk","Edit list","New list","Saved fixes","Delete all my data"])assert.ok(visible.includes(label),label);
+ // No technical words a shopper would have to look up.
+ for(const word of [/OCR/,/dictation/i,/compound/i,/department preference/i,/encrypted vault/i,/hosting provider/i])assert.ok(!visible.some(t=>word.test(t)),String(word));
+ // Buttons stay short.
+ const buttons=[...body.matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map(m=>m[1].trim()).filter(Boolean);
+ for(const b of buttons)assert.ok(b.split(/\s+/).length<=4,"button too long: "+b);
 });
