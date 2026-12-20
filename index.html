@@ -49,7 +49,7 @@ textarea{width:100%;min-height:260px;font:inherit;font-size:16px;line-height:1.5
 <p class="sub">Paste, say, or snap a picture of any shopping list, one item per line or separated by commas. Groceries, animals, pet supplies, car parts, hardware and office items are sorted into sections. After you sort your list, tap ⋯ next to an item to edit, move or delete it.</p>
 <div class="draft-tools"><button type="button" id="clear-input" aria-label="Clear draft list">Clear</button><button type="button" id="undo-input" hidden>Undo clear</button></div>
 <textarea id="input" aria-label="Shopping list" placeholder="Garlic&#10;Linguine&#10;Clams in a can&#10;Dog food&#10;Duct tape&#10;Phone charger&#10;Paper towels"></textarea>
-<div class="row"><button id="mic" hidden aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px;margin-right:6px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micl">Hold to talk</span></button>
+<div class="row"><button id="mic" hidden aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px;margin-right:6px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micl">Tap to talk</span></button>
 <label id="pause-opt" class="sub" style="display:flex;gap:8px;align-items:center;margin:8px 0" hidden><input type="checkbox" id="pm" style="width:20px;height:20px"> Prefer pauses for unfamiliar or compound items</label>
 <label id="cam" class="btnlike"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" style="vertical-align:-3px;margin-right:8px"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="caml">Take a picture of a list</span><input type="file" id="photo" accept="image/*" capture="environment"></label></div>
 <p class="sub" style="font-size:14px;margin:8px 0">Speak naturally; use “next” between unfamiliar items if needed. Review your list before sorting. Typing and checklists work offline after loading; voice and photo reading may need internet.</p>
@@ -475,7 +475,11 @@ function voiceItems(t,preferPauses=false){
 }
 function addSpoken(t){if(micEpoch!==viewEpoch)return;const a=voiceItems(t,$("pm").checked);if(!a.length||$("paste").hidden)return;const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+a.join("\n")}
 const mic=$("mic"),live=$("live");let listening=false,engine=null;
-const setMic=on=>{listening=on;mic.setAttribute("aria-pressed",on);$("micl").textContent=on?"Listening… tap to stop":"Hold to talk";mic.classList.toggle("pri",on)};
+let voiceTimer=null;
+const clearVoiceTimer=()=>{if(voiceTimer!==null){clearTimeout(voiceTimer);voiceTimer=null}};
+const setMic=on=>{listening=on;if(!on)clearVoiceTimer();mic.setAttribute("aria-pressed",on);$("micl").textContent=on?"Listening… tap to stop":"Tap to talk";mic.classList.toggle("pri",on)};
+const keyboardHint="Tap the list box, then use your keyboard’s microphone.";
+const voiceError=code=>code==="not-allowed"?"Microphone access was denied. Allow the microphone in your browser settings, or use keyboard dictation.":code==="service-not-allowed"?"Voice recognition is unavailable here. Open LISTNIVO in Safari or use keyboard dictation.":code==="network"?"Voice input needs a connection here. "+keyboardHint:code==="audio-capture"?"No microphone was available. "+keyboardHint:code==="no-speech"?"No speech was heard. Tap to try again.": "Voice input could not start. "+keyboardHint;
 const inClaude=/claude/.test(location.hostname)||!!window.claude;
 if(inClaude&&window.claude&&window.claude.use){
   window.claude.use("dictation").then(d=>{
@@ -490,25 +494,32 @@ if(inClaude&&window.claude&&window.claude.use){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(SR){
     const r=new SR();r.continuous=true;r.interimResults=true;r.lang=navigator.language||"en-US";
-    r.onresult=e=>{if(micEpoch!==viewEpoch)return;let p="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)addSpoken(x[0].transcript);else p+=x[0].transcript}live.textContent=p};
-    r.onend=()=>setMic(false);r.onerror=e=>{setMic(false);live.textContent=e.error==="not-allowed"?"Mic access was declined. You can still type.":e.error==="network"?"Voice input needs a connection here. You can still type.":"Could not hear you. Try again or type."};
-    engine={start:()=>{r.start();setMic(true);return Promise.resolve()},stop:()=>{r.stop();return Promise.resolve()}};
+    r.onresult=e=>{if(micEpoch!==viewEpoch)return;clearVoiceTimer();let p="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)addSpoken(x[0].transcript);else p+=x[0].transcript}live.textContent=p};
+    r.onstart=()=>{if(listening&&micEpoch===viewEpoch)$("micl").textContent="Listening… tap to stop"};
+    r.onend=()=>setMic(false);r.onerror=e=>{setMic(false);if(micEpoch===viewEpoch)live.textContent=voiceError(e.error)};
+    engine={start:()=>{r.start();return Promise.resolve()},stop:()=>{r.stop();return Promise.resolve()}};
     mic.hidden=false;$("pause-opt").hidden=false;
   }
 }
-let downAt=0,held=false;
-const begin=()=>{if(!navigator.onLine){live.textContent="Voice input may require internet. You can still type.";return}try{micEpoch=viewEpoch;const p=engine.start();setMic(true);live.textContent="Speak naturally. For uncommon items, say “next” between them.";if(p&&p.catch)p.catch(e=>{setMic(false);live.textContent=(e&&(e.code||e.message)==="not_granted")?"Mic access was declined. You can still type.":"Couldn't start the mic. Try your keyboard's mic button."})}catch(e){setMic(false);live.textContent="Could not start the mic. You can still type."}};
+// A native click runs after touch activation on mobile and supports keyboard users.
+if(!inClaude&&!engine){mic.hidden=false;$("micl").textContent="Use keyboard mic"}
+const begin=()=>{
+  if(!engine){$("input").focus();live.textContent=keyboardHint;return}
+  if(!navigator.onLine){live.textContent="Voice input may require internet. "+keyboardHint;return}
+  micEpoch=viewEpoch;
+  setMic(true);$("micl").textContent="Starting mic… tap to stop";
+  live.textContent="Speak naturally. For uncommon items, say “next” between them.";
+  try{
+    const p=engine.start();
+    if(!inClaude&&listening){voiceTimer=setTimeout(()=>{
+      if(!listening||micEpoch!==viewEpoch)return;
+      end();live.textContent="No speech was received. Try Safari or keyboard dictation.";
+    },15000)}
+    if(p&&p.catch)p.catch(e=>{setMic(false);live.textContent=voiceError((e&&(e.code||e.message)==="not_granted")?"not-allowed":"unknown")});
+  }catch(e){setMic(false);live.textContent=voiceError(e&&e.name==="NotAllowedError"?"not-allowed":"unknown")}
+};
 const end=()=>{try{Promise.resolve(engine.stop()).catch(()=>{})}catch(e){}setMic(false);live.textContent=""};
-mic.addEventListener("pointerdown",e=>{
-  if(!engine)return;e.preventDefault();
-  if(listening){held=false;end();return}   // tap again to stop after a quick tap
-  downAt=Date.now();held=true;begin();
-  try{mic.setPointerCapture(e.pointerId)}catch(_){}
-});
-const release=()=>{if(!held)return;held=false;if(Date.now()-downAt>450&&listening)end()}; // short tap keeps listening
-mic.addEventListener("pointerup",release);mic.addEventListener("pointercancel",()=>{held=false;if(listening)end()});
-mic.addEventListener("contextmenu",e=>e.preventDefault());
-mic.addEventListener("keydown",e=>{if(!engine||(e.key!==" "&&e.key!=="Enter")||e.repeat)return;e.preventDefault();listening?end():begin()});
+mic.addEventListener("click",()=>{listening?end():begin()});
 // ---- photo of a list ----
 let reader=null,reading=false;const cam=$("cam");
 if(inClaude&&window.claude&&window.claude.use){
