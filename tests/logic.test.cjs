@@ -726,3 +726,86 @@ const voiceCases=[
   ]
 ];
 for(const [input,expected] of voiceCases)test(`voice transcript: ${input}`,()=>{const a=new Function('localStorage',logic+speechLogic+';return {voiceItems}')({getItem:()=>null,setItem:()=>{}});assert.deepEqual(a.voiceItems(input),expected)});
+
+function adaptive(data={}){
+  const store=new Map(Object.entries(data)),localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+  const api=new Function("localStorage",logic+speechLogic+";return {parse,guess,voiceItems,rememberPhrase,rememberCategory,undoLearning,resetLearning,PHRASES,LEARN,items}")(localStorage);
+  return {api,store};
+}
+const names=(a,s)=>a.parse(s).map(x=>x.t);
+test("learned merge overrides the parser but respects explicit separators",()=>{
+ const {api:a}=adaptive();assert.equal(a.rememberPhrase("milk eggs",["milk eggs"]),true);
+ assert.deepEqual(names(a,"milk eggs bread"),["milk eggs","bread"]);
+ assert.deepEqual(names(a,"milk, eggs"),["milk","eggs"]);
+ assert.deepEqual(a.voiceItems("milk eggs bread"),["Milk eggs","Bread"]);
+});
+test("learned split overrides built-in compound product and merge",()=>{
+ const {api:a}=adaptive();assert.equal(a.rememberPhrase("orange juice",["orange","juice"]),true);
+ assert.deepEqual(names(a,"milk orange juice eggs"),["milk","orange","juice","eggs"]);
+ assert.equal(a.rememberPhrase("orange juice",["orange juice"]),true);
+ assert.deepEqual(names(a,"orange juice"),["orange juice"]);assert.equal(a.undoLearning(),true);
+ assert.deepEqual(names(a,"orange juice"),["orange","juice"]);
+});
+test("learned phrases and conjunctions work across typed and spoken lists",()=>{
+ const {api:a}=adaptive();assert.equal(a.rememberPhrase("chicken and rice",["chicken and rice"]),true);
+ assert.deepEqual(a.voiceItems("chicken  and  rice milk"),["Chicken and rice","Milk"]);
+ assert.deepEqual(names(a,"chicken and rice milk"),["chicken and rice","milk"]);
+});
+test("learning survives reload with undo and reset",()=>{
+ const {api:a,store}=adaptive();a.rememberPhrase("milk eggs",["milk eggs"]);a.rememberCategory("unusual product","Drinks");
+ const b=adaptive(Object.fromEntries(store)).api;assert.deepEqual(names(b,"milk eggs"),["milk eggs"]);assert.equal(b.guess("unusual product"),"Drinks");assert.equal(b.undoLearning(),true);assert.equal(b.guess("unusual product"),"Other");
+ b.resetLearning();assert.deepEqual(names(b,"milk eggs"),["milk","eggs"]);
+});
+test("learning rejects mismatched, duplicate and malformed corrections",()=>{
+ const {api:a}=adaptive();assert.equal(a.rememberPhrase("milk eggs",["milk","water"]),false);assert.equal(a.rememberPhrase("milk eggs",["milk","milk"]),false);assert.equal(a.rememberPhrase("milk",["milk"]),false);assert.equal(a.rememberPhrase("milk eggs",["milk eggs","water"]),false);
+ const b=adaptive({"aisle-corrections-v1":'{"phrases":{"__proto__":["hacked"],"milk eggs":["milk eggs"],"orange juice":["wrong"]},"last":{"kind":"phrase","source":"milk eggs","previous":null}}'}).api;
+ assert.equal(Object.getPrototypeOf(b.PHRASES),null);assert.deepEqual(names(b,"milk eggs"),["milk eggs"]);assert.deepEqual(names(b,"orange juice"),["orange juice"]);assert.equal(b.undoLearning(),true);assert.deepEqual(names(b,"milk eggs"),["milk","eggs"]);
+});
+test("resetting learning leaves saved list and checked state intact",()=>{
+ const saved=JSON.stringify([{id:"example1",t:"Orange juice",c:"Drinks",d:true}]);const {api:a,store}=adaptive({"aisle-list-v1":saved});
+ a.rememberCategory("Orange juice","Produce");a.resetLearning();assert.equal(store.get("aisle-list-v1"),saved);assert.equal(a.items[0].d,true);assert.equal(a.items[0].c,"Drinks");
+});
+test("learning memory is bounded",()=>{
+ const {api:a}=adaptive();for(let i=0;i<200;i++)assert.equal(a.rememberPhrase("product "+i,["product "+i]),true);
+ assert.equal(a.rememberPhrase("another product",["another product"]),false);assert.equal(Object.keys(a.PHRASES).length,200);
+});
+test("learning undo restores prior category preference",()=>{
+ const {api:a}=adaptive();a.rememberCategory("milk","Frozen");a.rememberCategory("milk","Drinks");assert.equal(a.guess("milk"),"Drinks");a.undoLearning();assert.equal(a.guess("milk"),"Frozen");
+});
+
+test("learning, help and feedback UI handlers preserve the list and require user action",async()=>{
+ const script=html.slice(html.indexOf("<script>")+8,html.lastIndexOf("</script>"));
+ class Node {
+  constructor(){this.value="";this.textContent="";this.hidden=false;this.open=false;this.children=[];this.listeners={};this.style={};this.classList={add(){},remove(){},toggle(){}};this.parentElement={setAttribute(){}}}
+  addEventListener(name,fn){this.listeners[name]=fn}
+  fire(name,event={}){const e={preventDefault(){},target:this,...event};if(this.listeners[name])return this.listeners[name](e);return this["on"+name]?.(e)}
+  setAttribute(){} focus(){} setCustomValidity(){} reportValidity(){} select(){}
+  querySelector(){return new Node()}
+  showModal(){this.open=true}
+  close(){this.open=false;this.fire("close")}
+  replaceChildren(){this.children=[];this.value=""}
+  append(node){this.children.push(node);if(!this.value&&node.value)this.value=node.value}
+ }
+ const byId=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Node()]));
+ const get=id=>{assert.ok(byId.has(id),"missing DOM id "+id);return byId.get(id)};
+ const records=new Map(),storage={getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v),removeItem:k=>records.delete(k)};
+ let confirmed=true,clipboard="";
+ const location={hostname:"list.marsnivo.com",protocol:"https:",href:"https://list.marsnivo.com/"};
+ const ctx={document:{getElementById:get,createElement:()=>new Node(),documentElement:{classList:{add(){}},scrollTop:0},activeElement:null},window:{confirm:()=>confirmed,scrollTo(){},scrollY:0},localStorage:storage,sessionStorage:{getItem:()=>null,setItem(){}},location,navigator:{onLine:true,clipboard:{writeText:async x=>{clipboard=x}}},matchMedia:()=>({matches:false}),addEventListener(){},setTimeout,clearTimeout};
+ vm.runInNewContext(script,ctx);
+ get("input").value="milk eggs bread";get("sort").fire("click");
+ let list=JSON.parse(records.get("aisle-list-v1"));assert.equal(list.length,3);
+ const menu=id=>get("list").fire("click",{target:{closest:()=>({dataset:{m:id}})}});
+ menu(list[0].id);get("merge-item").fire("click");get("merge-target").value=list[1].id;get("apply-correction").fire("click");
+ list=JSON.parse(records.get("aisle-list-v1"));assert.deepEqual(list.map(x=>x.t),["milk eggs","bread"]);
+ menu(list[0].id);get("split-item").fire("click");get("split-parts").value="milk\nwater";get("apply-correction").fire("click");assert.ok(get("correction-error").textContent);assert.deepEqual(JSON.parse(records.get("aisle-list-v1")).map(x=>x.t),["milk eggs","bread"]);
+ get("split-parts").value="milk\neggs";get("apply-correction").fire("click");
+ list=JSON.parse(records.get("aisle-list-v1"));assert.deepEqual(list.map(x=>x.t),["milk","eggs","bread"]);
+ get("learning-open").fire("click");assert.equal(get("learning-dialog").open,true);assert.match(get("learning-count").textContent,/1 phrase correction/);
+ get("undo-learning").fire("click");assert.deepEqual(JSON.parse(records.get("aisle-corrections-v1")).phrases["milk eggs"],["milk eggs"]);
+ confirmed=false;get("reset-learning").fire("click");assert.equal(Object.keys(JSON.parse(records.get("aisle-corrections-v1")).phrases).length,1);
+ confirmed=true;get("reset-learning").fire("click");assert.equal(Object.keys(JSON.parse(records.get("aisle-corrections-v1")).phrases).length,0);assert.deepEqual(JSON.parse(records.get("aisle-list-v1")).map(x=>x.t),["milk","eggs","bread"]);
+ get("learning-close").fire("click");get("help-open").fire("click");assert.equal(get("help-dialog").open,true);get("help-close").fire("click");assert.equal(get("help-dialog").open,false);
+ get("feedback-open").fire("click");assert.equal(get("feedback-dialog").open,true);assert.equal(location.href,"https://list.marsnivo.com/");get("feedback-text").value="Specific test report only";await get("feedback-copy").fire("click");assert.equal(clipboard,"Specific test report only");assert.equal(location.href,"https://list.marsnivo.com/");
+ get("feedback-form").fire("submit");assert.match(location.href,/^mailto:info@marsnivo\.com/);assert.match(location.href,/Specific%20test%20report%20only/);assert.ok(!location.href.includes("milk"));get("feedback-close").fire("click");
+});
