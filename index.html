@@ -131,6 +131,10 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .draft-tools button{font-size:12px;font-weight:600;color:var(--mute);background:none;border:0;min-height:44px;min-width:44px;padding:0 8px;border-radius:8px}
 .draft-tools button:active{text-decoration:underline}
 .draft-tools #undo-input{color:var(--ink)}
+.draft-tools #clear-input{color:#b9231e}
+@media(prefers-color-scheme:dark){.draft-tools #clear-input{color:#ff8177}}
+:root[data-theme=light] .draft-tools #clear-input{color:#b9231e}
+:root[data-theme=dark] .draft-tools #clear-input{color:#ff8177}
 #paste:not([hidden]) ~ footer .share-footer{justify-content:center}
 #paste:not([hidden]) ~ footer #share-status{text-align:center}
 .share-footer button{min-height:48px;padding-inline:20px}
@@ -549,6 +553,7 @@ function clearDraft(){
   if(listening||reading){live.textContent="Finish voice or photo input before clearing.";return}
   const box=$("input");
   if(!box.value){live.textContent="Draft is already empty.";return}
+  if(!window.confirm("Clear this draft list? This will delete the text you entered. Your saved shopping checklist will not be deleted."))return;
   clearedDraft=box.value;clearedEpoch=viewEpoch;box.value="";
   $("undo-input").hidden=false;live.textContent="Draft cleared. Your saved checklist is unchanged.";
 }
