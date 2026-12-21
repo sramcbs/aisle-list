@@ -1191,9 +1191,12 @@ test("right-to-left languages and scripts without spaces sort and split",()=>{
 
 test("the pause button sits beside the camera, says Pause, and stays red while on",()=>{
  const tools=html.slice(html.indexOf('<div class="tools">'),html.indexOf('<span class="cap" aria-hidden="true">Photo list</span>')+60);
- assert.match(tools,/<button type="button" id="pause" class="toolbtn" aria-pressed="false" aria-describedby="pausecap" title="I pause between items"[^>]*><svg aria-hidden="true"[\s\S]*?<\/svg><span id="pausel">Pause<\/span><\/button>/,"a mic with a pause mark and one visible word");
+ assert.match(tools,/<button type="button" id="pause" class="toolbtn" aria-pressed="false" title="I pause between items"[^>]*><svg aria-hidden="true"[\s\S]*?<\/svg><span id="pausel">Pause<\/span><\/button>/,"a mic with a pause mark and one visible word");
  assert.match(html,/\.toolbox\{flex:1 1 0;/,"pause and camera are the same size");
- assert.match(tools,/<span class="cap" id="pausecap">Speak list<\/span>[\s\S]*<span class="cap" aria-hidden="true">Photo list<\/span>/,"small captions under both buttons");
+ assert.match(tools,/<span class="cap" aria-hidden="true">Photo list<\/span>/,"small caption under the camera");
+ assert.ok(!/Speak list/.test(tools),"Pause keeps just its word");
+ assert.match(html,/<\/button><span class="cap" id="miccap" aria-hidden="true">Speak list<\/span>/,"Speak list sits under the red talk button");
+ assert.match(html,/#mic\[hidden\]\+#miccap\{display:none\}/,"the caption hides with the talk button");
  assert.match(html,/\$\("pause"\)\.hidden=\$\("pausebox"\)\.hidden=false/,"the caption shows with the button");
  assert.match(html,/#pause\{[^}]*border:1\.5px solid var\(--ink\);color:var\(--ink\)/,"strong outline and dark text while off");
  assert.match(tools,/<label id="cam" class="btnlike toolbtn">/,"camera sits in the same group");
