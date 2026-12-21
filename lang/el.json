@@ -727,6 +727,8 @@
   "New list": "Νέα λίστα",
   "No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.": "Χωρίς λογαριασμό. Η λίστα, το κείμενο και οι διορθώσεις σου μένουν σε αυτό το πρόγραμμα περιήγησης. Δεν είναι ασφαλές μέρος για μυστικά, οπότε μη γράφεις κωδικούς, αριθμούς καρτών ή ιατρικά στοιχεία.",
   "No items found. Try a closer, brighter photo.": "Δεν βρέθηκαν προϊόντα. Δοκίμασε φωτογραφία πιο κοντά και με περισσότερο φως.",
+  "I couldn't read that writing. Try neat print, or tap the mic.": "Δεν μπόρεσα να διαβάσω τα γράμματα. Γράψε πιο καθαρά ή πάτα το μικρόφωνο.",
+  "Some lines were too hard to read. Check your list, then tap {button}.": "Κάποιες γραμμές δεν διαβάζονταν. Έλεγξε τη λίστα και μετά πάτα: {button}.",
   "No mic found.": "Δεν βρέθηκε μικρόφωνο.",
   "No other item to join.": "Δεν υπάρχει άλλο προϊόν για ένωση.",
   "Nothing to clear.": "Δεν υπάρχει κάτι για σβήσιμο.",

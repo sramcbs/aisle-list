@@ -598,6 +598,8 @@
   "New list": "新清单",
   "No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.": "不需要账号。清单、输入内容和修改都只留在这个浏览器里。这里不适合存放秘密，请不要输入密码、卡号或医疗信息。",
   "No items found. Try a closer, brighter photo.": "没找到商品。请靠近一点、在更亮的地方拍。",
+  "I couldn't read that writing. Try neat print, or tap the mic.": "看不清这份手写。请写得工整些，或点麦克风。",
+  "Some lines were too hard to read. Check your list, then tap {button}.": "有几行很难认出。检查一下清单，然后点“{button}”。",
   "No mic found.": "没找到麦克风。",
   "No other item to join.": "没有可合并的其他商品。",
   "Nothing to clear.": "没有可清空的内容。",

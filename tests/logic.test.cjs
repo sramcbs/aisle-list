@@ -10,7 +10,7 @@ const voiceLogic=html.slice(html.indexOf("function spoken("),html.indexOf("funct
 function create(data={}){
   const store=new Map(Object.entries(data));
   const localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
-  const api=new Function("localStorage",logic+";return {guess,parse,normalize,mergeList,LEARN,items,writeLocal,readLocal}") (localStorage);
+  const api=new Function("localStorage",logic+";return {guess,parse,normalize,mergeList,LEARN,items,writeLocal,readLocal,ocrLines}") (localStorage);
   return {api,store};
 }
 test("specific categories and plural/quantity logic",()=>{
@@ -1188,6 +1188,34 @@ test("right-to-left languages and scripts without spaces sort and split",()=>{
  assert.match(html,/<span dir="auto">\$\{esc\(it\.t\)\}<\/span>/,"each item keeps its own direction");
 });
 
+test("messy handwriting: close misspellings still find their section, and the words stay as written",()=>{
+ const {api:a}=create();
+ for(const [input,expected] of Object.entries({"vegtebels":"Produce","lolipops":"Snacks","Corrots":"Produce","bananna":"Produce","lettice":"Produce","chiken":"Meat & seafood","spagetti":"Pasta, rice & grains","yogert":"Dairy & eggs","choclate":"Snacks","paper towles":"Household","Chocolate":"Snacks","water":"Drinks"}))assert.equal(a.guess(input),expected,input);
+ for(const input of ["price tag","mother","people","rando stuff","unknown thing"])assert.equal(a.guess(input),"Other",input+" is not forced into a section");
+ assert.deepEqual(a.parse("1. Carrots\n2) lolipops\n3. vegtebels\n4: water\n5.Chocolate\n1,000 napkins").map(x=>x.t),["Carrots","lolipops","vegtebels","water","Chocolate","1,000 napkins"],"list numbers go, the words stay as written");
+});
+test("photo reading keeps the lines it can read and leaves out a scrawl",()=>{
+ const {api:a}=create();
+ const line=(text,confidence,words)=>({text,confidence,words:(words||text.split(" ")).map(w=>({text:w}))});
+ // What the reader returned for a handwritten list it could not read: nothing worth keeping.
+ const scrawl=[line("5 = \u201c E \u2122 - - - . oo -",27),line("esi",14),line("pri >",61),line("oS Se Sl a \u00ae",0),line("a | 5 Sent bs he!",36),line("Eig loc Baa a",32)];
+ assert.deepEqual(a.ocrLines(scrawl),{text:"",skipped:6});
+ // A printed list reads cleanly; numbers like "2," go.
+ assert.deepEqual(a.ocrLines([line("1. Milk",95),line("2, Eggs",94),line("4. Dog food",96)]),{text:"Milk\nEggs\nDog food",skipped:0});
+ // A shaky line is kept when it holds a known item, even misspelled, so it can be fixed in the list.
+ assert.deepEqual(a.ocrLines([line("1. Corrots",48),line("2. lolipops",41),line("TT .",0)]),{text:"Corrots\nlolipops",skipped:0});
+ assert.match(html,/return lines\.length\?ocrLines\(lines\):r\.data\.text;/,"lines come from the reader's own confidence");
+ assert.match(html,/skipped\?T\("I couldn't read that writing\. Try neat print, or tap the mic\."\)/,"a clear message instead of junk");
+});
+test("clearing the draft asks first, keeps the saved list, and can be undone",()=>{
+ const ui=bootUI();sortText(ui,"milk eggs");const before=JSON.stringify(ui.saved());
+ ui.get("new").fire("click");ui.get("input").value="bread\napples";
+ ui.state.confirmAnswer=false;ui.get("clear-input").fire("click");
+ assert.equal(ui.get("input").value,"bread\napples","No keeps the text");assert.equal(ui.state.confirms.length,1);
+ ui.state.confirmAnswer=true;ui.get("clear-input").fire("click");
+ assert.equal(ui.get("input").value,"");assert.equal(ui.get("undo-input").hidden,false);assert.equal(JSON.stringify(ui.saved()),before,"the saved list is untouched");
+ ui.get("undo-input").fire("click");assert.equal(ui.get("input").value,"bread\napples","Undo brings the text back");
+});
 test("the footer links and Share app sit at the bottom of the screen on a short page",()=>{
  assert.match(html,/main\{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh\}/,"the page fills the screen");
  assert.match(html,/main>footer\{margin-top:auto;/,"the footer is pushed to the bottom, not floated over the list");

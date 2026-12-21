@@ -731,6 +731,8 @@
   "New list": "רשימה חדשה",
   "No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.": "בלי חשבון. הרשימה, הטקסט והתיקונים נשארים בדפדפן הזה. זה לא מקום בטוח לסודות, אז אל תוסיפו סיסמאות, מספרי כרטיסים או פרטים רפואיים.",
   "No items found. Try a closer, brighter photo.": "לא נמצאו פריטים. נסו תמונה קרובה ומוארת יותר.",
+  "I couldn't read that writing. Try neat print, or tap the mic.": "לא הצלחתי לקרוא את הכתב. נסו לכתוב ברור יותר, או הקישו על המיקרופון.",
+  "Some lines were too hard to read. Check your list, then tap {button}.": "היה קשה לקרוא חלק מהשורות. בדקו את הרשימה ואז הקישו על {button}.",
   "No mic found.": "לא נמצא מיקרופון.",
   "No other item to join.": "אין פריט נוסף לאיחוד.",
   "Nothing to clear.": "אין מה לנקות.",

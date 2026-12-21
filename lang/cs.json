@@ -730,6 +730,8 @@
   "New list": "Nový seznam",
   "No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.": "Bez účtu. Váš seznam, koncept a opravy zůstávají v tomto prohlížeči. Není to trezor na tajnosti, takže nepřidávejte hesla, čísla karet ani zdravotní údaje.",
   "No items found. Try a closer, brighter photo.": "Nic se nenašlo. Zkuste fotku zblízka a s lepším světlem.",
+  "I couldn't read that writing. Try neat print, or tap the mic.": "Ten rukopis se nepodařilo přečíst. Zkuste úhledné písmo, nebo klepněte na mikrofon.",
+  "Some lines were too hard to read. Check your list, then tap {button}.": "Některé řádky nešly přečíst. Zkontrolujte seznam a klepněte na „{button}“.",
   "No mic found.": "Mikrofon nenalezen.",
   "No other item to join.": "Není jiná položka ke spojení.",
   "Nothing to clear.": "Není co mazat.",

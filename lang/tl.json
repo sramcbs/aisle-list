@@ -541,6 +541,8 @@
   "New list": "Bagong listahan",
   "No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.": "Walang account. Ang listahan, tinype at mga ayos mo ay nasa browser na ito lang. Hindi ito lugar para sa sikreto, kaya huwag maglagay ng password, numero ng card o detalye tungkol sa kalusugan.",
   "No items found. Try a closer, brighter photo.": "Walang nakitang bilihin. Kumuha ng mas malapit at mas maliwanag na litrato.",
+  "I couldn't read that writing. Try neat print, or tap the mic.": "Hindi ko mabasa ang sulat na iyan. Isulat nang mas malinaw, o pindutin ang mic.",
+  "Some lines were too hard to read. Check your list, then tap {button}.": "May mga linyang mahirap basahin. Tingnan ang listahan mo, tapos pindutin ang {button}.",
   "No mic found.": "Walang nakitang mic.",
   "No other item to join.": "Walang ibang bilihin na maisasama.",
   "Nothing to clear.": "Walang buburahin.",

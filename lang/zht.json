@@ -756,6 +756,8 @@
   "New list": "新清單",
   "No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.": "不需要帳號。清單、輸入內容和修正都只留在這個瀏覽器裡。這裡不適合存放機密，請不要輸入密碼、卡號或醫療資訊。",
   "No items found. Try a closer, brighter photo.": "沒有找到商品。請靠近一點、在亮一點的地方拍。",
+  "I couldn't read that writing. Try neat print, or tap the mic.": "看不清這份手寫。請寫得工整一點，或點麥克風。",
+  "Some lines were too hard to read. Check your list, then tap {button}.": "有幾行很難辨認。確認一下清單，再點「{button}」。",
   "No mic found.": "找不到麥克風。",
   "No other item to join.": "沒有其他可以合併的商品。",
   "Nothing to clear.": "沒有可以清除的內容。",
