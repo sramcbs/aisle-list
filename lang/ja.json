@@ -851,6 +851,8 @@
   "New list": "新しいリスト",
   "No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.": "アカウントは不要です。リスト、入力中の内容、修正はこのブラウザ内に残ります。秘密を守る場所ではないので、パスワード、カード番号、医療情報は入れないでください。",
   "No items found. Try a closer, brighter photo.": "商品が見つかりませんでした。もっと近く、明るい場所で撮ってください。",
+  "Handwritten? Tap the list box and use Scan Text.": "手書きですか?リストの枠をタップして「テキストをスキャン」を使ってください。",
+  "Some lines were too hard to read. Check your list, then tap {button}.": "読みにくい行がありました。リストを確認して「{button}」をタップしてください。",
   "No mic found.": "マイクが見つかりません。",
   "No other item to join.": "まとめられる商品がほかにありません。",
   "Nothing to clear.": "消すものがありません。",

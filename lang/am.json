@@ -633,6 +633,8 @@
   "New list": "አዲስ ዝርዝር",
   "No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.": "መለያ የለም። ዝርዝርዎ፣ የጻፉት እና ማስተካከያዎችዎ በዚህ አሳሽ ውስጥ ይቆያሉ። ለሚስጥሮች አስተማማኝ ቦታ አይደለም፤ ስለዚህ የይለፍ ቃሎችን፣ የካርድ ቁጥሮችን ወይም የጤና መረጃዎችን አያስገቡ።",
   "No items found. Try a closer, brighter photo.": "ምንም ዕቃ አልተገኘም። ቀረብ ብለው በብዙ ብርሃን ፎቶ ያንሱ።",
+  "Handwritten? Tap the list box and use Scan Text.": "በእጅ የተጻፈ? የዝርዝሩን ሳጥን ይንኩ እና ‘ጽሑፍ ቃኝ’ን ይጠቀሙ።",
+  "Some lines were too hard to read. Check your list, then tap {button}.": "አንዳንድ መስመሮች ለማንበብ አስቸጋሪ ነበሩ። ዝርዝሩን ያረጋግጡ፣ ከዚያ {button} ይንኩ።",
   "No mic found.": "ማይክ አልተገኘም።",
   "No other item to join.": "የሚዋሃድ ሌላ ዕቃ የለም።",
   "Nothing to clear.": "የሚጸዳ ነገር የለም።",

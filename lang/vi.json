@@ -603,6 +603,8 @@
   "New list": "Danh sách mới",
   "No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.": "Không cần tài khoản. Danh sách, nội dung đang nhập và chỉnh sửa chỉ lưu trong trình duyệt này. Đây không phải nơi giữ bí mật, nên đừng nhập mật khẩu, số thẻ hay thông tin y tế.",
   "No items found. Try a closer, brighter photo.": "Không tìm thấy món nào. Hãy chụp gần hơn, sáng hơn.",
+  "Handwritten? Tap the list box and use Scan Text.": "Viết tay? Chạm vào ô danh sách và dùng Quét văn bản.",
+  "Some lines were too hard to read. Check your list, then tap {button}.": "Có vài dòng khó đọc. Kiểm tra danh sách rồi bấm {button}.",
   "No mic found.": "Không tìm thấy micro.",
   "No other item to join.": "Không có món khác để gộp.",
   "Nothing to clear.": "Không có gì để xóa.",

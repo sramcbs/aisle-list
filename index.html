@@ -206,7 +206,7 @@ const CATS=[
 ["Pasta, rice & grains",["ramen noodles","instant noodles","brown rice","white rice","jasmine rice","basmati rice","wild rice","rice noodles","egg noodles","instant ramen","whole wheat pasta","pasta","linguine","linguini","linguiene","spaghetti","penne","rigatoni","fettuccine","macaroni","noodles","lasagna","orzo","ravioli","tortellini","rice","quinoa","couscous","oats","oatmeal","cereal","grits","farro","barley"]],
 ["Pantry & baking",["red wine vinegar","white wine vinegar","apple cider vinegar","rice vinegar","balsamic vinegar","white vinegar","milk chocolate","dark chocolate","white chocolate","peanut butter cups","granola bars","protein bars","coffee filters","cocoa powder","powdered sugar","cooking oil","flour","sugar","brown sugar","baking soda","baking powder","yeast","vanilla","chocolate chips","oil","olive oil","vegetable oil","vinegar","honey","syrup","maple syrup","peanut butter","jelly","jam","nuts","almonds","breadcrumbs","cornstarch","crackers"]],
 ["Spices & condiments",["salt","pepper flakes","red pepper flakes","black pepper","spice","seasoning","paprika","cumin","cinnamon","oregano","garlic powder","onion powder","chili powder","ketchup","mustard","mayo","mayonnaise","hot sauce","soy sauce","bbq sauce","dressing","relish","sriracha","worcestershire"]],
-["Snacks",["tortilla chips","potato chips","corn chips","pita chips","chips","pretzels","popcorn","cookies","candy","granola","bars","snack","snacks","trail mix","dip","goldfish crackers"]],
+["Snacks",["tortilla chips","potato chips","corn chips","pita chips","chips","pretzels","popcorn","cookies","candy","chocolate","lollipop","lollipops","gummies","gum","granola","bars","snack","snacks","trail mix","dip","goldfish crackers"]],
 ["Drinks",["coconut water","fruit punch","iced tea","sweet tea","sports drink","iced coffee","cold brew","bottled water","wine","white wine","red wine","beer","coke","soda","pepsi","sprite","orange juice","apple juice","grape juice","cranberry juice","pineapple juice","grapefruit juice","tomato juice","vegetable juice","fruit juice","mango juice","pomegranate juice","guava juice","passion fruit juice","watermelon juice","peach juice","pear juice","prune juice","carrot juice","lemon juice","lime juice","juice","water","sparkling water","seltzer","coffee","tea","kombucha","lemonade","vodka","tequila","rum","whiskey","gin","champagne","prosecco","energy drink","gatorade"]],
 ["Household",["dishwasher detergent","dishwasher pods","dryer sheets","fabric softener","hand soap","water filter","washing machine hose","laundry pods","cleaning wipes","trash bag","paper napkins","paper towel","dishwasher tablets","dishwashing liquid","glass cleaner","all purpose cleaner","paper towels","toilet paper","napkins","foil","aluminum foil","plastic wrap","trash bags","bags","dish soap","detergent","laundry","sponge","sponges","cleaner","bleach","batteries","light bulb","ziploc"]],
 ["Personal care & pharmacy",["vitamin c","vitamin d","vitamin b12","dental floss","body lotion","face wash","lip balm","hair spray","shampoo","conditioner","soap","body wash","toothpaste","toothbrush","deodorant","razor","lotion","sunscreen","floss","tissues","vitamins","band-aids","bandaids","advil","tylenol","ibuprofen","allergy","cough drops","makeup","mascara","nail polish","q-tips","cotton balls","feminine","tampons","pads"]],
@@ -331,7 +331,70 @@ function matchers(words){
 let rx=CATS.map(([n,w])=>[n,matchers(w)]);
 function guess(t){
   if(validCat(LEARN[key(t)]))return LEARN[key(t)];
-  const s=fold(key(t));
+  const s=fold(key(t)),found=exactGuess(s);
+  if(found===OTHER)return fuzzyGuess(s);
+  // "paper towles": the exact match is only "paper", so see whether a fixed spelling reads better.
+  const fixed=fuzzyGuess(s);return fixed!==OTHER?fixed:found;
+}
+// Close misspellings, as in messy handwriting or quick typing ("vegtebels", "lolipops"),
+// still find their section. Only whole words of 5 or more letters that start with the same
+// letter are compared; the item keeps the words as written.
+// Photo reading returns every line it guesses at, sure or not. Keep the lines it is sure of,
+// and lines with a word that is (or is close to) a known item, so a messy scrawl does not
+// fill the list with junk. A list number like "1." or "2," is dropped.
+function ocrLines(lines){
+  const keep=[];let skipped=0;
+  for(const l of lines||[]){
+    const t=String(l&&l.text||"").replace(/\s+/g," ").trim().replace(/^\d{1,2}\s*[.,:;)]\s*(?=\D)/u,"");
+    const chars=t.replace(/\s/g,"").length,letters=(t.match(/[\p{L}\p{M}]/gu)||[]).length;
+    if(!chars)continue;
+    const conf=+l.confidence||0,ratio=letters/chars;
+    const words=(l.words||[]).map(w=>String(w.text||"").replace(/[^\p{L}\p{M}]/gu,"")).filter(w=>w.length>=4);
+    const known=words.some(w=>guess(w)!==OTHER);
+    if(letters>=2&&ratio>=.6&&(conf>=70||(conf>=35&&known)))keep.push(t);
+    else if(letters>=3)skipped++;
+  }
+  return {text:keep.join("\n"),skipped};
+}
+function editDistance(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  let prev2=null,prev=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){
+    const cur=[i];let low=i;
+    for(let j=1;j<=b.length;j++){
+      let v=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(prev2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,prev2[j-2]+1);
+      cur.push(v);if(v<low)low=v;
+    }
+    if(low>max)return max+1;
+    prev2=prev;prev=cur;
+  }
+  return prev[b.length];
+}
+let fuzzyWords=null;const fuzzyCache=new Map();
+function closestWord(tok){
+  if(!fuzzyWords)fuzzyWords=[...new Set(CATS.flatMap(([,w])=>w.flatMap(x=>fold(key(x)).split(" "))))].filter(x=>/^[\p{L}\p{M}]{5,}$/u.test(x)&&!HAN_KANA.test(x));
+  if(fuzzyWords.includes(tok))return tok;
+  const limit=tok.length>=9?3:tok.length>=7?2:1;
+  let best=null,bestD=limit+1;
+  for(const w of fuzzyWords){
+    // The first letter must match, so "price" never turns into "rice".
+    if(w[0]!==tok[0])continue;
+    const d=editDistance(tok,w,limit);
+    if(d<bestD||(d===bestD&&best&&Math.abs(w.length-tok.length)<Math.abs(best.length-tok.length))){best=w;bestD=d}
+  }
+  return best;
+}
+function fuzzyGuess(s){
+  if(fuzzyCache.has(s))return fuzzyCache.get(s);
+  // Swap each unknown word of 5 or more letters for the closest known one, then look again.
+  let changed=false;
+  const fixed=s.replace(/[\p{L}\p{M}]{5,}/gu,tok=>{if(HAN_KANA.test(tok))return tok;const w=closestWord(tok);if(w&&w!==tok){changed=true;return w}return tok});
+  const out=changed?exactGuess(fixed):OTHER;
+  if(fuzzyCache.size>500)fuzzyCache.clear();
+  fuzzyCache.set(s,out);return out;
+}
+function exactGuess(s){
   if(/\b(frozen|ice\s+cream|ice\s+pops?|popsicles?|tater\s+tots)\b/.test(s))return "Frozen";
   if(/\b(canned|in a can|can of|cans? of|jar|jarred|tinned|broth|stock|bouillon)\b/.test(s))return "Canned & jarred";
   // Prefer whole product phrases, then category-specific defaults for ambiguous single words.
@@ -346,7 +409,7 @@ function guess(t){
   }
   return best;
 }
-function clean(l){return l.replace(/^\s*(?:(?:[-*•·▢☐✓✔]|\d+[.)])\s*)?(?:\[[ xX]?\]\s*)?/,"").replace(/[?!]+\s*$/,"").replace(/\s+/g," ").trim()}
+function clean(l){return l.replace(/^\s*(?:(?:[-*•·▢☐✓✔]|\d+[.):,](?!\d))\s*)?(?:\[[ xX]?\]\s*)?/,"").replace(/[?!]+\s*$/,"").replace(/\s+/g," ").trim()}
 function splitLine(line){
   // Keep a quoted product description or thousands separator intact.
   const parts=[];let part="",quoted=false,wasQuoted=false;
@@ -521,7 +584,7 @@ const catName=c=>CATNAMES[c]||c;
 const headingCat=line=>canonCat(line)||CAT_FROM[fold(key(line))]||null;
 function addWords(map){
   for(const [n,w] of CATS){const extra=map[n];if(!extra)continue;for(const x of extra){if(!w.includes(x))w.push(x);VOCAB.add(fold(x))}}
-  rx=CATS.map(([n,w])=>[n,matchers(w)]);
+  rx=CATS.map(([n,w])=>[n,matchers(w)]);fuzzyWords=null;fuzzyCache.clear();
 }
 const okText=(x,max)=>typeof x==="string"&&x.trim().length>0&&x.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(x);
 const textList=(x,max,len)=>Array.isArray(x)?x.filter(w=>okText(w,len)).slice(0,max).map(key):[];
@@ -877,7 +940,8 @@ if(inClaude&&window.claude&&window.claude.use){
       // Only the model for the app's language is downloaded, and only now.
       const ocrLang=PACK_OCR||"eng";
       const r=await Tesseract.recognize(blob,ocrLang,{workerPath:workerURL,workerBlobURL:false,corePath:OCR_CORE,langPath:OCR_MODELS[ocrLang],logger:m=>{if(m.status==="recognizing text")live.textContent=T("Reading… {percent}%",{percent:Math.round(m.progress*100)})}});
-      return r.data.text;
+      const lines=(r.data.blocks||[]).flatMap(b=>b.paragraphs||[]).flatMap(p=>p.lines||[]);
+      return lines.length?ocrLines(lines):r.data.text;
     }finally{URL.revokeObjectURL(workerURL)}
   };
 }
@@ -889,11 +953,11 @@ $("photo").addEventListener("change",async e=>{
   reading=true;const epoch=viewEpoch;cam.classList.add("busy");$("photo").disabled=true;$("caml").textContent=T("Reading your list…");live.textContent="";
   try{
     const blob=await shrink(f).catch(()=>f);
-    const text=(await reader(blob)||"").trim();
-    const found=/^none$/i.test(text)?[]:parse(withoutTitles(text)).map(x=>x.t);
+    const out=await reader(blob)||"",text=(typeof out==="string"?out:out.text||"").trim(),skipped=typeof out==="string"?0:out.skipped||0;
+    const found=/^none$/i.test(text)?[]:parse(withoutTitles(text)).map(x=>x.t).filter(x=>!/^[\d\s.,:;)(-]+$/.test(x));
     if(epoch!==viewEpoch){/* User left this input screen; do not overwrite a newer list. */if(!$("paste").hidden)live.textContent=T("Photo reading stopped when you left. Try again.");else $("msg").textContent=T("Photo reading stopped when you left.")}
-    else if(!found.length){live.textContent=T("No items found. Try a closer, brighter photo.")}
-    else if(!$("paste").hidden){const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+found.join("\n");live.textContent=T(found.length===1?"Added 1 item. Check them, then tap {button}.":"Added {n} items. Check them, then tap {button}.",{n:found.length,button:$("sort").textContent})}
+    else if(!found.length){live.textContent=skipped?T("Handwritten? Tap the list box and use Scan Text."):T("No items found. Try a closer, brighter photo.")}
+    else if(!$("paste").hidden){const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+found.join("\n");live.textContent=skipped?T("Some lines were too hard to read. Check your list, then tap {button}.",{button:$("sort").textContent}):T(found.length===1?"Added 1 item. Check them, then tap {button}.":"Added {n} items. Check them, then tap {button}.",{n:found.length,button:$("sort").textContent})}
   }catch(err){if(epoch===viewEpoch)live.textContent=err&&err.code==="not_granted"?T("Photo reading was declined. You can still type."):err&&err.code==="rate_limited"?T("Too many photos at once. Try again in a minute."):T("Couldn't read that photo. Try again.")}
   reading=false;cam.classList.remove("busy");$("photo").disabled=false;$("caml").textContent=T("Take a photo of your list");
 });

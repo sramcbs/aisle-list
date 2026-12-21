@@ -1005,6 +1005,8 @@
   "New list": "قائمة جديدة",
   "No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.": "بلا حساب. قائمتك والنص والتصحيحات تبقى في هذا المتصفح. ليس مكانا آمنا للأسرار، فلا تضف كلمات مرور أو أرقام بطاقات أو معلومات طبية.",
   "No items found. Try a closer, brighter photo.": "لم نجد أي أغراض. جرب صورة أقرب وأكثر إضاءة.",
+  "Handwritten? Tap the list box and use Scan Text.": "مكتوبة بخط اليد؟ اضغط على مربع القائمة واستخدم «مسح النص ضوئيًا».",
+  "Some lines were too hard to read. Check your list, then tap {button}.": "بعض الأسطر كانت صعبة القراءة. راجع قائمتك ثم اضغط {button}.",
   "No mic found.": "لا يوجد ميكروفون.",
   "No other item to join.": "لا يوجد غرض آخر للدمج.",
   "Nothing to clear.": "لا شيء لمسحه.",

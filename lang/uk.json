@@ -776,6 +776,8 @@
   "New list": "Новий список",
   "No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.": "Без облікового запису. Ваш список, чернетка й виправлення зберігаються в цьому браузері. Це не сейф для секретів, тож не додавайте паролі, номери карток чи медичні дані.",
   "No items found. Try a closer, brighter photo.": "Товари не знайдено. Сфотографуйте ближче й при кращому світлі.",
+  "Handwritten? Tap the list box and use Scan Text.": "Написано від руки? Торкніться поля списку й виберіть «Сканувати текст».",
+  "Some lines were too hard to read. Check your list, then tap {button}.": "Деякі рядки важко прочитати. Перевірте список і натисніть «{button}».",
   "No mic found.": "Мікрофон не знайдено.",
   "No other item to join.": "Немає іншого товару для об’єднання.",
   "Nothing to clear.": "Нічого очищати.",

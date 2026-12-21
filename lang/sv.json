@@ -727,6 +727,8 @@
   "New list": "Ny lista",
   "No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.": "Inget konto. Din lista, text och dina rättningar stannar i den här webbläsaren. Det är ingen säker plats för hemligheter, så skriv inte in lösenord, kortnummer eller uppgifter om din hälsa.",
   "No items found. Try a closer, brighter photo.": "Hittade inga varor. Prova en bild som är närmare och ljusare.",
+  "Handwritten? Tap the list box and use Scan Text.": "Handskrivet? Tryck på listrutan och använd Skanna text.",
+  "Some lines were too hard to read. Check your list, then tap {button}.": "Några rader var svåra att läsa. Kolla listan och tryck sedan på {button}.",
   "No mic found.": "Ingen mikrofon hittades.",
   "No other item to join.": "Ingen annan vara att slå ihop med.",
   "Nothing to clear.": "Inget att rensa.",

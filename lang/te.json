@@ -712,6 +712,8 @@
   "New list": "కొత్త లిస్ట్",
   "No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.": "అకౌంట్ అవసరం లేదు. మీ లిస్ట్, రాసినది, సవరణలు ఈ బ్రౌజర్‌లోనే ఉంటాయి. ఇది రహస్యాలు దాచే సురక్షిత స్థలం కాదు, కాబట్టి పాస్‌వర్డ్‌లు, కార్డ్ నంబర్లు, వైద్య వివరాలు పెట్టకండి.",
   "No items found. Try a closer, brighter photo.": "వస్తువులు ఏవీ కనిపించలేదు. దగ్గరగా, వెలుతురులో ఫోటో తీయండి.",
+  "Handwritten? Tap the list box and use Scan Text.": "చేతితో రాసిందా? జాబితా పెట్టెను నొక్కి ‘టెక్స్ట్ స్కాన్ చేయి’ ఉపయోగించండి.",
+  "Some lines were too hard to read. Check your list, then tap {button}.": "కొన్ని లైన్లు చదవడం కష్టంగా ఉంది. జాబితాను ఒకసారి చూసి, “{button}” నొక్కండి.",
   "No mic found.": "మైక్ కనిపించలేదు.",
   "No other item to join.": "కలపడానికి వేరే వస్తువు లేదు.",
   "Nothing to clear.": "తుడిచివేయడానికి ఏమీ లేదు.",
