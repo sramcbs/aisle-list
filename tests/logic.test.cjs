@@ -1188,6 +1188,11 @@ test("right-to-left languages and scripts without spaces sort and split",()=>{
  assert.match(html,/<span dir="auto">\$\{esc\(it\.t\)\}<\/span>/,"each item keeps its own direction");
 });
 
+test("the footer links and Share app sit at the bottom of the screen on a short page",()=>{
+ assert.match(html,/main\{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh\}/,"the page fills the screen");
+ assert.match(html,/main>footer\{margin-top:auto;/,"the footer is pushed to the bottom, not floated over the list");
+ assert.ok(!/footer\{[^}]*position:(?:fixed|sticky)/.test(html),"nothing covers the list while scrolling");
+});
 test("Share app sits last in the footer, small and quiet",()=>{
  const foot=html.slice(html.indexOf('<footer aria-label="Sharing">'),html.indexOf("</footer>"));
  assert.ok(foot.indexOf('class="learning-links"')<foot.indexOf('id="share-app"'),"share comes after Saved fixes, Feedback, Help and Privacy");
