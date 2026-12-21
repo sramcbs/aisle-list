@@ -1017,7 +1017,9 @@ test("wording is short and plain, with one clear first step",()=>{
  const body=html.slice(html.indexOf("<body>"),html.indexOf("<script>")).replace(/<style>[\s\S]*?<\/style>/g,"").replace(/<svg[\s\S]*?<\/svg>/g,"");
  const visible=body.replace(/<[^>]+>/g,"\n").split("\n").map(x=>x.trim()).filter(Boolean);
  assert.ok(visible.includes("Type, talk or take a photo of your list."),"first step hint");
- for(const label of ["Sort my list","Tap to talk","Edit list","New list","Saved fixes","Delete all my data"])assert.ok(visible.includes(label),label);
+ assert.match(body,/<span id="micl" class="vh">Tap to talk<\/span>/,"the talk button shows only its mic until it is listening; screen readers still hear Tap to talk");
+ assert.match(html,/\$\("micl"\)\.classList\.toggle\("vh",!on\)/,"Listening… tap to stop shows while on");
+ for(const label of ["Sort my list","Edit list","New list","Saved fixes","Delete all my data"])assert.ok(visible.includes(label),label);
  // No technical words a shopper would have to look up.
  for(const word of [/OCR/,/dictation/i,/compound/i,/department preference/i,/encrypted vault/i,/hosting provider/i])assert.ok(!visible.some(t=>word.test(t)),String(word));
  // Buttons stay short.
@@ -1188,9 +1190,11 @@ test("right-to-left languages and scripts without spaces sort and split",()=>{
 });
 
 test("the pause button sits beside the camera, says Pause, and stays red while on",()=>{
- const tools=/<div class="tools">([\s\S]*?)<\/div>/.exec(html)[1];
- assert.match(tools,/<button type="button" id="pause" class="toolbtn" aria-pressed="false" title="I pause between items"[^>]*><svg aria-hidden="true"[\s\S]*?<\/svg><span id="pausel">Pause<\/span><\/button>/,"a mic with a pause mark and one visible word");
- assert.match(html,/\.toolbtn\{flex:1 1 0;/,"pause and camera are the same size");
+ const tools=html.slice(html.indexOf('<div class="tools">'),html.indexOf('<span class="cap" aria-hidden="true">Photo list</span>')+60);
+ assert.match(tools,/<button type="button" id="pause" class="toolbtn" aria-pressed="false" aria-describedby="pausecap" title="I pause between items"[^>]*><svg aria-hidden="true"[\s\S]*?<\/svg><span id="pausel">Pause<\/span><\/button>/,"a mic with a pause mark and one visible word");
+ assert.match(html,/\.toolbox\{flex:1 1 0;/,"pause and camera are the same size");
+ assert.match(tools,/<span class="cap" id="pausecap">Speak list<\/span>[\s\S]*<span class="cap" aria-hidden="true">Photo list<\/span>/,"small captions under both buttons");
+ assert.match(html,/\$\("pause"\)\.hidden=\$\("pausebox"\)\.hidden=false/,"the caption shows with the button");
  assert.match(html,/#pause\{[^}]*border:1\.5px solid var\(--ink\);color:var\(--ink\)/,"strong outline and dark text while off");
  assert.match(tools,/<label id="cam" class="btnlike toolbtn">/,"camera sits in the same group");
  assert.ok(!/id="pm"|id="pause-opt"/.test(html),"the old checkbox is gone");
@@ -1198,5 +1202,5 @@ test("the pause button sits beside the camera, says Pause, and stays red while o
  const ui=bootUI(),states=[];ui.get("pause").setAttribute=(a,v)=>{if(a==="aria-pressed")states.push(v)};
  ui.get("pause").fire("click");ui.get("pause").fire("click");ui.get("pause").fire("click");
  assert.deepEqual(states,["true","false","true"]);
- for(const code of LANG_FILES){const ui=readPack(code).ui;assert.ok(ui["I pause between items"],code+" explains the pause button");assert.ok(ui.Pause&&!/\s/.test(ui.Pause.trim())||["vi","ja","ko","zh","zht","th","am"].includes(code),code+" has a short word for Pause: "+ui.Pause)}
+ for(const code of LANG_FILES){const ui=readPack(code).ui;assert.ok(ui["I pause between items"]&&ui["Speak list"]&&ui["Photo list"],code+" explains the pause and camera buttons");assert.ok(ui.Pause&&!/\s/.test(ui.Pause.trim())||["vi","ja","ko","zh","zht","th","am"].includes(code),code+" has a short word for Pause: "+ui.Pause)}
 });
