@@ -703,7 +703,7 @@
   "New list": "புதிய பட்டியல்",
   "No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.": "கணக்கு தேவையில்லை. உங்கள் பட்டியல், எழுதியவை, திருத்தங்கள் இந்த பிரவுசரிலேயே இருக்கும். இது ரகசியங்களுக்கான பாதுகாப்பான இடம் அல்ல, எனவே கடவுச்சொற்கள், கார்டு எண்கள், மருத்துவ விவரங்களைச் சேர்க்க வேண்டாம்.",
   "No items found. Try a closer, brighter photo.": "பொருட்கள் எதுவும் கிடைக்கவில்லை. அருகில், நல்ல வெளிச்சத்தில் படம் எடுக்கவும்.",
-  "I couldn't read that writing. Try neat print, or tap the mic.": "இந்த எழுத்தைப் படிக்க முடியவில்லை. தெளிவாக எழுதுங்கள், அல்லது மைக்கைத் தட்டவும்.",
+  "Handwritten? Tap the list box and use Scan Text.": "கையால் எழுதியதா? பட்டியல் பெட்டியைத் தட்டி ‘உரையை ஸ்கேன் செய்’ பயன்படுத்துங்கள்.",
   "Some lines were too hard to read. Check your list, then tap {button}.": "சில வரிகளைப் படிப்பது கடினமாக இருந்தது. பட்டியலைச் சரிபார்த்து, “{button}” என்பதைத் தட்டவும்.",
   "No mic found.": "மைக் கிடைக்கவில்லை.",
   "No other item to join.": "இணைக்க வேறு பொருள் இல்லை.",

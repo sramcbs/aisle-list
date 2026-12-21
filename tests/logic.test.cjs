@@ -1205,7 +1205,7 @@ test("photo reading keeps the lines it can read and leaves out a scrawl",()=>{
  // A shaky line is kept when it holds a known item, even misspelled, so it can be fixed in the list.
  assert.deepEqual(a.ocrLines([line("1. Corrots",48),line("2. lolipops",41),line("TT .",0)]),{text:"Corrots\nlolipops",skipped:0});
  assert.match(html,/return lines\.length\?ocrLines\(lines\):r\.data\.text;/,"lines come from the reader's own confidence");
- assert.match(html,/skipped\?T\("I couldn't read that writing\. Try neat print, or tap the mic\."\)/,"a clear message instead of junk");
+ assert.match(html,/skipped\?T\("Handwritten\? Tap the list box and use Scan Text\."\)/,"a clear message instead of junk");
 });
 test("clearing the draft asks first, keeps the saved list, and can be undone",()=>{
  const ui=bootUI();sortText(ui,"milk eggs");const before=JSON.stringify(ui.saved());

@@ -806,7 +806,7 @@
   "New list": "Yeni liste",
   "No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.": "Hesap yok. Listen, taslağın ve düzeltmelerin bu tarayıcıda kalır. Burası sırlar için güvenli bir yer değil; şifre, kart numarası veya sağlık bilgisi ekleme.",
   "No items found. Try a closer, brighter photo.": "Ürün bulunamadı. Daha yakından ve daha aydınlık bir fotoğraf dene.",
-  "I couldn't read that writing. Try neat print, or tap the mic.": "Bu yazıyı okuyamadım. Daha düzgün yaz ya da mikrofona dokun.",
+  "Handwritten? Tap the list box and use Scan Text.": "El yazısı mı? Liste kutusuna dokunun ve Metni Tara'yı kullanın.",
   "Some lines were too hard to read. Check your list, then tap {button}.": "Bazı satırlar zor okundu. Listeni kontrol et, sonra {button} düğmesine dokun.",
   "No mic found.": "Mikrofon bulunamadı.",
   "No other item to join.": "Birleştirilecek başka ürün yok.",

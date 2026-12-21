@@ -951,7 +951,7 @@ $("photo").addEventListener("change",async e=>{
     const out=await reader(blob)||"",text=(typeof out==="string"?out:out.text||"").trim(),skipped=typeof out==="string"?0:out.skipped||0;
     const found=/^none$/i.test(text)?[]:parse(withoutTitles(text)).map(x=>x.t).filter(x=>!/^[\d\s.,:;)(-]+$/.test(x));
     if(epoch!==viewEpoch){/* User left this input screen; do not overwrite a newer list. */if(!$("paste").hidden)live.textContent=T("Photo reading stopped when you left. Try again.");else $("msg").textContent=T("Photo reading stopped when you left.")}
-    else if(!found.length){live.textContent=skipped?T("I couldn't read that writing. Try neat print, or tap the mic."):T("No items found. Try a closer, brighter photo.")}
+    else if(!found.length){live.textContent=skipped?T("Handwritten? Tap the list box and use Scan Text."):T("No items found. Try a closer, brighter photo.")}
     else if(!$("paste").hidden){const box=$("input");box.value=(box.value.trim()?box.value.replace(/\s*$/,"\n"):"")+found.join("\n");live.textContent=skipped?T("Some lines were too hard to read. Check your list, then tap {button}.",{button:$("sort").textContent}):T(found.length===1?"Added 1 item. Check them, then tap {button}.":"Added {n} items. Check them, then tap {button}.",{n:found.length,button:$("sort").textContent})}
   }catch(err){if(epoch===viewEpoch)live.textContent=err&&err.code==="not_granted"?T("Photo reading was declined. You can still type."):err&&err.code==="rate_limited"?T("Too many photos at once. Try again in a minute."):T("Couldn't read that photo. Try again.")}
   reading=false;cam.classList.remove("busy");$("photo").disabled=false;$("caml").textContent=T("Take a photo of your list");
