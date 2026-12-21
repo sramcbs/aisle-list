@@ -192,7 +192,7 @@ function member(archive,entry){return execFileSync("tar",["-xOf",archive,"packag
 function copy(archive,entry,dest){const bytes=member(archive,entry);write(dest,bytes);return bytes}
 try{
  fs.mkdirSync(stage,{recursive:true});
- for(const f of ["index.html","manifest.json","sw.js","icon.png"])write(f,fs.readFileSync(path.join(root,f)));
+ for(const f of ["index.html","manifest.json","sw.js","icon.png","og.png"])write(f,fs.readFileSync(path.join(root,f)));
  const tess=archive("tess"),core=archive("core"),eng=archive("eng"),font=archive("font");
  const ocr="ocr/5.1.1/",fonts="fonts/5.3.1/";
  const entry=copy(tess,"dist/tesseract.min.js",ocr+"tesseract.min.js");
