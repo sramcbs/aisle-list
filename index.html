@@ -51,9 +51,10 @@ textarea{width:100%;min-height:260px;font:inherit;font-size:16px;line-height:1.5
 <div class="draft-tools header-clear"><button type="button" id="undo-input" aria-label="Undo clear" hidden>Undo</button><button type="button" id="clear-input" aria-label="Clear draft list">Clear</button></div></div>
 <p class="sub">Type, talk or take a photo of your list.</p>
 <textarea id="input" dir="auto" aria-label="Shopping list" placeholder="Milk&#10;Eggs&#10;Bread&#10;Dog food&#10;Paper towels"></textarea>
+<div class="row"><button class="pri" id="sort">Sort my list</button></div>
 <div class="row"><div class="tools"><div class="toolbox" id="micbox" hidden><button type="button" id="mic" class="toolbtn" hidden aria-pressed="false"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micl" class="vh">Tap to talk</span></button><span class="cap" aria-hidden="true">Speak list</span></div><div class="toolbox"><label id="cam" class="btnlike toolbtn"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="caml" class="vh">Take a photo of your list</span><input type="file" id="photo" accept="image/*" capture="environment"></label><span class="cap" aria-hidden="true">Photo list</span></div></div></div>
 <p id="live" role="status" class="sub" style="min-height:24px;margin:8px 0 0"></p>
-<div class="row input-actions"><button class="pri" id="sort">Sort my list</button><button id="sample">Try a sample</button><button id="cancel" hidden>Back to list</button></div>
+<div class="row input-actions"><button id="sample">Try a sample</button><button id="cancel" hidden>Back to list</button></div>
 <div class="row" id="inst-row"><button id="inst" style="width:100%;min-height:48px">Put on your phone</button></div>
 <p id="inst-help" class="sub" hidden style="margin:8px 0 0"></p>
 </section>
@@ -144,6 +145,8 @@ html.i18n-wait main{visibility:hidden}
 #correction-error{color:var(--ink)}
 /* Center the input-screen action group; keep the checklist screen's share placement. */
 .input-actions{justify-content:center;align-items:center}
+/* Sort sits right under the list box as one big full-width button. */
+#sort{width:100%;min-height:64px;border-radius:18px;font-size:17px;font-weight:700}
 .paste-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}
 .paste-header .brand{margin:0;min-width:0}
 .draft-tools{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0 0 3px}

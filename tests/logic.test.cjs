@@ -1188,6 +1188,13 @@ test("right-to-left languages and scripts without spaces sort and split",()=>{
  assert.match(html,/<span dir="auto">\$\{esc\(it\.t\)\}<\/span>/,"each item keeps its own direction");
 });
 
+test("Sort my list is one big button right under the list box, above talk and camera",()=>{
+ const box=html.indexOf('<textarea id="input"'),sort=html.indexOf('<button class="pri" id="sort">Sort my list</button>'),tools=html.indexOf('<div class="tools">');
+ assert.ok(box>0&&sort>box&&tools>sort,"list box, then Sort, then talk and camera");
+ assert.match(html.slice(box),/^<textarea[^>]*><\/textarea>\n<div class="row"><button class="pri" id="sort">Sort my list<\/button><\/div>\n/,"nothing between the list box and Sort");
+ assert.match(html,/#sort\{width:100%;min-height:64px;border-radius:18px;font-size:17px;font-weight:700\}/,"full width, big and rounded");
+ assert.match(html,/<div class="row input-actions"><button id="sample">Try a sample<\/button><button id="cancel" hidden>Back to list<\/button><\/div>/,"the smaller buttons stay together below");
+});
 test("talk and camera are two same-size buttons with small captions; talk stays red while listening",()=>{
  const start=html.indexOf('<div class="tools">'),tools=html.slice(start,html.indexOf('Photo list</span></div></div>',start)+29);
  assert.match(tools,/^<div class="tools"><div class="toolbox" id="micbox" hidden><button type="button" id="mic" class="toolbtn" hidden aria-pressed="false"><svg aria-hidden="true"[\s\S]*?<\/svg><span id="micl" class="vh">Tap to talk<\/span><\/button><span class="cap" aria-hidden="true">Speak list<\/span><\/div><div class="toolbox"><label id="cam" class="btnlike toolbtn">/);
