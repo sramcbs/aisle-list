@@ -39,6 +39,7 @@ html.ptr-enabled{overscroll-behavior-y:contain}
 textarea{width:100%;min-height:260px;font:inherit;font-size:16px;line-height:1.5;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 #mic{width:100%;min-height:64px;font-size:17px;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#micl:not(.vh){margin-inline-start:8px;vertical-align:middle}
 #mic.pri{animation:pulse 1.2s ease-in-out infinite}
 .btnlike{position:relative;width:100%;min-height:64px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;border-radius:10px;border:1px solid var(--mute);cursor:pointer}
 .btnlike:focus-within{outline:2px solid var(--acc);outline-offset:2px}
@@ -51,9 +52,9 @@ textarea{width:100%;min-height:260px;font:inherit;font-size:16px;line-height:1.5
 <div class="draft-tools header-clear"><button type="button" id="undo-input" aria-label="Undo clear" hidden>Undo</button><button type="button" id="clear-input" aria-label="Clear draft list">Clear</button></div></div>
 <p class="sub">Type, talk or take a photo of your list.</p>
 <textarea id="input" dir="auto" aria-label="Shopping list" placeholder="Milk&#10;Eggs&#10;Bread&#10;Dog food&#10;Paper towels"></textarea>
-<div class="row"><button id="mic" hidden aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px;margin-inline-end:6px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micl">Tap to talk</span></button>
+<div class="row"><button id="mic" hidden aria-pressed="false"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:middle"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micl" class="vh">Tap to talk</span></button><span class="cap" id="miccap" aria-hidden="true">Speak list</span>
 
-<div class="tools"><button type="button" id="pause" class="toolbtn" aria-pressed="false" aria-label="I pause between items" title="I pause between items" hidden><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.5"/><rect x="13.5" y="5" width="4" height="14" rx="1.5"/></svg></button><label id="cam" class="btnlike toolbtn"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="caml" class="vh">Take a photo of your list</span><input type="file" id="photo" accept="image/*" capture="environment"></label></div></div>
+<div class="tools"><div class="toolbox" id="pausebox" hidden><button type="button" id="pause" class="toolbtn" aria-pressed="false" title="I pause between items" hidden><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2.5" width="7" height="11" rx="3.5"/><path d="M2.5 11a6 6 0 0 0 12 0M8.5 17v3.5"/><path d="M17.5 13v8M21.5 13v8" stroke-width="2.6"/></svg><span id="pausel">Pause</span></button></div><div class="toolbox"><label id="cam" class="btnlike toolbtn"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="caml" class="vh">Take a photo of your list</span><input type="file" id="photo" accept="image/*" capture="environment"></label><span class="cap" aria-hidden="true">Photo list</span></div></div></div>
 <p id="live" role="status" class="sub" style="min-height:24px;margin:8px 0 0"></p>
 <div class="row input-actions"><button class="pri" id="sort">Sort my list</button><button id="sample">Try a sample</button><button id="cancel" hidden>Back to list</button></div>
 <div class="row" id="inst-row"><button id="inst" style="width:100%;min-height:48px">Put on your phone</button></div>
@@ -111,10 +112,14 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 #cam{border-color:var(--line);border-radius:12px;background:var(--panel);min-height:48px}
 /* Camera button shows only the icon; its text stays for screen readers. */
 #cam{width:auto;min-width:72px;margin:0;padding:0 20px}
-/* Pause and camera: matching icon buttons side by side. Pause is red while on. */
-.tools{display:flex;justify-content:center;gap:10px;width:100%}
-.toolbtn{min-width:72px;min-height:48px;padding:0 20px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);display:flex;align-items:center;justify-content:center}
-#pause{color:var(--mute)}
+/* Pause and camera: same-size buttons side by side. Small captions name the talk and camera buttons. Pause turns solid red while on. */
+.tools{display:flex;justify-content:center;align-items:flex-start;gap:10px;width:100%}
+.toolbox{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cap{font-size:13px;line-height:1.3;color:var(--mute);text-align:center}
+#miccap{flex-basis:100%;margin-top:-6px}
+#mic[hidden]+#miccap{display:none}
+.toolbtn{width:100%;min-width:72px;min-height:48px;padding:0 20px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);display:flex;align-items:center;justify-content:center}
+#pause{gap:8px;border:1.5px solid var(--ink);color:var(--ink);font-size:17px;font-weight:700}
 #pause[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 #paste .sub{font-size:15px}
@@ -803,7 +808,7 @@ $("pause").addEventListener("click",()=>setPause(!pauseOn));
 const mic=$("mic"),live=$("live");let listening=false,engine=null;
 let voiceTimer=null;
 const clearVoiceTimer=()=>{if(voiceTimer!==null){clearTimeout(voiceTimer);voiceTimer=null}};
-const setMic=on=>{listening=on;if(!on)clearVoiceTimer();mic.setAttribute("aria-pressed",on);$("micl").textContent=on?T("Listening… tap to stop"):T("Tap to talk");mic.classList.toggle("pri",on)};
+const setMic=on=>{listening=on;if(!on)clearVoiceTimer();mic.setAttribute("aria-pressed",on);$("micl").textContent=on?T("Listening… tap to stop"):T("Tap to talk");$("micl").classList.toggle("vh",!on);mic.classList.toggle("pri",on)};
 const keyboardHint=()=>T("Tap the box, then use your keyboard’s mic.");
 const voiceError=code=>code==="not-allowed"?T("The mic is blocked. Allow it in your browser settings, or use your keyboard’s mic."):code==="service-not-allowed"?T("Voice isn’t available here. Try Safari, or your keyboard’s mic."):code==="network"?T("Voice needs internet here.")+" "+keyboardHint():code==="audio-capture"?T("No mic found.")+" "+keyboardHint():code==="no-speech"?T("Didn’t hear anything. Tap to try again."): T("Voice couldn’t start.")+" "+keyboardHint();
 const inClaude=/claude/.test(location.hostname)||!!window.claude;
@@ -814,7 +819,7 @@ if(inClaude&&window.claude&&window.claude.use){
     d.onPartial(({text})=>{if(micEpoch===viewEpoch)live.textContent=text});
     d.onFinal(({text})=>{live.textContent="";addSpoken(text)});
     d.onState(({state})=>setMic(state==="listening"));
-    mic.hidden=false;$("pause").hidden=false;
+    mic.hidden=false;$("pause").hidden=$("pausebox").hidden=false;
   }).catch(()=>{});
 }else if(!inClaude){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -824,7 +829,7 @@ if(inClaude&&window.claude&&window.claude.use){
     r.onstart=()=>{if(listening&&micEpoch===viewEpoch)$("micl").textContent=T("Listening… tap to stop")};
     r.onend=()=>setMic(false);r.onerror=e=>{setMic(false);if(micEpoch===viewEpoch)live.textContent=voiceError(e.error)};
     engine={start:()=>{r.lang=speechLang();r.start();return Promise.resolve()},stop:()=>{r.stop();return Promise.resolve()}};
-    mic.hidden=false;$("pause").hidden=false;
+    mic.hidden=false;$("pause").hidden=$("pausebox").hidden=false;
   }
 }
 // A native click runs after touch activation on mobile and supports keyboard users.
