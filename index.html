@@ -85,9 +85,9 @@ li label span{overflow-wrap:anywhere}
 .add{display:flex;gap:8px;margin:0 0 12px;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
 .add input{flex:1;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 #msg{color:var(--mute);font-size:14px;min-height:20px;margin-top:8px}
-.share-footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:18px}
+.share-footer{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:2px}
 .share-footer button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
-#share-status{color:var(--mute);font-size:14px;text-align:end;margin:8px 0 0}
+#share-status{color:var(--mute);font-size:14px;text-align:center;margin:8px 0 0}
 #share-text{min-height:92px;margin-top:8px}
 
 /* Concept 03: restrained department accents, familiar controls. */
@@ -132,7 +132,6 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .dept-card li label{min-height:54px;padding-inline-start:14px}
 .dept-card input[type=checkbox]{border-radius:6px}
 .mv{min-height:54px;border:0;background:none;border-radius:0}
-.share-footer{margin-top:12px}
 .learning-links{display:flex;justify-content:center;gap:14px;margin-top:8px;flex-wrap:wrap}
 .learning-links button{font-size:13px;color:var(--mute);border:0;background:none;min-height:44px;padding:0 8px}
 html.i18n-wait main{visibility:hidden}
@@ -160,9 +159,8 @@ html.i18n-wait main{visibility:hidden}
 @media(prefers-color-scheme:dark){.draft-tools #clear-input{color:#ff8177}}
 :root[data-theme=light] .draft-tools #clear-input{color:#b9231e}
 :root[data-theme=dark] .draft-tools #clear-input{color:#ff8177}
-#paste:not([hidden]) ~ footer .share-footer{justify-content:center}
-#paste:not([hidden]) ~ footer #share-status{text-align:center}
-.share-footer button{min-height:48px;padding-inline:20px}
+/* Share sits last, small and quiet like the links above it. */
+#share-app{font-size:13px;font-weight:600;color:var(--mute);background:none;border:0;min-height:44px;padding:0 10px;gap:6px}
 @media(max-width:359px){main{padding-inline:12px}.dept-card h2{font-size:15px}.brand{gap:8px}.brand-mark{flex-basis:35px;width:35px;height:35px}.row{gap:7px}.row button{padding-inline:11px}}
 </style>
 <section id="listview" hidden>
@@ -176,12 +174,12 @@ html.i18n-wait main{visibility:hidden}
 <dialog id="item-dialog" aria-labelledby="item-title"><form id="item-form"><h2 id="item-title">Edit item</h2><div id="item-basic"><label for="item-text">Item</label><input id="item-text" required autocomplete="off"><label for="item-cat">Section</label><select id="item-cat"></select><div class="row"><button class="pri" type="submit">Save</button><button id="item-cancel" type="button">Cancel</button><button id="item-delete" type="button">Delete</button></div></div><div class="row" id="correction-actions"><button id="split-item" type="button">Split</button><button id="merge-item" type="button">Join with…</button></div><div id="correction-panel" hidden><p id="correction-hint" class="sub"></p><label id="split-label" for="split-parts" hidden>One item per line</label><textarea id="split-parts" rows="3" maxlength="160" hidden></textarea><label id="merge-label" for="merge-target" hidden>Join with</label><select id="merge-target" hidden></select><p id="merge-preview" class="sub" hidden></p><p id="correction-error" role="status" class="sub"></p><div class="row"><button class="pri" id="apply-correction" type="button">Save</button><button id="cancel-correction" type="button">Back</button></div></div></form></dialog>
 </section>
 <footer aria-label="Sharing">
+  <div class="learning-links"><button type="button" id="learning-open">Saved fixes</button><button type="button" id="feedback-open">Feedback</button><button type="button" id="help-open">Help</button><button type="button" id="privacy-open">Privacy</button></div>
   <div class="share-footer">
-    <button type="button" class="pri" id="share-app"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2"/></svg>Share app</button>
+    <button type="button" id="share-app"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2"/></svg>Share app</button>
   </div>
   <p id="share-status" role="status" hidden></p>
   <textarea id="share-text" aria-label="Text to copy and share" readonly hidden></textarea>
-  <div class="learning-links"><button type="button" id="learning-open">Saved fixes</button><button type="button" id="feedback-open">Feedback</button><button type="button" id="help-open">Help</button><button type="button" id="privacy-open">Privacy</button></div>
 </footer>
 <dialog class="mini-dialog" id="learning-dialog" aria-labelledby="learning-title"><h2 id="learning-title">Saved fixes</h2><p class="sub">LISTNIVO remembers your fixes on this device only.</p><p id="learning-count" role="status"></p><div id="learning-summary" class="sub"></div><div class="row"><button id="undo-learning" type="button">Undo last fix</button><button id="reset-learning" type="button">Forget all fixes</button><button class="pri" id="learning-close" type="button">Done</button></div></dialog>
 <dialog class="mini-dialog" id="feedback-dialog" aria-labelledby="feedback-title"><form id="feedback-form"><h2 id="feedback-title">Send feedback</h2><p class="sub">What went wrong, or what would help? Your list is not included.</p><label for="feedback-text">Feedback</label><textarea id="feedback-text" rows="5" maxlength="1000" required placeholder="What happened? What did you expect?"></textarea><p id="feedback-status" class="sub" role="status"></p><div class="row"><button class="pri" type="submit">Email it</button><button type="button" id="feedback-copy">Copy</button><button type="button" id="feedback-close">Cancel</button></div></form></dialog>

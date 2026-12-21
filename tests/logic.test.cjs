@@ -1188,6 +1188,12 @@ test("right-to-left languages and scripts without spaces sort and split",()=>{
  assert.match(html,/<span dir="auto">\$\{esc\(it\.t\)\}<\/span>/,"each item keeps its own direction");
 });
 
+test("Share app sits last in the footer, small and quiet",()=>{
+ const foot=html.slice(html.indexOf('<footer aria-label="Sharing">'),html.indexOf("</footer>"));
+ assert.ok(foot.indexOf('class="learning-links"')<foot.indexOf('id="share-app"'),"share comes after Saved fixes, Feedback, Help and Privacy");
+ assert.match(foot,/<button type="button" id="share-app">/,"not the big red style");
+ assert.match(html,/#share-app\{font-size:13px;font-weight:600;color:var\(--mute\);background:none;border:0;min-height:44px/,"small and quiet but still easy to tap");
+});
 test("Sort my list is one big button right under the list box, above talk and camera",()=>{
  const box=html.indexOf('<textarea id="input"'),sort=html.indexOf('<button class="pri" id="sort">Sort my list</button>'),tools=html.indexOf('<div class="tools">');
  assert.ok(box>0&&sort>box&&tools>sort,"list box, then Sort, then talk and camera");
