@@ -1187,14 +1187,16 @@ test("right-to-left languages and scripts without spaces sort and split",()=>{
  assert.match(html,/<span dir="auto">\$\{esc\(it\.t\)\}<\/span>/,"each item keeps its own direction");
 });
 
-test("the pause option is an icon button beside the camera that stays red while on",()=>{
+test("the pause button sits beside the camera, says Pause, and stays red while on",()=>{
  const tools=/<div class="tools">([\s\S]*?)<\/div>/.exec(html)[1];
- assert.match(tools,/<button type="button" id="pause" class="toolbtn" aria-pressed="false" aria-label="I pause between items"[^>]*><svg aria-hidden="true"/);
+ assert.match(tools,/<button type="button" id="pause" class="toolbtn" aria-pressed="false" title="I pause between items"[^>]*><svg aria-hidden="true"[\s\S]*?<\/svg><span id="pausel">Pause<\/span><\/button>/,"a mic with a pause mark and one visible word");
+ assert.match(html,/\.toolbtn\{flex:1 1 0;/,"pause and camera are the same size");
+ assert.match(html,/#pause\{[^}]*border:1\.5px solid var\(--ink\);color:var\(--ink\)/,"strong outline and dark text while off");
  assert.match(tools,/<label id="cam" class="btnlike toolbtn">/,"camera sits in the same group");
  assert.ok(!/id="pm"|id="pause-opt"/.test(html),"the old checkbox is gone");
  assert.match(html,/#pause\[aria-pressed=true\]\{background:var\(--acc\);border-color:var\(--acc\);color:#fff\}/);
  const ui=bootUI(),states=[];ui.get("pause").setAttribute=(a,v)=>{if(a==="aria-pressed")states.push(v)};
  ui.get("pause").fire("click");ui.get("pause").fire("click");ui.get("pause").fire("click");
  assert.deepEqual(states,["true","false","true"]);
- for(const code of LANG_FILES)assert.ok(readPack(code).ui["I pause between items"],code+" has a spoken label for the pause button");
+ for(const code of LANG_FILES){const ui=readPack(code).ui;assert.ok(ui["I pause between items"],code+" explains the pause button");assert.ok(ui.Pause&&!/\s/.test(ui.Pause.trim())||["vi","ja","ko","zh","zht","th","am"].includes(code),code+" has a short word for Pause: "+ui.Pause)}
 });

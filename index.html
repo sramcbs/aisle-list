@@ -53,7 +53,7 @@ textarea{width:100%;min-height:260px;font:inherit;font-size:16px;line-height:1.5
 <textarea id="input" dir="auto" aria-label="Shopping list" placeholder="Milk&#10;Eggs&#10;Bread&#10;Dog food&#10;Paper towels"></textarea>
 <div class="row"><button id="mic" hidden aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px;margin-inline-end:6px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micl">Tap to talk</span></button>
 
-<div class="tools"><button type="button" id="pause" class="toolbtn" aria-pressed="false" aria-label="I pause between items" title="I pause between items" hidden><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.5"/><rect x="13.5" y="5" width="4" height="14" rx="1.5"/></svg></button><label id="cam" class="btnlike toolbtn"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="caml" class="vh">Take a photo of your list</span><input type="file" id="photo" accept="image/*" capture="environment"></label></div></div>
+<div class="tools"><button type="button" id="pause" class="toolbtn" aria-pressed="false" title="I pause between items" hidden><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2.5" width="7" height="11" rx="3.5"/><path d="M2.5 11a6 6 0 0 0 12 0M8.5 17v3.5"/><path d="M17.5 13v8M21.5 13v8" stroke-width="2.6"/></svg><span id="pausel">Pause</span></button><label id="cam" class="btnlike toolbtn"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="caml" class="vh">Take a photo of your list</span><input type="file" id="photo" accept="image/*" capture="environment"></label></div></div>
 <p id="live" role="status" class="sub" style="min-height:24px;margin:8px 0 0"></p>
 <div class="row input-actions"><button class="pri" id="sort">Sort my list</button><button id="sample">Try a sample</button><button id="cancel" hidden>Back to list</button></div>
 <div class="row" id="inst-row"><button id="inst" style="width:100%;min-height:48px">Put on your phone</button></div>
@@ -111,10 +111,10 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 #cam{border-color:var(--line);border-radius:12px;background:var(--panel);min-height:48px}
 /* Camera button shows only the icon; its text stays for screen readers. */
 #cam{width:auto;min-width:72px;margin:0;padding:0 20px}
-/* Pause and camera: matching icon buttons side by side. Pause is red while on. */
+/* Pause and camera: same-size buttons side by side. Pause shows a word and turns solid red while on. */
 .tools{display:flex;justify-content:center;gap:10px;width:100%}
-.toolbtn{min-width:72px;min-height:48px;padding:0 20px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);display:flex;align-items:center;justify-content:center}
-#pause{color:var(--mute)}
+.toolbtn{flex:1 1 0;min-width:72px;min-height:48px;padding:0 20px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);display:flex;align-items:center;justify-content:center}
+#pause{gap:8px;border:1.5px solid var(--ink);color:var(--ink);font-size:17px;font-weight:700}
 #pause[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 #paste .sub{font-size:15px}
