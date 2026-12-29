@@ -718,6 +718,12 @@
   "{done} of {total}": "{done} kati ya {total}",
   "{label} copied. Paste it into a message to share.": "{label} kimenakiliwa. Kibandike kwenye ujumbe ili kushiriki.",
   "{n} saved fixes": "Marekebisho {n} yaliyohifadhiwa",
-  "← Back": "← Rudi"
+  "← Back": "← Rudi",
+  "In stock": "Ipo",
+  "Low": "Imebaki kidogo",
+  "Out": "Imeisha",
+  "Aisle {n}": "Njia {n}",
+  "Change store": "Badilisha duka",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "Ukiruhusu mahali, eneo lako la kukadiria na bidhaa za orodha yako hutumwa kwa Kroger ili kuangalia kama zipo. Marsnivo haizihifadhi."
  }
 }

@@ -787,6 +787,12 @@
   "{done} of {total}": "{total}-இல் {done}",
   "{label} copied. Paste it into a message to share.": "{label} நகலெடுக்கப்பட்டது. பகிர, அதை ஒரு மெசேஜில் ஒட்டவும்.",
   "{n} saved fixes": "{n} சேமித்த திருத்தங்கள்",
-  "← Back": "← பின்செல்"
+  "← Back": "← பின்செல்",
+  "In stock": "உள்ளது",
+  "Low": "குறைவு",
+  "Out": "இல்லை",
+  "Aisle {n}": "வரிசை {n}",
+  "Change store": "கடையை மாற்று",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "இருப்பிடத்தை அனுமதித்தால், இருப்பைப் பார்க்க உங்கள் தோராய இடமும் பட்டியல் பொருட்களும் Kroger-க்குச் செல்லும். Marsnivo சேமிக்காது."
  }
 }

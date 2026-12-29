@@ -694,6 +694,12 @@
   "{done} of {total}": "{done}/{total}",
   "{label} copied. Paste it into a message to share.": "{label} 복사 완료. 메시지에 붙여 넣어 공유하세요.",
   "{n} saved fixes": "저장된 수정 {n}개",
-  "← Back": "← 뒤로"
+  "← Back": "← 뒤로",
+  "In stock": "재고 있음",
+  "Low": "얼마 없음",
+  "Out": "품절",
+  "Aisle {n}": "{n}번 통로",
+  "Change store": "매장 변경",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "위치를 허용하면 재고를 찾기 위해 대략적인 위치와 목록의 항목이 Kroger로 전송됩니다. Marsnivo는 저장하지 않습니다."
  }
 }

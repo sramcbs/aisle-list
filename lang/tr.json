@@ -890,6 +890,12 @@
   "{done} of {total}": "{done}/{total}",
   "{label} copied. Paste it into a message to share.": "{label} kopyalandı. Paylaşmak için bir mesaja yapıştır.",
   "{n} saved fixes": "{n} kayıtlı düzeltme",
-  "← Back": "← Geri"
+  "← Back": "← Geri",
+  "In stock": "Stokta var",
+  "Low": "Az kaldı",
+  "Out": "Tükendi",
+  "Aisle {n}": "Koridor {n}",
+  "Change store": "Mağazayı değiştir",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "Konuma izin verirseniz, stoğu bulmak için yaklaşık konumunuz ve listenizdeki ürünler Kroger'a gönderilir. Marsnivo bunları kaydetmez."
  }
 }

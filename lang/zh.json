@@ -682,6 +682,12 @@
   "{done} of {total}": "{done}/{total}",
   "{label} copied. Paste it into a message to share.": "{label}已复制。粘贴到消息里就能分享。",
   "{n} saved fixes": "已保存 {n} 条修改",
-  "← Back": "← 返回"
+  "← Back": "← 返回",
+  "In stock": "有货",
+  "Low": "库存不多",
+  "Out": "缺货",
+  "Aisle {n}": "{n} 号通道",
+  "Change store": "更换门店",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "如果您允许定位，您的大致位置和清单商品会发送给 Kroger 以查询库存。Marsnivo 不会保存。"
  }
 }

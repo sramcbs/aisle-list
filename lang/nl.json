@@ -835,6 +835,12 @@
   "{done} of {total}": "{done} van {total}",
   "{label} copied. Paste it into a message to share.": "{label} gekopieerd. Plak hem in een bericht om te delen.",
   "{n} saved fixes": "{n} opgeslagen correcties",
-  "← Back": "← Terug"
+  "← Back": "← Terug",
+  "In stock": "Op voorraad",
+  "Low": "Bijna op",
+  "Out": "Uitverkocht",
+  "Aisle {n}": "Gangpad {n}",
+  "Change store": "Andere winkel",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "Als je locatie toestaat, gaan je globale locatie en de artikelen op je lijst naar Kroger om de voorraad te bekijken. Marsnivo bewaart ze niet."
  }
 }

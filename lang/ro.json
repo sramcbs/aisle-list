@@ -787,6 +787,12 @@
   "{done} of {total}": "{done} din {total}",
   "{label} copied. Paste it into a message to share.": "{label} a fost copiat. Lipește-l într-un mesaj ca să-l trimiți.",
   "{n} saved fixes": "{n} corecturi salvate",
-  "← Back": "← Înapoi"
+  "← Back": "← Înapoi",
+  "In stock": "În stoc",
+  "Low": "Stoc redus",
+  "Out": "Stoc epuizat",
+  "Aisle {n}": "Culoarul {n}",
+  "Change store": "Schimbă magazinul",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "Dacă permiți locația, locația ta aproximativă și articolele din listă sunt trimise la Kroger pentru a verifica stocul. Marsnivo nu le salvează."
  }
 }

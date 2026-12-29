@@ -876,6 +876,12 @@
   "{done} of {total}": "{done} из {total}",
   "{label} copied. Paste it into a message to share.": "{label} скопирована. Вставьте её в сообщение, чтобы поделиться.",
   "{n} saved fixes": "Исправлений: {n}",
-  "← Back": "← Назад"
+  "← Back": "← Назад",
+  "In stock": "В наличии",
+  "Low": "Мало",
+  "Out": "Нет в наличии",
+  "Aisle {n}": "Ряд {n}",
+  "Change store": "Сменить магазин",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "Если вы разрешите геолокацию, ваше примерное местоположение и товары из списка отправятся в Kroger для проверки наличия. Marsnivo их не хранит."
  }
 }

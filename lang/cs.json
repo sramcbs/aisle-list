@@ -814,6 +814,12 @@
   "{done} of {total}": "{done} z {total}",
   "{label} copied. Paste it into a message to share.": "{label} zkopírován. Vložte ho do zprávy a sdílejte.",
   "{n} saved fixes": "Uložené opravy: {n}",
-  "← Back": "← Zpět"
+  "← Back": "← Zpět",
+  "In stock": "Skladem",
+  "Low": "Málo kusů",
+  "Out": "Vyprodáno",
+  "Aisle {n}": "Ulička {n}",
+  "Change store": "Změnit obchod",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "Pokud povolíte polohu, vaše přibližná poloha a položky seznamu se odešlou společnosti Kroger ke zjištění zásob. Marsnivo je neukládá."
  }
 }

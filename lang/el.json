@@ -811,6 +811,12 @@
   "{done} of {total}": "{done} από {total}",
   "{label} copied. Paste it into a message to share.": "Αντιγράφηκε: {label}. Επικόλλησέ τον σε ένα μήνυμα για να τον μοιραστείς.",
   "{n} saved fixes": "{n} αποθηκευμένες διορθώσεις",
-  "← Back": "← Πίσω"
+  "← Back": "← Πίσω",
+  "In stock": "Διαθέσιμο",
+  "Low": "Λίγα",
+  "Out": "Εξαντλήθηκε",
+  "Aisle {n}": "Διάδρομος {n}",
+  "Change store": "Αλλαγή καταστήματος",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "Αν επιτρέψεις την τοποθεσία, η κατά προσέγγιση τοποθεσία σου και τα είδη της λίστας στέλνονται στην Kroger για να βρεθεί το απόθεμα. Η Marsnivo δεν τα αποθηκεύει."
  }
 }

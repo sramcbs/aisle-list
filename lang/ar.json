@@ -1089,6 +1089,12 @@
   "{done} of {total}": "{done} من {total}",
   "{label} copied. Paste it into a message to share.": "تم نسخ {label}. الصقه في رسالة لمشاركته.",
   "{n} saved fixes": "التصحيحات المحفوظة: {n}",
-  "← Back": "→ رجوع"
+  "← Back": "→ رجوع",
+  "In stock": "متوفر",
+  "Low": "كمية قليلة",
+  "Out": "غير متوفر",
+  "Aisle {n}": "ممر {n}",
+  "Change store": "تغيير المتجر",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "إذا سمحت بالموقع، يُرسل موقعك التقريبي وعناصر قائمتك إلى Kroger لمعرفة المتوفر. لا تحفظها Marsnivo."
  }
 }

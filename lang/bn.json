@@ -841,6 +841,12 @@
   "{done} of {total}": "{total}টির মধ্যে {done}টি",
   "{label} copied. Paste it into a message to share.": "{label} কপি হয়েছে। শেয়ার করতে কোনো মেসেজে পেস্ট করুন।",
   "{n} saved fixes": "{n}টি সেভ করা সংশোধন",
-  "← Back": "← ফিরে যান"
+  "← Back": "← ফিরে যান",
+  "In stock": "স্টকে আছে",
+  "Low": "অল্প আছে",
+  "Out": "স্টকে নেই",
+  "Aisle {n}": "আইল {n}",
+  "Change store": "দোকান বদলান",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "আপনি লোকেশনের অনুমতি দিলে, স্টক দেখতে আপনার আনুমানিক অবস্থান ও তালিকার জিনিসগুলো Kroger-এ যায়। Marsnivo এগুলো সংরক্ষণ করে না।"
  }
 }

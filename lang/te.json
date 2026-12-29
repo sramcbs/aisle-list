@@ -796,6 +796,12 @@
   "{done} of {total}": "{total} లో {done}",
   "{label} copied. Paste it into a message to share.": "{label} కాపీ అయింది. షేర్ చేయడానికి మెసేజ్‌లో పేస్ట్ చేయండి.",
   "{n} saved fixes": "సేవ్ చేసిన సవరణలు {n}",
-  "← Back": "← వెనక్కి"
+  "← Back": "← వెనక్కి",
+  "In stock": "స్టాక్‌లో ఉంది",
+  "Low": "కొద్దిగా ఉంది",
+  "Out": "స్టాక్ లేదు",
+  "Aisle {n}": "ఐల్ {n}",
+  "Change store": "స్టోర్ మార్చండి",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "మీరు లొకేషన్‌ను అనుమతిస్తే, స్టాక్ చూడటానికి మీ సుమారు స్థానం, జాబితాలోని వస్తువులు Kroger‌కు వెళ్తాయి. Marsnivo వాటిని సేవ్ చేయదు."
  }
 }

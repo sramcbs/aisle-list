@@ -840,6 +840,12 @@
   "{done} of {total}": "{done} de {total}",
   "{label} copied. Paste it into a message to share.": "{label} copiado. Cole em uma mensagem para compartilhar.",
   "{n} saved fixes": "{n} correções salvas",
-  "← Back": "← Voltar"
+  "← Back": "← Voltar",
+  "In stock": "Disponível",
+  "Low": "Restam poucos",
+  "Out": "Esgotado",
+  "Aisle {n}": "Corredor {n}",
+  "Change store": "Trocar loja",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "Se você permitir a localização, sua localização aproximada e os itens da lista são enviados à Kroger para ver o estoque. A Marsnivo não os guarda."
  }
 }

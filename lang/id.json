@@ -748,6 +748,12 @@
   "{done} of {total}": "{done} dari {total}",
   "{label} copied. Paste it into a message to share.": "{label} disalin. Tempel di pesan untuk dibagikan.",
   "{n} saved fixes": "{n} koreksi tersimpan",
-  "← Back": "← Kembali"
+  "← Back": "← Kembali",
+  "In stock": "Tersedia",
+  "Low": "Sisa sedikit",
+  "Out": "Habis",
+  "Aisle {n}": "Lorong {n}",
+  "Change store": "Ganti toko",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "Jika Anda mengizinkan lokasi, perkiraan lokasi dan barang di daftar Anda dikirim ke Kroger untuk mengecek stok. Marsnivo tidak menyimpannya."
  }
 }

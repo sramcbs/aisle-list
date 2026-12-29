@@ -815,6 +815,12 @@
   "{done} of {total}": "{done} จาก {total}",
   "{label} copied. Paste it into a message to share.": "คัดลอก{label}แล้ว วางในข้อความเพื่อแชร์",
   "{n} saved fixes": "แก้ไว้ {n} รายการ",
-  "← Back": "← กลับ"
+  "← Back": "← กลับ",
+  "In stock": "มีสินค้า",
+  "Low": "เหลือน้อย",
+  "Out": "หมด",
+  "Aisle {n}": "ช่องทาง {n}",
+  "Change store": "เปลี่ยนร้าน",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "หากคุณอนุญาตตำแหน่ง ตำแหน่งโดยประมาณและรายการของคุณจะถูกส่งไปยัง Kroger เพื่อตรวจสอบสินค้า Marsnivo ไม่บันทึกข้อมูลนี้"
  }
 }

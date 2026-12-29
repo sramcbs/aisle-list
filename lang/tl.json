@@ -625,6 +625,12 @@
   "{done} of {total}": "{done} sa {total}",
   "{label} copied. Paste it into a message to share.": "Nakopya ang {label}. I-paste sa message para i-share.",
   "{n} saved fixes": "{n} naka-save na ayos",
-  "← Back": "← Bumalik"
+  "← Back": "← Bumalik",
+  "In stock": "Mayroon",
+  "Low": "Kaunti na lang",
+  "Out": "Ubos na",
+  "Aisle {n}": "Pasilyo {n}",
+  "Change store": "Palitan ang tindahan",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "Kung papayagan mo ang lokasyon, ipapadala sa Kroger ang tinatayang lokasyon mo at ang mga nasa listahan mo para tingnan ang stock. Hindi ito sine-save ng Marsnivo."
  }
 }

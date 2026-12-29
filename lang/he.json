@@ -815,6 +815,12 @@
   "{done} of {total}": "{done} מתוך {total}",
   "{label} copied. Paste it into a message to share.": "{label} הועתק. הדביקו בהודעה כדי לשתף.",
   "{n} saved fixes": "{n} תיקונים שמורים",
-  "← Back": "→ חזרה"
+  "← Back": "→ חזרה",
+  "In stock": "במלאי",
+  "Low": "נשאר מעט",
+  "Out": "אזל",
+  "Aisle {n}": "מעבר {n}",
+  "Change store": "החלפת חנות",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "אם תאפשרו מיקום, המיקום המשוער והפריטים ברשימה יישלחו אל Kroger כדי לבדוק מלאי. Marsnivo לא שומרת אותם."
  }
 }

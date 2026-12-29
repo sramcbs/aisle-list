@@ -167,6 +167,20 @@ html.i18n-wait main{visibility:hidden}
 @media(prefers-color-scheme:dark){.draft-tools #clear-input{color:#ff8177}}
 :root[data-theme=light] .draft-tools #clear-input{color:#b9231e}
 :root[data-theme=dark] .draft-tools #clear-input{color:#ff8177}
+/* Nearby store: one quiet line above the list, shown only when a store is found. */
+#store-bar{display:flex;align-items:center;gap:8px;width:100%;padding:0 14px;margin:0 0 12px;font-size:14px;text-align:start}
+#store-name{font-weight:700;overflow-wrap:anywhere}
+#store-bar .far,.store-pick .far{color:var(--mute);white-space:nowrap;margin-inline-start:auto}
+#store-bar svg{flex:none;color:var(--mute)}
+.it{display:flex;flex-direction:column;gap:2px;min-width:0}
+.meta{display:flex;flex-wrap:wrap;gap:0 10px;font-size:13px;line-height:1.3;color:var(--mute)}
+.meta b{font-weight:700}
+.meta b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-inline-end:5px}
+.meta .in{color:light-dark(#1b7238,#7fd39a)}.meta .low{color:light-dark(#8a5300,#f2bd5c)}.meta .out{color:light-dark(#b9231e,#ff8f86)}
+#store-list{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.store-pick{display:flex;align-items:center;gap:10px;text-align:start;padding:8px 14px;min-height:54px}
+.store-pick small{display:block;color:var(--mute);font-size:13px}
+.store-pick[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 /* Share sits last, small and quiet like the links above it. */
 #share-app{font-size:13px;font-weight:600;color:var(--mute);background:none;border:0;min-height:44px;padding:0 10px;gap:6px}
 @media(max-width:359px){main{padding-inline:12px}.dept-card h2{font-size:15px}.brand{gap:8px}.brand-mark{flex-basis:35px;width:35px;height:35px}.row{gap:7px}.row button{padding-inline:11px}}
@@ -176,6 +190,7 @@ html.i18n-wait main{visibility:hidden}
 <div class="top"><div class="brand"><svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="marsnivo-list-logo-2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d33"/><stop offset="1" stop-color="#0B0B0E"/></linearGradient></defs><rect x="2" y="2" width="116" height="116" rx="27" fill="url(#marsnivo-list-logo-2)"/><g transform="translate(60 60) scale(.84) translate(-60 -68)"><g transform="translate(60 58) scale(1 0.577) rotate(45)"><rect x="0.0" y="0.0" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="0.0" y="17.45" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="0.0" y="34.9" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="0.0" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="17.45" y="0.0" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="17.45" y="17.45" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="17.45" y="34.9" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="17.45" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="34.9" y="0.0" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="34.9" y="17.45" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="34.9" y="34.9" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="34.9" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="52.349999999999994" y="0.0" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="52.349999999999994" y="17.45" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="52.349999999999994" y="34.9" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="52.349999999999994" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#22262c"/></g><g transform="translate(60 54) scale(1 0.577) rotate(45)"><rect x="0.0" y="0.0" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="0.0" y="17.45" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="0.0" y="34.9" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="0.0" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="17.45" y="0.0" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="17.45" y="17.45" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="17.45" y="34.9" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="17.45" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="34.9" y="0.0" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="34.9" y="17.45" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="34.9" y="34.9" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="34.9" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="52.349999999999994" y="0.0" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="52.349999999999994" y="17.45" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="52.349999999999994" y="34.9" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="52.349999999999994" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#2D323A"/></g><g transform="translate(60 42) scale(1 0.577) rotate(45)"><rect x="0.0" y="0.0" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="0.0" y="17.45" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="0.0" y="34.9" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="0.0" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="17.45" y="0.0" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="17.45" y="17.45" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="17.45" y="34.9" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="17.45" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="34.9" y="0.0" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="34.9" y="17.45" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="34.9" y="34.9" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="34.9" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="52.349999999999994" y="0.0" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="52.349999999999994" y="17.45" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="52.349999999999994" y="34.9" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="52.349999999999994" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#4A525D"/></g><g transform="translate(60 38) scale(1 0.577) rotate(45)"><rect x="0.0" y="0.0" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="0.0" y="17.45" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="0.0" y="34.9" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="0.0" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="17.45" y="0.0" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="17.45" y="17.45" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="17.45" y="34.9" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="17.45" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="34.9" y="0.0" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="34.9" y="17.45" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="34.9" y="34.9" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="34.9" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="52.349999999999994" y="0.0" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="52.349999999999994" y="17.45" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="52.349999999999994" y="34.9" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="52.349999999999994" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#6E7885"/></g><g transform="translate(60 27) scale(1 0.577) rotate(45)"><rect width="68" height="68" rx="7" fill="#B92922"/></g><g transform="translate(60 22) scale(1 0.577) rotate(45)"><rect width="68" height="68" rx="7" fill="#E43D35"/></g><g transform="translate(60 22) scale(1 0.577) rotate(45)"><g transform="translate(34.0 34.0) rotate(0)"><path d="M-13 12V-12L0 3 13-12V12" fill="none" stroke="#0B0B0E" stroke-width="6.5" stroke-linejoin="miter"/></g></g></g></svg><div><h1>LISTNIVO</h1><p class="tagline">Your shopping, sorted.</p></div></div></div>
 <div class="progress-line"><div id="count"></div><div class="bar" role="progressbar" aria-label="Shopping progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div></div>
 <form class="add" id="addf"><input id="addi" dir="auto" aria-label="Add an item" placeholder="Add an item" autocomplete="off"><button class="pri">Add</button></form>
+<button type="button" id="store-bar" hidden><span id="store-name" dir="auto"></span><span class="far" id="store-far"></span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg><span class="vh">Change store</span></button>
 <div id="list"></div>
 <div class="row"><button id="edit">Edit list</button><button id="new">New list</button><button id="hide-done" aria-pressed="false">Hide checked</button><button id="clearc">Remove checked</button><button id="reset">Uncheck all</button><button id="copy">Copy list</button></div>
 <div id="msg" role="status"></div><button id="undo" hidden>Undo</button>
@@ -189,10 +204,11 @@ html.i18n-wait main{visibility:hidden}
   <p id="share-status" role="status" hidden></p>
   <textarea id="share-text" aria-label="Text to copy and share" readonly hidden></textarea>
 </footer>
+<dialog class="mini-dialog" id="store-dialog" aria-labelledby="store-title"><h2 id="store-title">Change store</h2><div id="store-list"></div><button type="button" id="store-close">Cancel</button></dialog>
 <dialog class="mini-dialog" id="learning-dialog" aria-labelledby="learning-title"><h2 id="learning-title">Saved fixes</h2><p class="sub">LISTNIVO remembers your fixes on this device only.</p><p id="learning-count" role="status"></p><div id="learning-summary" class="sub"></div><div class="row"><button id="undo-learning" type="button">Undo last fix</button><button id="reset-learning" type="button">Forget all fixes</button><button class="pri" id="learning-close" type="button">Done</button></div></dialog>
 <dialog class="mini-dialog" id="feedback-dialog" aria-labelledby="feedback-title"><form id="feedback-form"><h2 id="feedback-title">Send feedback</h2><p class="sub">What went wrong, or what would help? Your list is not included.</p><label for="feedback-text">Feedback</label><textarea id="feedback-text" rows="5" maxlength="1000" required placeholder="What happened? What did you expect?"></textarea><p id="feedback-status" class="sub" role="status"></p><div class="row"><button class="pri" type="submit">Email it</button><button type="button" id="feedback-copy">Copy</button><button type="button" id="feedback-close">Cancel</button></div></form></dialog>
 <dialog class="mini-dialog" id="help-dialog" aria-labelledby="help-title"><h2 id="help-title">How it works</h2><ul class="sub"><li>Type, talk or take a photo of your list.</li><li>Tap Sort my list.</li><li>Tap an item to check it off.</li><li>Tap ⋯ to change or move an item.</li><li>Talking? Say “next” between items.</li></ul><p class="sub">Works offline once loaded. Voice and photos may need internet.</p><button type="button" class="pri" id="help-close">Done</button></dialog>
-<dialog class="mini-dialog" id="privacy-dialog" aria-labelledby="privacy-title"><h2 id="privacy-title">Privacy &amp; data</h2><p class="sub">No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.</p><ul class="sub"><li>Voice uses your browser's speech service, which may send audio online.</li><li>Photos are read in your browser and never uploaded to Marsnivo.</li><li>Our web host sees normal connection info, like any website.</li><li>Feedback opens an email with only what you type.</li><li>Clearing browser data erases your list. Copy it first to keep a backup.</li></ul><p id="privacy-status" class="sub" role="status"></p><div class="row"><button id="erase-data" type="button">Delete all my data</button><button class="pri" id="privacy-close" type="button">Done</button></div></dialog>
+<dialog class="mini-dialog" id="privacy-dialog" aria-labelledby="privacy-title"><h2 id="privacy-title">Privacy &amp; data</h2><p class="sub">No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.</p><ul class="sub"><li>Voice uses your browser's speech service, which may send audio online.</li><li>Photos are read in your browser and never uploaded to Marsnivo.</li><li>Our web host sees normal connection info, like any website.</li><li>If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.</li><li>Feedback opens an email with only what you type.</li><li>Clearing browser data erases your list. Copy it first to keep a backup.</li></ul><p id="privacy-status" class="sub" role="status"></p><div class="row"><button id="erase-data" type="button">Delete all my data</button><button class="pri" id="privacy-close" type="button">Done</button></div></dialog>
 </main>
 
 <script>{
@@ -643,6 +659,8 @@ function storageNotice(){
   const text=T("Couldn't save on this device. Copy your list before closing.");
   $("msg").textContent=text;$("live").textContent=text;
 }
+const STORE_KEY="aisle-store",STORE_PICK="aisle-store-pick";
+const store={run:0,busy:false,loading:false,list:[],cur:null,stock:new Map(),at:0};
 let editing=false,hideDone=false,undoItems=[],dialogId=null,viewEpoch=0;
 function show(view){
   viewEpoch++;
@@ -657,10 +675,18 @@ const DEPARTMENT_STYLES={"Produce":["#dceecf","#293b2c","apple"],"Drinks":["#cde
 const DEPARTMENT_ICONS={"apple":"M12 7c-1-3 1-5 4-5 0 3-2 5-4 5ZM12 8C8 5 3 8 3 13c0 5 4 9 6 9 1 0 2-1 3-1s2 1 3 1c2 0 6-4 6-9 0-5-5-8-9-5Z","bottle":"M9 2h6v5l3 4v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-9l3-4zM9 6h6M6 13h12","soap":"M8 2h8m-4 0v4m-4 0h8l3 5v10H5V11zM5 14h14","car":"M4 11l2-6h12l2 6 2 2v5h-2v3h-3v-3H7v3H4v-3H2v-5zM4 11h16M6 15h2m8 0h2","snow":"M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3","fish":"M2 12c5-8 11-8 15-3l5-4v14l-5-4C13 20 7 20 2 12zM7 11h.01","egg":"M12 2c4 0 8 8 8 12a8 8 0 0 1-16 0c0-4 4-12 8-12z","bread":"M3 10c-2-6 5-9 9-9s11 3 9 9l-2 2v9H5v-9zM8 8h.01m4-2h.01m4 2h.01","grain":"M12 22V3m0 5c0-4 4-5 6-5 0 4-2 6-6 6m0 5c-4 0-6-2-6-6 3 0 6 2 6 6m0 4c0-4 3-6 6-6 0 4-2 6-6 6","box":"M3 6h18v15H3zM8 3h8l5 3M3 6l5-3M12 6v5","can":"M6 4c0-2 12-2 12 0v16c0 2-12 2-12 0zM6 4c0 2 12 2 12 0M6 9h12","home":"M2 11l10-9 10 9M5 9v13h14V9M10 22v-7h4v7","heart":"M12 21 3 12C-2 6 6 1 12 7c6-6 14-1 9 5z","paw":"M5 7c2 0 3 3 1 4s-4-2-2-4zm6-4c2 0 3 4 1 5s-4-3-1-5zm7 1c2 0 3 3 1 5s-4-3-1-5zm3 7c2 0 2 4 0 5s-3-3 0-5zM12 12c4 0 8 4 6 7s-5 0-6 0-5 3-6 0 2-7 6-7z","tool":"M15 3a6 6 0 0 0-7 7L2 18l4 4 8-8a6 6 0 0 0 7-7l-4 4-4-2-2-4z","leaf":"M21 3C7 1 2 9 5 16s14 5 16-13zM3 21c3-6 8-10 15-15","bolt":"M13 2 3 14h8l-1 8 11-13h-8z","book":"M3 4h8l1 2 1-2h8v16h-8l-1 2-1-2H3zM12 6v14","shirt":"M8 3l4 3 4-3 6 4-3 5-3-1v11H8V11l-3 1-3-5z","gift":"M3 8h18v5H3zM5 13v9h14v-9M12 8v14M12 8C3 8 4 1 8 3l4 5c9 0 8-7 4-5z","game":"M7 7h10c6 0 7 13 3 13-2 0-4-4-5-4H9c-2 0-4 4-5 4-4 0-3-13 3-13zM7 10v6m-3-3h6m6 0h.01m3 2h.01","ball":"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2c-7 5-7 15 0 20m0-20c7 5 7 15 0 20"};
 function deptStyle(c){return DEPARTMENT_STYLES[c]||DEPARTMENT_STYLES.Other}
 function deptIcon(c){const path=DEPARTMENT_ICONS[deptStyle(c)[2]]||DEPARTMENT_ICONS.box;return '<svg class="dept-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'}
+// The item's words, plus aisle and stock when the store gave them. Without a store this is the plain row.
+function stockLine(it){
+  const name=`<span dir="auto">${esc(it.t)}</span>`,s=!it.d&&store.cur?store.stock.get(key(it.t)):null;
+  if(!s)return name;
+  const aisle=s.aisle?.n?T("Aisle {n}",{n:s.aisle.n}):s.aisle?.d;
+  const mark=s.stock==="in"?T("In stock"):s.stock==="low"?T("Low"):s.stock==="out"?T("Out"):"";
+  return `<span class="it">${name}<span class="meta">${mark?`<b class="${s.stock}">${esc(mark)}</b>`:""}${aisle?`<span dir="auto">${esc(aisle)}</span>`:""}</span></span>`;
+}
 function render(focusId=null,focusType="check"){
   const visible=items.filter(it=>!hideDone||!it.d);
   const groups=order.map(c=>[c,visible.filter(it=>it.c===c)]).filter(g=>g[1].length);
-  $("list").innerHTML=groups.map(([c,arr])=>`<section class="dept-card" style="--dept-light:${deptStyle(c)[0]};--dept-dark:${deptStyle(c)[1]}"><h2>${deptIcon(c)}${esc(catName(c))}</h2><ul>${arr.map(it=>`<li><label><input type="checkbox" data-i="${it.id}"${it.d?" checked":""}><span dir="auto">${esc(it.t)}</span></label><button class="mv" data-m="${it.id}" aria-label="${esc(T("Edit, move or delete {item}",{item:it.t}))}">⋯</button></li>`).join("")}</ul></section>`).join("")||`<p class="sub">${esc(T(items.length?"All items are checked.":"Your list is empty."))}</p>`;
+  $("list").innerHTML=groups.map(([c,arr])=>`<section class="dept-card" style="--dept-light:${deptStyle(c)[0]};--dept-dark:${deptStyle(c)[1]}"><h2>${deptIcon(c)}${esc(catName(c))}</h2><ul>${arr.map(it=>`<li><label><input type="checkbox" data-i="${it.id}"${it.d?" checked":""}>${stockLine(it)}</label><button class="mv" data-m="${it.id}" aria-label="${esc(T("Edit, move or delete {item}",{item:it.t}))}">⋯</button></li>`).join("")}</ul></section>`).join("")||`<p class="sub">${esc(T(items.length?"All items are checked.":"Your list is empty."))}</p>`;
   const d=items.filter(x=>x.d).length,p=items.length?Math.round(d/items.length*100):0;
   $("count").textContent=T("{done} of {total}",{done:d,total:items.length});
   $("fill").style.width=p+"%";$("fill").parentElement.setAttribute("aria-valuenow",p);
@@ -670,6 +696,7 @@ function render(focusId=null,focusType="check"){
     const node=$("list").querySelector(`[data-${focusType==="menu"?"m":"i"}="${focusId}"]`);
     (node||$("hide-done")).focus({preventScroll:true});
   }
+  showStore();
 }
 function learn(t,c){rememberCategory(t,c)}
 function remove(ids){
@@ -786,7 +813,7 @@ $("sort").addEventListener("click",()=>{
   if(!list.length){$("input").focus();return}
   if(!editing&&items.length&&!window.confirm(T("Replace your current list?")))return;
   if(!editing)hideDone=false;
-  items=mergeList(list,editing?items:[]);undoItems=[];save();render();show("list");window.scrollTo(0,0);
+  items=mergeList(list,editing?items:[]);undoItems=[];save();render();show("list");window.scrollTo(0,0);findStore(true);
 });
 $("sample").addEventListener("click",()=>{
   editing=false;$("sort").textContent=T("Sort my list");
@@ -814,6 +841,84 @@ $("undo").onclick=()=>{
 };
 $("reset").onclick=()=>{items.forEach(x=>x.d=false);save();render()};
 $("hide-done").onclick=()=>{hideDone=!hideDone;render()};
+// ---- nearby store ----
+// Shows aisle and stock from the nearest Kroger-family store. Any "no" on the way
+// (no location, no store, no answer) leaves the app exactly as it is without it.
+function storeReset(){store.run++;store.busy=false;store.loading=false;store.list=[];store.cur=null;store.stock.clear();store.at=0}
+const miles=n=>{try{return new Intl.NumberFormat(PACK_LANG,{style:"unit",unit:"mile",maximumFractionDigits:1}).format(n)}catch(e){return n+" mi"}};
+async function askStore(path,data){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{
+    const res=await fetch("/api/"+path,data?{method:"POST",credentials:"omit",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),signal:controller.signal}:{credentials:"omit",cache:"no-store",signal:controller.signal});
+    return res.ok?await res.json():null;
+  }catch(e){return null}finally{clearTimeout(timer)}
+}
+async function findStore(asked){
+  if(store.busy||store.cur||!items.length||typeof navigator==="undefined"||!navigator.geolocation||!navigator.onLine)return;
+  // Kroger is only in the United States: phones elsewhere are never asked.
+  try{if(!/^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone))return}catch(e){return}
+  store.busy=true;const run=++store.run;
+  try{
+    let state="prompt";try{state=(await navigator.permissions.query({name:"geolocation"})).state}catch(e){}
+    const before=readLocal(STORE_KEY,null);
+    if(state==="denied"||state!=="granted"&&(before===false||before!==true&&!asked))return;
+    if(!(await askStore("stores"))?.on||run!==store.run)return;
+    const at=await new Promise(done=>navigator.geolocation.getCurrentPosition(p=>done(p.coords),e=>done(e?.code===1?false:null),{timeout:12000,maximumAge:600000}));
+    if(run!==store.run)return;
+    if(!at){if(at===false)writeLocal(STORE_KEY,false);return}
+    writeLocal(STORE_KEY,true);
+    // About a city block is close enough to rank stores.
+    const near=n=>Math.round(n*1000)/1000;
+    const found=await askStore("stores",{lat:near(at.latitude),lng:near(at.longitude)});
+    if(run!==store.run||!Array.isArray(found?.stores)||!found.stores.length)return;
+    store.list=found.stores;
+    let picked=null;try{picked=sessionStorage.getItem(STORE_PICK)}catch(e){}
+    chooseStore((store.list.find(s=>s.id===picked)||store.list[0]).id);
+  }finally{if(run===store.run)store.busy=false}
+}
+function chooseStore(id){
+  const next=store.list.find(s=>s.id===id);if(!next)return;
+  store.cur=next;store.stock.clear();store.at=Date.now();store.run++;store.busy=false;store.loading=false;
+  redrawList();
+}
+// Fresh marks must not move the shopper's keyboard or screen-reader place in the list.
+function redrawList(){
+  const el=document.activeElement,id=el?.dataset?.i||el?.dataset?.m;
+  if(id&&$("list").querySelector(`[data-${el.dataset.m?"m":"i"}="${id}"]`))render(id,el.dataset.m?"menu":"check");else render();
+}
+function showStore(){
+  $("store-bar").hidden=!store.cur||!items.length;
+  if(!store.cur)return;
+  $("store-name").textContent=store.cur.name;$("store-far").textContent=miles(store.cur.miles);
+  loadStock();
+}
+async function loadStock(){
+  if(store.loading||!store.cur)return;
+  const todo=[...new Set(items.filter(it=>!it.d&&it.t.length<=160).map(it=>key(it.t)))].filter(k=>!store.stock.has(k)).slice(0,20);
+  if(!todo.length)return;
+  store.loading=true;const run=store.run,got=await askStore("stock",{store:store.cur.id,items:todo});
+  if(run!==store.run)return;
+  // An item with no answer is not asked again until the store changes or the marks grow old.
+  todo.forEach((k,i)=>store.stock.set(k,got?.items?.[i]||null));
+  store.loading=false;redrawList();
+}
+addEventListener("focus",()=>{
+  if($("listview").hidden)return;
+  if(!store.cur)return;
+  if(Date.now()-store.at>900000&&navigator.onLine&&!store.loading){store.at=Date.now();store.stock.clear();loadStock()}
+});
+$("store-bar").onclick=()=>{
+  $("store-list").innerHTML=store.list.map(s=>`<button type="button" class="store-pick" data-s="${esc(s.id)}" aria-pressed="${s.id===store.cur?.id}"><span dir="auto">${esc(s.name)}<small>${esc(s.address)}</small></span><span class="far">${esc(miles(s.miles))}</span></button>`).join("");
+  $("store-dialog").showModal();
+};
+$("store-list").addEventListener("click",e=>{
+  const id=e.target.closest("[data-s]")?.dataset.s;if(!id)return;
+  $("store-dialog").close();
+  if(id===store.cur?.id)return;
+  try{sessionStorage.setItem(STORE_PICK,id)}catch(_){}
+  chooseStore(id);
+});
+$("store-close").onclick=()=>$("store-dialog").close();
 // ---- sharing ----
 const APP_URL="https://list.marsnivo.com/"; // public app only; never share protected previews
 function listShareText(){
@@ -997,7 +1102,7 @@ $("input").addEventListener("input",()=>{$("undo-input").hidden=true;clearedDraf
 // ---- installed app pull to refresh and reload-safe draft ----
 const REFRESH_STATE="aisle-refresh-state-v1",ERASE_SIGNAL="aisle-erase-signal-v1";
 function clearInMemoryData(){
-  items=[];undoItems=[];editing=false;hideDone=false;clearedDraft=null;clearedEpoch=-1;
+  items=[];undoItems=[];editing=false;hideDone=false;clearedDraft=null;clearedEpoch=-1;storeReset();
   for(const k of Object.keys(PHRASES))delete PHRASES[k];
   for(const k of Object.keys(LEARN))delete LEARN[k];
   lastLearning=null;
@@ -1015,8 +1120,8 @@ function eraseLocalData(){
   if(!window.confirm(T("Delete your list, draft and saved fixes from this browser? This can’t be undone.")))return false;
   let verified=true;
   try{
-    for(const k of [KEY,"aisle-learn",MEMORY_KEY,LANG_KEY]){localStorage.removeItem(k);if(localStorage.getItem(k)!==null)verified=false}
-    sessionStorage.removeItem(REFRESH_STATE);if(sessionStorage.getItem(REFRESH_STATE)!==null)verified=false;
+    for(const k of [KEY,"aisle-learn",MEMORY_KEY,LANG_KEY,STORE_KEY]){localStorage.removeItem(k);if(localStorage.getItem(k)!==null)verified=false}
+    for(const k of [REFRESH_STATE,STORE_PICK]){sessionStorage.removeItem(k);if(sessionStorage.getItem(k)!==null)verified=false}
     // No personal information in this marker; newer tabs use it to discard stale in-memory copies.
     localStorage.setItem(ERASE_SIGNAL,String(Date.now()));
   }catch(_){verified=false}
@@ -1065,14 +1170,14 @@ function restoreRefreshState(){
   }catch(_){/* Invalid or unavailable session storage cannot affect the saved checklist. */}
 }
 function canStartPull(){
-  return !refreshing&&!listening&&!reading&&!$("item-dialog").open&&!$("learning-dialog").open&&!$("feedback-dialog").open&&!$("help-dialog").open&&!$("privacy-dialog").open&&
+  return !refreshing&&!listening&&!reading&&!$("item-dialog").open&&!$("learning-dialog").open&&!$("feedback-dialog").open&&!$("help-dialog").open&&!$("privacy-dialog").open&&!$("store-dialog").open&&
     window.scrollY<=1&&document.documentElement.scrollTop<=1&&
     !document.activeElement?.matches("input,textarea,select,[contenteditable='true']");
 }
 function pullDirection(dx,dy){return dy>10&&dy>Math.abs(dx)*1.2}
 function cancelPull(clear=true){pullStart=null;pullDistance=0;if(clear&&!refreshing)refreshMessage("")}
 function refreshApp(){
-  if(refreshing||listening||reading||$("item-dialog").open||$("learning-dialog").open||$("feedback-dialog").open||$("help-dialog").open||$("privacy-dialog").open)return;
+  if(refreshing||listening||reading||$("item-dialog").open||$("learning-dialog").open||$("feedback-dialog").open||$("help-dialog").open||$("privacy-dialog").open||$("store-dialog").open)return;
   if(!navigator.onLine){refreshMessage(T("You're offline. Your list is safe."),2500);return}
   if(!persistRefreshState()){refreshMessage(T("Can't save the draft safely. Refresh skipped."),3500);return}
   refreshing=true;refreshMessage(T("Refreshing…"));
@@ -1136,6 +1241,7 @@ async function loadLanguage(){
   finally{clearTimeout(reveal);root.classList.remove("i18n-wait")}
 }
 render();show(items.length?"list":"paste");restoreRefreshState();installPullToRefresh();
+if(!$("listview").hidden)findStore(false);
 loadLanguage();
 try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&!location.hostname.endsWith("claude.ai")&&!location.hostname.includes("claudeusercontent"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 }</script>

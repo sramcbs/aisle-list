@@ -935,6 +935,12 @@
   "{done} of {total}": "{done}/{total}",
   "{label} copied. Paste it into a message to share.": "{label}をコピーしました。メッセージに貼り付けて共有できます。",
   "{n} saved fixes": "保存した修正 {n}件",
-  "← Back": "← 戻る"
+  "← Back": "← 戻る",
+  "In stock": "在庫あり",
+  "Low": "残りわずか",
+  "Out": "在庫なし",
+  "Aisle {n}": "通路 {n}",
+  "Change store": "店舗を変更",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "位置情報を許可すると、在庫を調べるために、おおよその位置とリストの商品が Kroger に送られます。Marsnivo は保存しません。"
  }
 }

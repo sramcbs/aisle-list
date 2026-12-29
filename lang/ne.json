@@ -792,6 +792,12 @@
   "{done} of {total}": "{total} मध्ये {done}",
   "{label} copied. Paste it into a message to share.": "{label} कपी भयो। सेयर गर्न कुनै म्यासेजमा पेस्ट गर्नुहोस्।",
   "{n} saved fixes": "{n} वटा सेभ गरिएका सुधार",
-  "← Back": "← पछाडि"
+  "← Back": "← पछाडि",
+  "In stock": "स्टकमा छ",
+  "Low": "थोरै बाँकी",
+  "Out": "सकियो",
+  "Aisle {n}": "आइल {n}",
+  "Change store": "पसल बदल्नुहोस्",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "तपाईंले स्थानको अनुमति दिनुभयो भने, स्टक हेर्न तपाईंको अनुमानित स्थान र सूचीका सामान Kroger मा जान्छन्। Marsnivo ले ती सुरक्षित गर्दैन।"
  }
 }

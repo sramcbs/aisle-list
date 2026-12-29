@@ -687,6 +687,12 @@
   "{done} of {total}": "{done}/{total}",
   "{label} copied. Paste it into a message to share.": "Đã sao chép {label}. Dán vào tin nhắn để chia sẻ.",
   "{n} saved fixes": "{n} chỉnh sửa đã lưu",
-  "← Back": "← Quay lại"
+  "← Back": "← Quay lại",
+  "In stock": "Còn hàng",
+  "Low": "Còn ít",
+  "Out": "Hết hàng",
+  "Aisle {n}": "Lối {n}",
+  "Change store": "Đổi cửa hàng",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "Nếu bạn cho phép vị trí, vị trí gần đúng và các món trong danh sách sẽ được gửi đến Kroger để xem còn hàng không. Marsnivo không lưu lại."
  }
 }

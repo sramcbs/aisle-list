@@ -717,6 +717,12 @@
   "{done} of {total}": "ከ{total} {done}",
   "{label} copied. Paste it into a message to share.": "{label} ተቀድቷል። ለማጋራት በመልዕክት ውስጥ ይለጥፉት።",
   "{n} saved fixes": "{n} የተቀመጡ ማስተካከያዎች",
-  "← Back": "← ተመለስ"
+  "← Back": "← ተመለስ",
+  "In stock": "አለ",
+  "Low": "ጥቂት ቀርቷል",
+  "Out": "አልቋል",
+  "Aisle {n}": "መተላለፊያ {n}",
+  "Change store": "መደብር ቀይር",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "አካባቢዎን ከፈቀዱ፣ ግምታዊ አካባቢዎ እና የዝርዝርዎ ዕቃዎች ክምችት ለማግኘት ወደ Kroger ይላካሉ። Marsnivo አያስቀምጣቸውም።"
  }
 }

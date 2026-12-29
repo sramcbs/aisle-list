@@ -833,6 +833,12 @@
   "{done} of {total}": "{done}/{total}",
   "{label} copied. Paste it into a message to share.": "{label} kimásolva. Illeszd be egy üzenetbe a megosztáshoz.",
   "{n} saved fixes": "{n} mentett javítás",
-  "← Back": "← Vissza"
+  "← Back": "← Vissza",
+  "In stock": "Készleten",
+  "Low": "Kevés van",
+  "Out": "Elfogyott",
+  "Aisle {n}": "{n}. sor",
+  "Change store": "Másik üzlet",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "Ha engedélyezed a helyadatokat, a hozzávetőleges helyed és a listád tételei a Krogerhez kerülnek a készlet ellenőrzéséhez. A Marsnivo nem menti el őket."
  }
 }

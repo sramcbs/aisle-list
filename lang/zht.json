@@ -840,6 +840,12 @@
   "{done} of {total}": "{done}/{total}",
   "{label} copied. Paste it into a message to share.": "{label}已複製。貼到訊息裡就能分享。",
   "{n} saved fixes": "已儲存 {n} 筆修正",
-  "← Back": "← 返回"
+  "← Back": "← 返回",
+  "In stock": "有貨",
+  "Low": "庫存不多",
+  "Out": "缺貨",
+  "Aisle {n}": "{n} 號走道",
+  "Change store": "更換門市",
+  "If you allow location, your rough location and list items go to Kroger to find stock. Marsnivo doesn't save them.": "如果您允許定位，您的大致位置和清單商品會傳送給 Kroger 以查詢庫存。Marsnivo 不會儲存。"
  }
 }
