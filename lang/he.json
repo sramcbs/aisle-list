@@ -815,6 +815,13 @@
   "{done} of {total}": "{done} מתוך {total}",
   "{label} copied. Paste it into a message to share.": "{label} הועתק. הדביקו בהודעה כדי לשתף.",
   "{n} saved fixes": "{n} תיקונים שמורים",
-  "← Back": "→ חזרה"
+  "← Back": "→ חזרה",
+  "Store": "חנות",
+  "Aisle {n}": "מעבר {n}",
+  "In stock": "במלאי",
+  "Low": "נשאר מעט",
+  "Out": "אזל",
+  "{n} mi": "{n} מייל",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "חריג אחד: אם תאפשרו מיקום, המיקום המשוער שלכם ושמות הפריטים יישלחו אל Kroger כדי להציג את המלאי בחנות."
  }
 }

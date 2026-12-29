@@ -811,6 +811,13 @@
   "{done} of {total}": "{done} από {total}",
   "{label} copied. Paste it into a message to share.": "Αντιγράφηκε: {label}. Επικόλλησέ τον σε ένα μήνυμα για να τον μοιραστείς.",
   "{n} saved fixes": "{n} αποθηκευμένες διορθώσεις",
-  "← Back": "← Πίσω"
+  "← Back": "← Πίσω",
+  "Store": "Κατάστημα",
+  "Aisle {n}": "Διάδρομος {n}",
+  "In stock": "Διαθέσιμο",
+  "Low": "Λίγα",
+  "Out": "Εξαντλήθηκε",
+  "{n} mi": "{n} μίλια",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "Μία εξαίρεση: αν επιτρέψεις την τοποθεσία, η κατά προσέγγιση τοποθεσία σου και τα ονόματα των ειδών στέλνονται στην Kroger για να εμφανιστεί η διαθεσιμότητα στο κατάστημα."
  }
 }

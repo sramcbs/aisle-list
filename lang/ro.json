@@ -787,6 +787,13 @@
   "{done} of {total}": "{done} din {total}",
   "{label} copied. Paste it into a message to share.": "{label} a fost copiat. Lipește-l într-un mesaj ca să-l trimiți.",
   "{n} saved fixes": "{n} corecturi salvate",
-  "← Back": "← Înapoi"
+  "← Back": "← Înapoi",
+  "Store": "Magazin",
+  "Aisle {n}": "Raionul {n}",
+  "In stock": "În stoc",
+  "Low": "Stoc redus",
+  "Out": "Stoc epuizat",
+  "{n} mi": "{n} mi",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "O excepție: dacă permiți localizarea, locația ta aproximativă și numele articolelor ajung la Kroger pentru a afișa stocul magazinului."
  }
 }

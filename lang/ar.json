@@ -1089,6 +1089,13 @@
   "{done} of {total}": "{done} من {total}",
   "{label} copied. Paste it into a message to share.": "تم نسخ {label}. الصقه في رسالة لمشاركته.",
   "{n} saved fixes": "التصحيحات المحفوظة: {n}",
-  "← Back": "→ رجوع"
+  "← Back": "→ رجوع",
+  "Store": "المتجر",
+  "Aisle {n}": "الممر {n}",
+  "In stock": "متوفر",
+  "Low": "كمية قليلة",
+  "Out": "نفد",
+  "{n} mi": "{n} ميل",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "استثناء واحد: إذا سمحت بالموقع، يُرسل موقعك التقريبي وأسماء الأصناف إلى Kroger لعرض توفرها في المتجر."
  }
 }

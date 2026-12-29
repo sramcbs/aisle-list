@@ -724,6 +724,13 @@
   "{done} of {total}": "{done} de {total}",
   "{label} copied. Paste it into a message to share.": "{label} copiado. Pégalo en un mensaje para compartirlo.",
   "{n} saved fixes": "{n} correcciones guardadas",
-  "← Back": "← Atrás"
+  "← Back": "← Atrás",
+  "Store": "Tienda",
+  "Aisle {n}": "Pasillo {n}",
+  "In stock": "Disponible",
+  "Low": "Quedan pocos",
+  "Out": "Agotado",
+  "{n} mi": "{n} mi",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "Una excepción: si permites la ubicación, tu ubicación aproximada y los nombres de los artículos van a Kroger para mostrar las existencias de la tienda."
  }
 }

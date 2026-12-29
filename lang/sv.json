@@ -811,6 +811,13 @@
   "{done} of {total}": "{done} av {total}",
   "{label} copied. Paste it into a message to share.": "{label} kopierad. Klistra in den i ett meddelande för att dela.",
   "{n} saved fixes": "{n} sparade rättningar",
-  "← Back": "← Tillbaka"
+  "← Back": "← Tillbaka",
+  "Store": "Butik",
+  "Aisle {n}": "Gång {n}",
+  "In stock": "I lager",
+  "Low": "Få kvar",
+  "Out": "Slut",
+  "{n} mi": "{n} miles",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "Ett undantag: om du tillåter plats skickas din ungefärliga plats och varornas namn till Kroger för att visa butikens lager."
  }
 }

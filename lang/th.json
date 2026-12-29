@@ -815,6 +815,13 @@
   "{done} of {total}": "{done} จาก {total}",
   "{label} copied. Paste it into a message to share.": "คัดลอก{label}แล้ว วางในข้อความเพื่อแชร์",
   "{n} saved fixes": "แก้ไว้ {n} รายการ",
-  "← Back": "← กลับ"
+  "← Back": "← กลับ",
+  "Store": "ร้าน",
+  "Aisle {n}": "ช่อง {n}",
+  "In stock": "มีสินค้า",
+  "Low": "เหลือน้อย",
+  "Out": "สินค้าหมด",
+  "{n} mi": "{n} ไมล์",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "ข้อยกเว้นเดียว: หากคุณอนุญาตตำแหน่งที่ตั้ง ตำแหน่งโดยประมาณและชื่อรายการของคุณจะถูกส่งไปยัง Kroger เพื่อแสดงสต็อกของร้าน"
  }
 }

@@ -140,6 +140,18 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .dept-card li label{min-height:54px;padding-inline-start:14px}
 .dept-card input[type=checkbox]{border-radius:6px}
 .mv{min-height:54px;border:0;background:none;border-radius:0}
+/* Nearby store: one quiet line. The whole line is a native picker. */
+#store-bar{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:12px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:14px}
+#store-bar svg{flex:none;color:var(--mute)}
+#store-name{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#store-far{color:var(--mute);white-space:nowrap}
+#store-pick{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+#store-bar:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+li label .stock{flex:none;max-width:42%;margin-inline-start:auto;font-size:13px;line-height:1.35;color:var(--mute);text-align:end}
+.stock span{display:block}
+.stock .mark::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;background:#2e9e5b}
+.stock .low::before{background:#e0a100}
+.stock .out::before{background:none;box-shadow:inset 0 0 0 2px #d42b22}
 .learning-links{display:flex;justify-content:center;gap:14px;margin-top:8px;flex-wrap:wrap}
 .learning-links button{font-size:13px;color:var(--mute);border:0;background:none;min-height:44px;padding:0 8px}
 html.i18n-wait main{visibility:hidden}
@@ -176,6 +188,7 @@ html.i18n-wait main{visibility:hidden}
 <div class="top"><div class="brand"><svg class="brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="marsnivo-list-logo-2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d33"/><stop offset="1" stop-color="#0B0B0E"/></linearGradient></defs><rect x="2" y="2" width="116" height="116" rx="27" fill="url(#marsnivo-list-logo-2)"/><g transform="translate(60 60) scale(.84) translate(-60 -68)"><g transform="translate(60 58) scale(1 0.577) rotate(45)"><rect x="0.0" y="0.0" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="0.0" y="17.45" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="0.0" y="34.9" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="0.0" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="17.45" y="0.0" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="17.45" y="17.45" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="17.45" y="34.9" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="17.45" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="34.9" y="0.0" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="34.9" y="17.45" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="34.9" y="34.9" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="34.9" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="52.349999999999994" y="0.0" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="52.349999999999994" y="17.45" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="52.349999999999994" y="34.9" width="15.65" height="15.65" rx="4" fill="#22262c"/><rect x="52.349999999999994" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#22262c"/></g><g transform="translate(60 54) scale(1 0.577) rotate(45)"><rect x="0.0" y="0.0" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="0.0" y="17.45" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="0.0" y="34.9" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="0.0" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="17.45" y="0.0" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="17.45" y="17.45" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="17.45" y="34.9" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="17.45" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="34.9" y="0.0" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="34.9" y="17.45" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="34.9" y="34.9" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="34.9" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="52.349999999999994" y="0.0" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="52.349999999999994" y="17.45" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="52.349999999999994" y="34.9" width="15.65" height="15.65" rx="4" fill="#2D323A"/><rect x="52.349999999999994" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#2D323A"/></g><g transform="translate(60 42) scale(1 0.577) rotate(45)"><rect x="0.0" y="0.0" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="0.0" y="17.45" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="0.0" y="34.9" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="0.0" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="17.45" y="0.0" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="17.45" y="17.45" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="17.45" y="34.9" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="17.45" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="34.9" y="0.0" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="34.9" y="17.45" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="34.9" y="34.9" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="34.9" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="52.349999999999994" y="0.0" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="52.349999999999994" y="17.45" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="52.349999999999994" y="34.9" width="15.65" height="15.65" rx="4" fill="#4A525D"/><rect x="52.349999999999994" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#4A525D"/></g><g transform="translate(60 38) scale(1 0.577) rotate(45)"><rect x="0.0" y="0.0" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="0.0" y="17.45" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="0.0" y="34.9" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="0.0" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="17.45" y="0.0" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="17.45" y="17.45" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="17.45" y="34.9" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="17.45" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="34.9" y="0.0" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="34.9" y="17.45" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="34.9" y="34.9" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="34.9" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="52.349999999999994" y="0.0" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="52.349999999999994" y="17.45" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="52.349999999999994" y="34.9" width="15.65" height="15.65" rx="4" fill="#6E7885"/><rect x="52.349999999999994" y="52.349999999999994" width="15.65" height="15.65" rx="4" fill="#6E7885"/></g><g transform="translate(60 27) scale(1 0.577) rotate(45)"><rect width="68" height="68" rx="7" fill="#B92922"/></g><g transform="translate(60 22) scale(1 0.577) rotate(45)"><rect width="68" height="68" rx="7" fill="#E43D35"/></g><g transform="translate(60 22) scale(1 0.577) rotate(45)"><g transform="translate(34.0 34.0) rotate(0)"><path d="M-13 12V-12L0 3 13-12V12" fill="none" stroke="#0B0B0E" stroke-width="6.5" stroke-linejoin="miter"/></g></g></g></svg><div><h1>LISTNIVO</h1><p class="tagline">Your shopping, sorted.</p></div></div></div>
 <div class="progress-line"><div id="count"></div><div class="bar" role="progressbar" aria-label="Shopping progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div></div>
 <form class="add" id="addf"><input id="addi" dir="auto" aria-label="Add an item" placeholder="Add an item" autocomplete="off"><button class="pri">Add</button></form>
+<div id="store-bar" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="store-name" dir="auto" aria-hidden="true"></span><span id="store-far" aria-hidden="true"></span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><select id="store-pick" aria-label="Store"></select></div>
 <div id="list"></div>
 <div class="row"><button id="edit">Edit list</button><button id="new">New list</button><button id="hide-done" aria-pressed="false">Hide checked</button><button id="clearc">Remove checked</button><button id="reset">Uncheck all</button><button id="copy">Copy list</button></div>
 <div id="msg" role="status"></div><button id="undo" hidden>Undo</button>
@@ -192,7 +205,7 @@ html.i18n-wait main{visibility:hidden}
 <dialog class="mini-dialog" id="learning-dialog" aria-labelledby="learning-title"><h2 id="learning-title">Saved fixes</h2><p class="sub">LISTNIVO remembers your fixes on this device only.</p><p id="learning-count" role="status"></p><div id="learning-summary" class="sub"></div><div class="row"><button id="undo-learning" type="button">Undo last fix</button><button id="reset-learning" type="button">Forget all fixes</button><button class="pri" id="learning-close" type="button">Done</button></div></dialog>
 <dialog class="mini-dialog" id="feedback-dialog" aria-labelledby="feedback-title"><form id="feedback-form"><h2 id="feedback-title">Send feedback</h2><p class="sub">What went wrong, or what would help? Your list is not included.</p><label for="feedback-text">Feedback</label><textarea id="feedback-text" rows="5" maxlength="1000" required placeholder="What happened? What did you expect?"></textarea><p id="feedback-status" class="sub" role="status"></p><div class="row"><button class="pri" type="submit">Email it</button><button type="button" id="feedback-copy">Copy</button><button type="button" id="feedback-close">Cancel</button></div></form></dialog>
 <dialog class="mini-dialog" id="help-dialog" aria-labelledby="help-title"><h2 id="help-title">How it works</h2><ul class="sub"><li>Type, talk or take a photo of your list.</li><li>Tap Sort my list.</li><li>Tap an item to check it off.</li><li>Tap ⋯ to change or move an item.</li><li>Talking? Say “next” between items.</li></ul><p class="sub">Works offline once loaded. Voice and photos may need internet.</p><button type="button" class="pri" id="help-close">Done</button></dialog>
-<dialog class="mini-dialog" id="privacy-dialog" aria-labelledby="privacy-title"><h2 id="privacy-title">Privacy &amp; data</h2><p class="sub">No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.</p><ul class="sub"><li>Voice uses your browser's speech service, which may send audio online.</li><li>Photos are read in your browser and never uploaded to Marsnivo.</li><li>Our web host sees normal connection info, like any website.</li><li>Feedback opens an email with only what you type.</li><li>Clearing browser data erases your list. Copy it first to keep a backup.</li></ul><p id="privacy-status" class="sub" role="status"></p><div class="row"><button id="erase-data" type="button">Delete all my data</button><button class="pri" id="privacy-close" type="button">Done</button></div></dialog>
+<dialog class="mini-dialog" id="privacy-dialog" aria-labelledby="privacy-title"><h2 id="privacy-title">Privacy &amp; data</h2><p class="sub">No account. Your list, draft and fixes stay in this browser. It is not a safe for secrets, so don't add passwords, card numbers or medical details.</p><ul class="sub"><li>Voice uses your browser's speech service, which may send audio online.</li><li>One exception: if you allow location, your rough location and item names go to Kroger to show store stock.</li><li>Photos are read in your browser and never uploaded to Marsnivo.</li><li>Our web host sees normal connection info, like any website.</li><li>Feedback opens an email with only what you type.</li><li>Clearing browser data erases your list. Copy it first to keep a backup.</li></ul><p id="privacy-status" class="sub" role="status"></p><div class="row"><button id="erase-data" type="button">Delete all my data</button><button class="pri" id="privacy-close" type="button">Done</button></div></dialog>
 </main>
 
 <script>{
@@ -231,6 +244,8 @@ const MORE={"Produce":["carrot","carrots","banana","bananas","apple","apples","o
 const SPANISH={"Produce":["manzana","platano","naranja","limon","fresa","uva","sandia","pera","durazno","pina","cebolla","ajo","tomate","jitomate","papa","zanahoria","lechuga","pepino","aguacate","brocoli","espinaca","calabacita","calabaza","elote","chile","fruta","verdura"],"Meat & seafood":["pollo","carne","carne molida","bistec","cerdo","puerco","pescado","camaron","jamon","tocino","chorizo","salchicha","pavo"],"Dairy & eggs":["leche","huevo","queso","mantequilla","crema","yogur"],"Bakery & bread":["pan de molde","pan dulce","pan blanco","pan integral","bolillo"],"Pasta, rice & grains":["arroz","fideos","espagueti","avena"],"Canned & jarred":["frijoles","atun","sopa"],"Pantry & baking":["harina","azucar","aceite","cafe"],"Spices & condiments":["sal","pimienta","sal y pimienta","canela","comino","mayonesa","mostaza","catsup"],"Snacks":["galletas","papitas","dulces"],"Drinks":["agua","jugo","refresco","cerveza","vino"],"Frozen":["helado","hielo"],"Household":["papel higienico","servilletas","toallas de papel","detergente","suavizante","cloro","bolsas de basura","jabon para platos","jabon para trastes"],"Personal care & pharmacy":["jabon","champu","pasta de dientes","cepillo de dientes","desodorante"],"Baby & kids":["panales","toallitas"],"Pet":["comida para perro","comida para gato","arena para gato"]};
 // Shorthand and named products that would otherwise follow one component word.
 const SHORTHAND={"Spices & condiments":["salt and pepper"],"Pasta, rice & grains":["mac and cheese","mac n cheese"],"Household":["lightbulb","tp"]};
+// Spanish-only words are left out of store lookups: Kroger's product search is in English.
+const NOT_ENGLISH=new Set(Object.values(SPANISH).flat().filter(x=>!CATS.some(([n,w])=>w.includes(x)||(MORE[n]||[]).includes(x))));
 for(const extra of [MORE,SPANISH,SHORTHAND])for(const [n,w] of CATS){const m=extra[n];if(m)m.forEach(x=>{if(!w.includes(x))w.push(x)})}
 // ---- local data, parsing and categories ----
 // Sections are shown in a typical store walk. CATS order still breaks keyword ties.
@@ -329,6 +344,8 @@ function matchers(words){
   return out;
 }
 let rx=CATS.map(([n,w])=>[n,matchers(w)]);
+const BASE_RX=rx; // before any language file adds its words
+const PACK_CATS=new Map(); // the language file's own words and their sections
 function guess(t){
   if(validCat(LEARN[key(t)]))return LEARN[key(t)];
   const s=fold(key(t)),found=exactGuess(s);
@@ -394,12 +411,12 @@ function fuzzyGuess(s){
   if(fuzzyCache.size>500)fuzzyCache.clear();
   fuzzyCache.set(s,out);return out;
 }
-function exactGuess(s){
+function exactGuess(s,rules=rx){
   if(/\b(frozen|ice\s+cream|ice\s+pops?|popsicles?|tater\s+tots)\b/.test(s))return "Frozen";
   if(/\b(canned|in a can|can of|cans? of|jar|jarred|tinned|broth|stock|bouillon)\b/.test(s))return "Canned & jarred";
   // Prefer whole product phrases, then category-specific defaults for ambiguous single words.
   let best=OTHER,len=0;
-  for(const [n,rs] of rx)for(const r of rs){
+  for(const [n,rs] of rules)for(const r of rs){
     for(const m of s.matchAll(r)){
       const term=key(m[1]);
       if(n==="Canned & jarred"&&["beans","black beans","peanut butter","jelly","jam","honey"].includes(term))continue;
@@ -596,7 +613,7 @@ function applyPack(code,raw){
   if(raw.keepMarks===true)KEEP_MARKS=true;
   PREFIXES.push(...textList(raw.prefixes,8,6));
   const words=Object.create(null);
-  if(raw.words&&typeof raw.words==="object")for(const [c,w] of Object.entries(raw.words))if(validCat(c)&&c!==OTHER)words[c]=textList(w,2000,60);
+  if(raw.words&&typeof raw.words==="object")for(const [c,w] of Object.entries(raw.words))if(validCat(c)&&c!==OTHER){words[c]=textList(w,2000,60);for(const x of words[c])PACK_CATS.set(fold(x),c)}
   addWords(words);
   CONNECT.push(...textList(raw.connectors,30,30));FILLERS.push(...textList(raw.fillers,60,40));
   for(const t of textList(raw.titles,60,60))TITLES.add(fold(t));
@@ -609,6 +626,30 @@ function applyPack(code,raw){
   return true;
 }
 const KEY="aisle-list-v1";
+// The words to search for at a store: "2 lbs of ground beef" -> "ground beef".
+// Null when the item is not in English or is too short to search.
+function storeTerm(t){
+  const s=fold(key(t)).replace(/\([^)]*\)/g," ").replace(/[’']/g,"");
+  if(/[^\x00-\x7f]/.test(s))return null;
+  const all=s.replace(/[^a-z0-9%&.\s-]/g," ").trim().split(/\s+/);let w=[...all];
+  const plain=x=>/^(?:\d+(?:[.,/]\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|a|an|some)$/.test(x);
+  while(w.length>1){
+    if(plain(w[0])||w[0]==="of"||/^x?\d+(?:x|ct|pk|oz|lbs?|kg|g|ml|l)?$/.test(w[0]))w.shift();
+    else if(UNIT.test(w[0])&&(w[1]==="of"||w.length<all.length&&w.length>1))w.shift();
+    else break;
+  }
+  let term=w.slice(0,8).join(" ");
+  if(!/[a-z]{3}/.test(term))return null;
+  if(NOT_ENGLISH.has(term)||w.some(x=>NOT_ENGLISH.has(x)||NOT_ENGLISH.has(x.replace(/e?s$/,""))||NOT_ENGLISH.has(x.replace(/s$/,""))))return null;
+  // In another language, "pan" may be bread. Search only what the English words and the
+  // app's language put in the same section.
+  if(PACK_LANG!=="en"){const c=exactGuess(s,BASE_RX);if(c===OTHER||c!==exactGuess(s)||w.some(x=>(PACK_CATS.get(x)??c)!==c))return null}
+  return term;
+}
+function milesBetween(a,b){
+  const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;
+  return 7917.5*Math.asin(Math.min(1,Math.sqrt(x)));
+}
 let serial=0;
 const nextId=()=>Date.now().toString(36)+"-"+(++serial).toString(36);
 function normalize(raw){
@@ -670,7 +711,98 @@ function render(focusId=null,focusType="check"){
     const node=$("list").querySelector(`[data-${focusType==="menu"?"m":"i"}="${focusId}"]`);
     (node||$("hide-done")).focus({preventScroll:true});
   }
+  paintStock();loadStock();
 }
+// ---- nearby store: aisle and stock from Kroger, only when location is allowed ----
+// The exact position stays on the device. LISTNIVO's server gets it rounded to about half a
+// mile, plus item names, and asks Kroger. Without a store nothing on the page changes.
+const STORE_KEY="aisle-store-v1",STORE_MILES=15,HOUR=3600000,STOCK_AGE=HOUR/2;
+let stores=[],storeId=null,storePicked=0,storeAt=0,storeNo=0,storeRun=0,locating=false,stockBusy=false,stockPause=0;
+const stock=new Map();
+const cleanStores=a=>(Array.isArray(a)?a:[]).filter(s=>s&&/^[A-Za-z0-9]{8}$/.test(s.id)&&okText(s.name,60)&&Number.isFinite(s.mi)&&s.mi>=0).slice(0,8).map(s=>({id:s.id,name:s.name,street:okText(s.street,60)?s.street:"",mi:s.mi}));
+try{
+  const saved=JSON.parse(localStorage.getItem(STORE_KEY))||{},past=n=>Number.isFinite(n)&&n>0&&n<=Date.now()?n:0;
+  stores=cleanStores(saved.stores);storeNo=past(saved.no);storeAt=past(saved.at);storePicked=past(saved.picked);
+  storeId=stores.some(s=>s.id===saved.id)?saved.id:stores[0]?.id??null;
+}catch(e){}
+function saveStore(){try{localStorage.setItem(STORE_KEY,JSON.stringify({stores,id:storeId,picked:storePicked,at:storeAt,no:storeNo}))}catch(e){}}
+function forgetStore(){storeRun++;stores=[];storeId=null;storePicked=storeAt=storeNo=0;stock.clear();paintStore()}
+const milesText=s=>T("{n} mi",{n:s.mi<10?s.mi.toFixed(1):Math.round(s.mi)});
+function paintStore(){
+  const now=stores.find(s=>s.id===storeId);$("store-bar").hidden=!now;
+  const pick=$("store-pick");pick.replaceChildren();
+  if(now){
+    $("store-name").textContent=now.name;$("store-far").textContent=milesText(now);
+    for(const s of stores){const op=document.createElement("option");op.value=s.id;op.textContent=[s.name,s.street,milesText(s)].filter(Boolean).join(" · ");pick.append(op)}
+    pick.value=storeId;
+  }
+  paintStock();
+}
+function paintStock(){
+  for(const old of $("list").querySelectorAll?.(".stock")||[])old.remove();
+  if(!storeId)return;
+  for(const box of $("list").querySelectorAll?.("input[data-i]")||[]){
+    const it=items.find(x=>x.id===box.dataset.i),got=it&&!it.d&&stock.get(storeId+"|"+storeTerm(it.t));
+    if(!got||!got.s&&(!got.a||got.a===it.c))continue;
+    const tag=document.createElement("span");tag.className="stock";
+    if(got.a&&got.a!==it.c){const a=document.createElement("span");a.textContent=/^\d/.test(got.a)?T("Aisle {n}",{n:got.a}):catName(got.a);tag.append(a)}
+    if(got.s){const m=document.createElement("span");m.className="mark "+got.s;m.textContent=got.s==="in"?T("In stock"):got.s==="low"?T("Low"):T("Out");tag.append(m)}
+    box.parentElement.append(tag);
+  }
+}
+async function getJSON(url){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+  try{const res=await fetch(url,{signal:controller.signal});if(!res.ok)throw Error(String(res.status));return await res.json()}finally{clearTimeout(timer)}
+}
+// ask: someone just sorted a list, so the browser may show its location question.
+async function findStores(ask){
+  if(locating||typeof navigator==="undefined"||!navigator.geolocation||navigator.onLine===false)return;
+  locating=true;const run=storeRun;
+  try{
+    let state="prompt";try{state=(await navigator.permissions.query({name:"geolocation"})).state}catch(e){}
+    if(run!==storeRun)return;
+    if(state==="denied"){if(stores.length){forgetStore();saveStore()}return}
+    const age=Date.now()-storeAt;
+    if(state==="granted"){if(age<HOUR/6)return}
+    // A "no" is remembered for 30 days, and a found store is used for 12 hours before asking again.
+    else if(!ask||Date.now()-storeNo<720*HOUR||age<(stores.length?12:1)*HOUR)return;
+    // Nobody is asked for their location unless store stock can work for them.
+    const ready=await getJSON("/api/stores");if(run!==storeRun)return;
+    if(ready.on!==true){if(stores.length){forgetStore();saveStore()}return}
+    let here;
+    try{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{maximumAge:300000,timeout:15000}));here={lat:p.coords.latitude,lon:p.coords.longitude}}
+    catch(e){if(e&&e.code===1&&run===storeRun){forgetStore();storeNo=Date.now();saveStore()}return}
+    const found=await getJSON("/api/stores?lat="+here.lat.toFixed(2)+"&lon="+here.lon.toFixed(2));if(run!==storeRun)return;
+    const near=cleanStores((Array.isArray(found.stores)?found.stores:[]).filter(s=>s&&Number.isFinite(s.lat)&&Number.isFinite(s.lon)).map(s=>({...s,mi:milesBetween(here,s)})).filter(s=>s.mi<=STORE_MILES).sort((a,b)=>a.mi-b.mi));
+    const keep=Date.now()-storePicked<12*HOUR&&near.some(s=>s.id===storeId);
+    stores=near;storeNo=0;storeAt=Date.now();if(!keep){storeId=near[0]?.id??null;storePicked=0}
+    saveStore();paintStore();loadStock();
+  }catch(e){/* No connection or no answer: the list stays as it is. */}
+  finally{locating=false}
+}
+async function loadStock(){
+  if(!storeId||stockBusy||Date.now()<stockPause||navigator.onLine===false)return;
+  const id=storeId,run=storeRun,fresh=t=>{const got=stock.get(id+"|"+t);return got&&Date.now()-got.at<STOCK_AGE};
+  const want=[...new Set(items.filter(x=>!x.d).map(x=>storeTerm(x.t)))].filter(t=>t&&!fresh(t)).slice(0,60);
+  if(!want.length)return;
+  stockBusy=true;
+  const worker=async()=>{
+    while(want.length&&id===storeId&&run===storeRun&&Date.now()>=stockPause){
+      const t=want.shift();
+      try{
+        const got=await getJSON("/api/stock?store="+id+"&q="+encodeURIComponent(t));if(run!==storeRun)return;
+        stock.set(id+"|"+t,{at:Date.now(),s:["in","low","out"].includes(got.s)?got.s:"",a:okText(got.a,24)?got.a:""});
+        paintStock();
+      }catch(e){stockPause=Date.now()+60000}
+    }
+  };
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  stockBusy=false;loadStock();
+}
+$("store-pick").addEventListener("change",e=>{
+  if(!stores.some(s=>s.id===e.target.value))return;
+  storeId=e.target.value;storePicked=Date.now();saveStore();paintStore();loadStock();
+});
 function learn(t,c){rememberCategory(t,c)}
 function remove(ids){
   const set=new Set(ids);undoItems=items.map((it,i)=>({it,i})).filter(x=>set.has(x.it.id));
@@ -787,6 +919,7 @@ $("sort").addEventListener("click",()=>{
   if(!editing&&items.length&&!window.confirm(T("Replace your current list?")))return;
   if(!editing)hideDone=false;
   items=mergeList(list,editing?items:[]);undoItems=[];save();render();show("list");window.scrollTo(0,0);
+  findStores(true);
 });
 $("sample").addEventListener("click",()=>{
   editing=false;$("sort").textContent=T("Sort my list");
@@ -997,6 +1130,7 @@ $("input").addEventListener("input",()=>{$("undo-input").hidden=true;clearedDraf
 // ---- installed app pull to refresh and reload-safe draft ----
 const REFRESH_STATE="aisle-refresh-state-v1",ERASE_SIGNAL="aisle-erase-signal-v1";
 function clearInMemoryData(){
+  forgetStore();
   items=[];undoItems=[];editing=false;hideDone=false;clearedDraft=null;clearedEpoch=-1;
   for(const k of Object.keys(PHRASES))delete PHRASES[k];
   for(const k of Object.keys(LEARN))delete LEARN[k];
@@ -1015,7 +1149,7 @@ function eraseLocalData(){
   if(!window.confirm(T("Delete your list, draft and saved fixes from this browser? This can’t be undone.")))return false;
   let verified=true;
   try{
-    for(const k of [KEY,"aisle-learn",MEMORY_KEY,LANG_KEY]){localStorage.removeItem(k);if(localStorage.getItem(k)!==null)verified=false}
+    for(const k of [KEY,"aisle-learn",MEMORY_KEY,LANG_KEY,STORE_KEY]){localStorage.removeItem(k);if(localStorage.getItem(k)!==null)verified=false}
     sessionStorage.removeItem(REFRESH_STATE);if(sessionStorage.getItem(REFRESH_STATE)!==null)verified=false;
     // No personal information in this marker; newer tabs use it to discard stale in-memory copies.
     localStorage.setItem(ERASE_SIGNAL,String(Date.now()));
@@ -1131,12 +1265,13 @@ async function loadLanguage(){
     root.lang=LANG;root.dir=PACK_DIR;
     translateStatic();
     $("sort").textContent=T(editing?"Save changes":"Sort my list");
-    render();
+    render();paintStore();
   }catch(_){/* English stays. */}
   finally{clearTimeout(reveal);root.classList.remove("i18n-wait")}
 }
-render();show(items.length?"list":"paste");restoreRefreshState();installPullToRefresh();
+render();paintStore();show(items.length?"list":"paste");restoreRefreshState();installPullToRefresh();
 loadLanguage();
+findStores(false);addEventListener("focus",()=>{findStores(false);loadStock()});
 try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&!location.hostname.endsWith("claude.ai")&&!location.hostname.includes("claudeusercontent"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 }</script>
 </body></html>

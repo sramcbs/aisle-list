@@ -835,6 +835,13 @@
   "{done} of {total}": "{done} van {total}",
   "{label} copied. Paste it into a message to share.": "{label} gekopieerd. Plak hem in een bericht om te delen.",
   "{n} saved fixes": "{n} opgeslagen correcties",
-  "← Back": "← Terug"
+  "← Back": "← Terug",
+  "Store": "Winkel",
+  "Aisle {n}": "Gangpad {n}",
+  "In stock": "Op voorraad",
+  "Low": "Bijna op",
+  "Out": "Uitverkocht",
+  "{n} mi": "{n} mijl",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "Eén uitzondering: als je locatie toestaat, gaan je globale locatie en de artikelnamen naar Kroger om de winkelvoorraad te tonen."
  }
 }

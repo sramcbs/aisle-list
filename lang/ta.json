@@ -787,6 +787,13 @@
   "{done} of {total}": "{total}-இல் {done}",
   "{label} copied. Paste it into a message to share.": "{label} நகலெடுக்கப்பட்டது. பகிர, அதை ஒரு மெசேஜில் ஒட்டவும்.",
   "{n} saved fixes": "{n} சேமித்த திருத்தங்கள்",
-  "← Back": "← பின்செல்"
+  "← Back": "← பின்செல்",
+  "Store": "கடை",
+  "Aisle {n}": "வரிசை {n}",
+  "In stock": "இருப்பு உள்ளது",
+  "Low": "குறைவாக உள்ளது",
+  "Out": "இருப்பு இல்லை",
+  "{n} mi": "{n} மைல்",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "ஒரு விதிவிலக்கு: இருப்பிடத்தை அனுமதித்தால், கடை இருப்பைக் காட்ட உங்கள் தோராயமான இருப்பிடமும் பொருட்களின் பெயர்களும் Kroger-க்குச் செல்லும்."
  }
 }

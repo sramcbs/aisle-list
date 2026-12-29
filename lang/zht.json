@@ -840,6 +840,13 @@
   "{done} of {total}": "{done}/{total}",
   "{label} copied. Paste it into a message to share.": "{label}已複製。貼到訊息裡就能分享。",
   "{n} saved fixes": "已儲存 {n} 筆修正",
-  "← Back": "← 返回"
+  "← Back": "← 返回",
+  "Store": "門市",
+  "Aisle {n}": "第 {n} 走道",
+  "In stock": "有貨",
+  "Low": "庫存少",
+  "Out": "缺貨",
+  "{n} mi": "{n} 英里",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "有一個例外：如果您允許定位，您的大致位置和商品名稱會傳送給 Kroger，用來顯示門市庫存。"
  }
 }

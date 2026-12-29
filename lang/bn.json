@@ -841,6 +841,13 @@
   "{done} of {total}": "{total}টির মধ্যে {done}টি",
   "{label} copied. Paste it into a message to share.": "{label} কপি হয়েছে। শেয়ার করতে কোনো মেসেজে পেস্ট করুন।",
   "{n} saved fixes": "{n}টি সেভ করা সংশোধন",
-  "← Back": "← ফিরে যান"
+  "← Back": "← ফিরে যান",
+  "Store": "দোকান",
+  "Aisle {n}": "আইল {n}",
+  "In stock": "স্টকে আছে",
+  "Low": "অল্প আছে",
+  "Out": "স্টক শেষ",
+  "{n} mi": "{n} মাইল",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "একটি ব্যতিক্রম: আপনি লোকেশনের অনুমতি দিলে, দোকানের স্টক দেখাতে আপনার আনুমানিক অবস্থান ও জিনিসের নাম Kroger-এ যায়।"
  }
 }

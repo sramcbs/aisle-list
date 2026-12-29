@@ -890,6 +890,13 @@
   "{done} of {total}": "{done}/{total}",
   "{label} copied. Paste it into a message to share.": "{label} kopyalandı. Paylaşmak için bir mesaja yapıştır.",
   "{n} saved fixes": "{n} kayıtlı düzeltme",
-  "← Back": "← Geri"
+  "← Back": "← Geri",
+  "Store": "Mağaza",
+  "Aisle {n}": "Koridor {n}",
+  "In stock": "Stokta",
+  "Low": "Az kaldı",
+  "Out": "Tükendi",
+  "{n} mi": "{n} mil",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "Tek istisna: konuma izin verirseniz, mağaza stokunu göstermek için yaklaşık konumunuz ve ürün adları Kroger'a gider."
  }
 }

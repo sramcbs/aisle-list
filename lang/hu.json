@@ -833,6 +833,13 @@
   "{done} of {total}": "{done}/{total}",
   "{label} copied. Paste it into a message to share.": "{label} kimásolva. Illeszd be egy üzenetbe a megosztáshoz.",
   "{n} saved fixes": "{n} mentett javítás",
-  "← Back": "← Vissza"
+  "← Back": "← Vissza",
+  "Store": "Üzlet",
+  "Aisle {n}": "{n}. sor",
+  "In stock": "Készleten",
+  "Low": "Kevés van",
+  "Out": "Elfogyott",
+  "{n} mi": "{n} mérföld",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "Egy kivétel: ha engedélyezed a helymeghatározást, a hozzávetőleges helyed és a tételek neve a Krogerhez kerül, hogy látszódjon az üzlet készlete."
  }
 }

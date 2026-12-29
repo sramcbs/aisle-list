@@ -682,6 +682,13 @@
   "{done} of {total}": "{done}/{total}",
   "{label} copied. Paste it into a message to share.": "{label}已复制。粘贴到消息里就能分享。",
   "{n} saved fixes": "已保存 {n} 条修改",
-  "← Back": "← 返回"
+  "← Back": "← 返回",
+  "Store": "门店",
+  "Aisle {n}": "{n} 号通道",
+  "In stock": "有货",
+  "Low": "库存少",
+  "Out": "缺货",
+  "{n} mi": "{n} 英里",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "有一个例外：如果您允许定位，您的大致位置和商品名称会发送给 Kroger，用于显示门店库存。"
  }
 }

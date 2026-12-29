@@ -814,6 +814,13 @@
   "{done} of {total}": "{done} z {total}",
   "{label} copied. Paste it into a message to share.": "{label} zkopírován. Vložte ho do zprávy a sdílejte.",
   "{n} saved fixes": "Uložené opravy: {n}",
-  "← Back": "← Zpět"
+  "← Back": "← Zpět",
+  "Store": "Obchod",
+  "Aisle {n}": "Ulička {n}",
+  "In stock": "Skladem",
+  "Low": "Málo kusů",
+  "Out": "Vyprodáno",
+  "{n} mi": "{n} mi",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "Jedna výjimka: pokud povolíte polohu, vaše přibližná poloha a názvy položek se odešlou společnosti Kroger, aby se zobrazila dostupnost v obchodě."
  }
 }

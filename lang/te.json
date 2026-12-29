@@ -796,6 +796,13 @@
   "{done} of {total}": "{total} లో {done}",
   "{label} copied. Paste it into a message to share.": "{label} కాపీ అయింది. షేర్ చేయడానికి మెసేజ్‌లో పేస్ట్ చేయండి.",
   "{n} saved fixes": "సేవ్ చేసిన సవరణలు {n}",
-  "← Back": "← వెనక్కి"
+  "← Back": "← వెనక్కి",
+  "Store": "స్టోర్",
+  "Aisle {n}": "వరుస {n}",
+  "In stock": "స్టాక్‌లో ఉంది",
+  "Low": "కొద్దిగా ఉంది",
+  "Out": "స్టాక్ లేదు",
+  "{n} mi": "{n} మైళ్లు",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "ఒక మినహాయింపు: మీరు లొకేషన్‌ను అనుమతిస్తే, స్టోర్ స్టాక్‌ను చూపడానికి మీ సుమారు లొకేషన్, వస్తువుల పేర్లు Kroger కు వెళ్తాయి."
  }
 }

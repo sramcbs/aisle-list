@@ -876,6 +876,13 @@
   "{done} of {total}": "{done} из {total}",
   "{label} copied. Paste it into a message to share.": "{label} скопирована. Вставьте её в сообщение, чтобы поделиться.",
   "{n} saved fixes": "Исправлений: {n}",
-  "← Back": "← Назад"
+  "← Back": "← Назад",
+  "Store": "Магазин",
+  "Aisle {n}": "Ряд {n}",
+  "In stock": "Есть",
+  "Low": "Мало",
+  "Out": "Нет в наличии",
+  "{n} mi": "{n} мили",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "Одно исключение: если вы разрешите геолокацию, ваше примерное местоположение и названия товаров отправятся в Kroger, чтобы показать наличие в магазине."
  }
 }

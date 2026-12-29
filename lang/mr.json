@@ -832,6 +832,13 @@
   "{done} of {total}": "{total} पैकी {done}",
   "{label} copied. Paste it into a message to share.": "{label} कॉपी झाली. शेअर करण्यासाठी मेसेजमध्ये पेस्ट करा.",
   "{n} saved fixes": "{n} सेव्ह केलेल्या दुरुस्त्या",
-  "← Back": "← मागे"
+  "← Back": "← मागे",
+  "Store": "स्टोअर",
+  "Aisle {n}": "रांग {n}",
+  "In stock": "स्टॉकमध्ये आहे",
+  "Low": "थोडे शिल्लक",
+  "Out": "स्टॉक संपला",
+  "{n} mi": "{n} मैल",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "एक अपवाद: तुम्ही लोकेशनला परवानगी दिल्यास, स्टोअरमधील स्टॉक दाखवण्यासाठी तुमचे अंदाजे स्थान आणि वस्तूंची नावे Kroger कडे जातात."
  }
 }

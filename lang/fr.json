@@ -694,6 +694,13 @@
   "{done} of {total}": "{done} sur {total}",
   "{label} copied. Paste it into a message to share.": "{label} copié. Collez-le dans un message pour le partager.",
   "{n} saved fixes": "{n} corrections enregistrées",
-  "← Back": "← Retour"
+  "← Back": "← Retour",
+  "Store": "Magasin",
+  "Aisle {n}": "Allée {n}",
+  "In stock": "En stock",
+  "Low": "Stock faible",
+  "Out": "Épuisé",
+  "{n} mi": "{n} mi",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "Une exception : si vous autorisez la localisation, votre position approximative et les noms des articles sont envoyés à Kroger pour afficher le stock du magasin."
  }
 }

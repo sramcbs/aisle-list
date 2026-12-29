@@ -718,6 +718,13 @@
   "{done} of {total}": "{done} kati ya {total}",
   "{label} copied. Paste it into a message to share.": "{label} kimenakiliwa. Kibandike kwenye ujumbe ili kushiriki.",
   "{n} saved fixes": "Marekebisho {n} yaliyohifadhiwa",
-  "← Back": "← Rudi"
+  "← Back": "← Rudi",
+  "Store": "Duka",
+  "Aisle {n}": "Njia {n}",
+  "In stock": "Ipo",
+  "Low": "Imebaki kidogo",
+  "Out": "Imeisha",
+  "{n} mi": "Maili {n}",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "Jambo moja la kipekee: ukiruhusu mahali, mahali ulipo kwa makadirio na majina ya bidhaa huenda kwa Kroger ili kuonyesha bidhaa zilizopo dukani."
  }
 }

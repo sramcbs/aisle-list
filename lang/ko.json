@@ -694,6 +694,13 @@
   "{done} of {total}": "{done}/{total}",
   "{label} copied. Paste it into a message to share.": "{label} 복사 완료. 메시지에 붙여 넣어 공유하세요.",
   "{n} saved fixes": "저장된 수정 {n}개",
-  "← Back": "← 뒤로"
+  "← Back": "← 뒤로",
+  "Store": "매장",
+  "Aisle {n}": "{n}번 통로",
+  "In stock": "재고 있음",
+  "Low": "재고 적음",
+  "Out": "품절",
+  "{n} mi": "{n}마일",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "한 가지 예외: 위치를 허용하면 매장 재고를 보여 주기 위해 대략적인 위치와 품목 이름이 Kroger로 전송됩니다."
  }
 }

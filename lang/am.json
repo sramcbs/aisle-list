@@ -717,6 +717,13 @@
   "{done} of {total}": "ከ{total} {done}",
   "{label} copied. Paste it into a message to share.": "{label} ተቀድቷል። ለማጋራት በመልዕክት ውስጥ ይለጥፉት።",
   "{n} saved fixes": "{n} የተቀመጡ ማስተካከያዎች",
-  "← Back": "← ተመለስ"
+  "← Back": "← ተመለስ",
+  "Store": "መደብር",
+  "Aisle {n}": "መተላለፊያ {n}",
+  "In stock": "አለ",
+  "Low": "ጥቂት ቀርቷል",
+  "Out": "አልቋል",
+  "{n} mi": "{n} ማይል",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "አንድ ልዩ ሁኔታ፦ አካባቢዎን ከፈቀዱ፣ ግምታዊ አካባቢዎ እና የዕቃዎቹ ስሞች የመደብሩን ክምችት ለማሳየት ወደ Kroger ይላካሉ።"
  }
 }

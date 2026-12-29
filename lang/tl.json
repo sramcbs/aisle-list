@@ -625,6 +625,13 @@
   "{done} of {total}": "{done} sa {total}",
   "{label} copied. Paste it into a message to share.": "Nakopya ang {label}. I-paste sa message para i-share.",
   "{n} saved fixes": "{n} naka-save na ayos",
-  "← Back": "← Bumalik"
+  "← Back": "← Bumalik",
+  "Store": "Tindahan",
+  "Aisle {n}": "Pasilyo {n}",
+  "In stock": "May stock",
+  "Low": "Kaunti na lang",
+  "Out": "Ubos na",
+  "{n} mi": "{n} mi",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "Isang eksepsyon: kung papayagan mo ang lokasyon, mapupunta sa Kroger ang tinatayang lokasyon mo at ang mga pangalan ng item para ipakita ang stock ng tindahan."
  }
 }

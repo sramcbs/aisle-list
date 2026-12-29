@@ -687,6 +687,13 @@
   "{done} of {total}": "{done}/{total}",
   "{label} copied. Paste it into a message to share.": "Đã sao chép {label}. Dán vào tin nhắn để chia sẻ.",
   "{n} saved fixes": "{n} chỉnh sửa đã lưu",
-  "← Back": "← Quay lại"
+  "← Back": "← Quay lại",
+  "Store": "Cửa hàng",
+  "Aisle {n}": "Lối {n}",
+  "In stock": "Còn hàng",
+  "Low": "Sắp hết",
+  "Out": "Hết hàng",
+  "{n} mi": "{n} dặm",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "Một ngoại lệ: nếu bạn cho phép vị trí, vị trí gần đúng và tên các món sẽ được gửi đến Kroger để hiển thị tình trạng hàng tại cửa hàng."
  }
 }

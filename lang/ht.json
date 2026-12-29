@@ -671,6 +671,13 @@
   "{done} of {total}": "{done} sou {total}",
   "{label} copied. Paste it into a message to share.": "{label} kopye. Kole l nan yon mesaj pou pataje l.",
   "{n} saved fixes": "{n} koreksyon anrejistre",
-  "← Back": "← Retounen"
+  "← Back": "← Retounen",
+  "Store": "Magazen",
+  "Aisle {n}": "Ale {n}",
+  "In stock": "Disponib",
+  "Low": "Rete kèk",
+  "Out": "Fini",
+  "{n} mi": "{n} mi",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "Yon sèl eksepsyon: si ou pèmèt lokalizasyon, apeprè kote ou ye ak non atik yo ale jwenn Kroger pou montre sa ki disponib nan magazen an."
  }
 }

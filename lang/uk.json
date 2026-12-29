@@ -860,6 +860,13 @@
   "{done} of {total}": "{done} з {total}",
   "{label} copied. Paste it into a message to share.": "{label} скопійовано. Вставте його в повідомлення, щоб поділитися.",
   "{n} saved fixes": "Виправлень: {n}",
-  "← Back": "← Назад"
+  "← Back": "← Назад",
+  "Store": "Магазин",
+  "Aisle {n}": "Ряд {n}",
+  "In stock": "Є в наявності",
+  "Low": "Мало",
+  "Out": "Немає",
+  "{n} mi": "{n} милі",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "Один виняток: якщо ви дозволите геолокацію, ваше приблизне місцеположення та назви товарів надійдуть до Kroger, щоб показати наявність у магазині."
  }
 }

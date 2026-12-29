@@ -917,6 +917,13 @@
   "{done} of {total}": "{done} از {total}",
   "{label} copied. Paste it into a message to share.": "{label} کپی شد. برای اشتراک‌گذاری، آن را در یک پیام بچسبانید.",
   "{n} saved fixes": "{n} اصلاح ذخیره‌شده",
-  "← Back": "→ برگشت"
+  "← Back": "→ برگشت",
+  "Store": "فروشگاه",
+  "Aisle {n}": "راهرو {n}",
+  "In stock": "موجود",
+  "Low": "کم مانده",
+  "Out": "ناموجود",
+  "{n} mi": "{n} مایل",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "یک استثنا: اگر به موقعیت مکانی اجازه دهید، موقعیت تقریبی شما و نام اقلام برای نمایش موجودی فروشگاه به Kroger فرستاده می‌شود."
  }
 }

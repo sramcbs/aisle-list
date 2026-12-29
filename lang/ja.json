@@ -935,6 +935,13 @@
   "{done} of {total}": "{done}/{total}",
   "{label} copied. Paste it into a message to share.": "{label}をコピーしました。メッセージに貼り付けて共有できます。",
   "{n} saved fixes": "保存した修正 {n}件",
-  "← Back": "← 戻る"
+  "← Back": "← 戻る",
+  "Store": "店舗",
+  "Aisle {n}": "通路 {n}",
+  "In stock": "在庫あり",
+  "Low": "残りわずか",
+  "Out": "在庫切れ",
+  "{n} mi": "{n} マイル",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "例外が1つあります。位置情報を許可すると、店舗の在庫を表示するために、おおよその位置と品名が Kroger に送られます。"
  }
 }

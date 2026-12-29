@@ -840,6 +840,13 @@
   "{done} of {total}": "{done} de {total}",
   "{label} copied. Paste it into a message to share.": "{label} copiado. Cole em uma mensagem para compartilhar.",
   "{n} saved fixes": "{n} correções salvas",
-  "← Back": "← Voltar"
+  "← Back": "← Voltar",
+  "Store": "Loja",
+  "Aisle {n}": "Corredor {n}",
+  "In stock": "Em estoque",
+  "Low": "Restam poucos",
+  "Out": "Esgotado",
+  "{n} mi": "{n} mi",
+  "One exception: if you allow location, your rough location and item names go to Kroger to show store stock.": "Uma exceção: se você permitir a localização, sua localização aproximada e os nomes dos itens vão para a Kroger para mostrar o estoque da loja."
  }
 }
