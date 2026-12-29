@@ -410,12 +410,13 @@ function fuzzyGuess(s){
   if(fuzzyCache.size>500)fuzzyCache.clear();
   fuzzyCache.set(s,out);return out;
 }
-function exactGuess(s){
+const BASE_RX=rx; // the English rules, before a language file adds its words
+function exactGuess(s,rules=rx){
   if(/\b(frozen|ice\s+cream|ice\s+pops?|popsicles?|tater\s+tots)\b/.test(s))return "Frozen";
   if(/\b(canned|in a can|can of|cans? of|jar|jarred|tinned|broth|stock|bouillon)\b/.test(s))return "Canned & jarred";
   // Prefer whole product phrases, then category-specific defaults for ambiguous single words.
   let best=OTHER,len=0;
-  for(const [n,rs] of rx)for(const r of rs){
+  for(const [n,rs] of rules)for(const r of rs){
     for(const m of s.matchAll(r)){
       const term=key(m[1]);
       if(n==="Canned & jarred"&&["beans","black beans","peanut butter","jelly","jam","honey"].includes(term))continue;
@@ -842,6 +843,16 @@ $("undo").onclick=()=>{
 $("reset").onclick=()=>{items.forEach(x=>x.d=false);save();render()};
 $("hide-done").onclick=()=>{hideDone=!hideDone;render()};
 // ---- nearby store ----
+// Kroger's search is in English. "Pan" is bread in Spanish and a frying pan in English, so an
+// item is looked up only when the English words and the app's language agree on it.
+const SPANISH_ONLY=new Set(Object.values(SPANISH).flat().filter(x=>!CATS.some(([n,w])=>w.includes(x)&&!(SPANISH[n]||[]).includes(x))));
+function searchable(t){
+  const s=fold(key(t));
+  if(t.length>160||!/[a-z]{3}/.test(s)||/[^\x00-\x7f]/.test(s.replace(/[’“”]/g,"")))return false;
+  if(PACK_LANG==="es"&&/\bpan\b/.test(s))return false;
+  if(PACK_LANG!=="en"){const c=exactGuess(s,BASE_RX);return c!==OTHER&&c===exactGuess(s)}
+  return !s.split(/[^a-z]+/).some(w=>SPANISH_ONLY.has(w)||SPANISH_ONLY.has(w.replace(/s$/,"")));
+}
 // Shows aisle and stock from the nearest Kroger-family store. Any "no" on the way
 // (no location, no store, no answer) leaves the app exactly as it is without it.
 function storeReset(){store.run++;store.busy=false;store.loading=false;store.list=[];store.cur=null;store.stock.clear();store.at=0}
@@ -894,7 +905,7 @@ function showStore(){
 }
 async function loadStock(){
   if(store.loading||!store.cur)return;
-  const todo=[...new Set(items.filter(it=>!it.d&&it.t.length<=160).map(it=>key(it.t)))].filter(k=>!store.stock.has(k)).slice(0,20);
+  const todo=[...new Set(items.filter(it=>!it.d&&searchable(it.t)).map(it=>key(it.t)))].filter(k=>!store.stock.has(k)).slice(0,20);
   if(!todo.length)return;
   store.loading=true;const run=store.run,got=await askStore("stock",{store:store.cur.id,items:todo});
   if(run!==store.run)return;

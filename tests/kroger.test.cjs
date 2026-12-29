@@ -59,3 +59,15 @@ test("the secret and Kroger's address never reach the page",()=>{
  assert.ok(!/KROGER_|api\.kroger\.com/.test(html));
  const cfg=fs.readFileSync(path.join(__dirname,"../vercel.json"),"utf8");assert.match(cfg,/geolocation=\(self\)/);assert.match(cfg,/kroger\.test\.cjs/);
 });
+test("items are looked up only when their English meaning is clear",()=>{
+ const html=fs.readFileSync(path.join(__dirname,"../index.html"),"utf8"),cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
+ const make=l=>{const a=new Function("localStorage",cut("const CATS=","const $=id")+cut("const SPANISH_ONLY","// Shows aisle and stock from the nearest")+";return {searchable,applyPack}")({getItem:()=>null,setItem(){}});if(l)assert.ok(a.applyPack(l,JSON.parse(fs.readFileSync(path.join(__dirname,"../lang/"+l+".json"),"utf8"))));return a.searchable};
+ const en=make(),es=make("es"),ko=make("ko"),de=make("de");
+ for(const x of ["pan","milk","Jalapeño","2 lbs ground beef"])assert.ok(en(x),x);for(const x of ["leche","x"])assert.ok(!en(x),x);
+ for(const x of ["Pan","pan integral"])assert.ok(!es(x),"bread, not a frying pan: "+x);assert.ok(es("milk"));
+ assert.ok(!ko("우유"));assert.ok(!de("Gift"));
+});
+test("visitors outside the United States are never asked for location",async()=>withKroger(()=>Response.json({data:[]}),async()=>{
+ assert.equal((await call(stores,{method:"GET",headers:{"x-vercel-ip-country":"MX"}})).status,404);
+ assert.equal((await call(stores,{method:"GET",headers:{"x-vercel-ip-country":"US"}})).status,200);
+}));

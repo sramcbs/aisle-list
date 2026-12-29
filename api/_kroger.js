@@ -8,7 +8,7 @@ let token=null,pending=null;
 async function getToken(){
   if(token&&Date.now()<token.until)return token.value;
   if(!pending)pending=(async()=>{
-    const basic=Buffer.from(process.env.KROGER_CLIENT_ID+":"+process.env.KROGER_CLIENT_SECRET).toString("base64");
+    const basic=Buffer.from(process.env.KROGER_CLIENT_ID.trim()+":"+process.env.KROGER_CLIENT_SECRET.trim()).toString("base64");
     const res=await fetch(BASE+"/connect/oauth2/token",{method:"POST",signal:AbortSignal.timeout(6000),
       headers:{Authorization:"Basic "+basic,"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=client_credentials&scope=product.compact"});
     if(!res.ok)throw Error("Kroger sign-in failed: "+res.status);

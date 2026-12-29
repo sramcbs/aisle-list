@@ -2,7 +2,8 @@
 const k=require("./_kroger.js");
 // GET says whether store stock is switched on. POST {lat,lng} lists the nearest stores.
 module.exports=async(req,res)=>{
-  if(!k.configured())return k.send(res,404,{});
+  const country=req.headers["x-vercel-ip-country"];
+  if(!k.configured()||country&&country!=="US")return k.send(res,404,{});
   if(req.method==="GET")return k.send(res,200,{on:true});
   if(req.method!=="POST")return k.send(res,405,{});
   const b=k.body(req),lat=b?.lat,lng=b?.lng;
